@@ -87,9 +87,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                     <Typography variant="caption" color="text.secondary">{usuario!.email}</Typography>
                   </Box>
                   <Divider />
-                  <MenuItem onClick={handleClose}>
-                    <AccountCircle sx={{ mr: 1, fontSize: 20 }} /> Perfil
-                  </MenuItem>
                   <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
                     <LogoutIcon sx={{ mr: 1, fontSize: 20 }} /> Sair
                   </MenuItem>
