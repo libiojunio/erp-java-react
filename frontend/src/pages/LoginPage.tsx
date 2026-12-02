@@ -6,24 +6,30 @@ import {
   Typography,
   TextField,
   Button,
-  Alert,
   CircularProgress,
 } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Alerta } from '../components/common/Alerta';
+import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
+import { LABEL_EMAIL } from '../constants/textos';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-  
+
   const [email, setEmail] = useState('admin@erp.com');
   const [senha, setSenha] = useState('admin123');
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  const from = (location.state as any)?.from?.pathname || '/';
+  let rotaOrigem = '/';
+  const estadoRota = location.state as any;
+  if (estadoRota && estadoRota.from && estadoRota.from.pathname) {
+    rotaOrigem = estadoRota.from.pathname;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,7 +43,7 @@ export const LoginPage: React.FC = () => {
     setLoading(true);
     try {
       await login(email, senha);
-      navigate(from, { replace: true });
+      navigate(rotaOrigem, { replace: true });
     } catch (err: any) {
       if (err.response?.data?.mensagem) {
         setErro(err.response.data.mensagem);
@@ -52,6 +58,11 @@ export const LoginPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  let conteudoBotaoEntrar: React.ReactNode = 'Entrar no Sistema';
+  if (loading) {
+    conteudoBotaoEntrar = <CircularProgress size={24} color="inherit" />;
+  }
 
   return (
     <Container component="main" maxWidth="xs" sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
@@ -68,9 +79,9 @@ export const LoginPage: React.FC = () => {
           </Typography>
 
           {erro && (
-            <Alert severity="error" sx={{ width: '100%', mb: 2 }}>
+            <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ width: '100%', mb: 2 }}>
               {erro}
-            </Alert>
+            </Alerta>
           )}
 
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: '100%' }}>
@@ -79,7 +90,7 @@ export const LoginPage: React.FC = () => {
               required
               fullWidth
               id="email"
-              label="E-mail"
+              label={LABEL_EMAIL}
               name="email"
               autoComplete="email"
               autoFocus
@@ -108,9 +119,9 @@ export const LoginPage: React.FC = () => {
               disabled={loading}
               sx={{ mt: 3, mb: 2, py: 1.2 }}
             >
-              {loading ? <CircularProgress size={24} color="inherit" /> : 'Entrar no Sistema'}
+              {conteudoBotaoEntrar}
             </Button>
-            
+
             <Typography variant="caption" color="text.secondary" display="block" align="center">
               Credenciais padrão: <strong>admin@erp.com</strong> / <strong>admin123</strong>
             </Typography>

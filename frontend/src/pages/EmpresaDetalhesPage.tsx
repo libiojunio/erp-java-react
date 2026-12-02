@@ -4,57 +4,34 @@ import {
   Typography,
   Button,
   Paper,
-  Chip,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
-  Grid,
-  IconButton,
-  Alert,
-  Snackbar,
   CircularProgress,
   MenuItem,
-  Slide,
-  SlideProps,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import BlockIcon from '@mui/icons-material/Block';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import EditIcon from '@mui/icons-material/Edit';
+import Grid from '@mui/material/Grid2';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { FileUploadDropzone, ArquivoInfo } from '../components/common/FileUploadDropzone';
 import { CampoVisualizacao } from '../components/common/CampoVisualizacao';
+import { Alerta } from '../components/common/Alerta';
+import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
+import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
+import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioDetalhes';
+import { DetalhesHeader } from '../components/layout/DetalhesHeader';
 import { EmpresaForm, EmpresaDadosIniciais } from '../types/empresa';
-
-function SlideTransition(props: SlideProps) {
-  return <Slide {...props} direction="left" />;
-}
-
-function formatarCnpj(cnpj: string): string {
-  if (!cnpj) {
-    return '';
-  }
-  const digits = cnpj.replace(/\D/g, '');
-  if (digits.length === 14) {
-    return digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
-  }
-  return cnpj;
-}
-
-function formatarCep(cep: string): string {
-  if (!cep) {
-    return '';
-  }
-  const digits = cep.replace(/\D/g, '');
-  if (digits.length === 8) {
-    return digits.replace(/^(\d{5})(\d{3})$/, '$1-$2');
-  }
-  return cep;
-}
+import { SituacaoEnum } from '../enums/SituacaoEnum';
+import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
+import {
+  DICA_CEP_VIACEP,
+  LABEL_CNPJ,
+  LABEL_NOME_FANTASIA,
+  LABEL_VISUALIZAR_ARQUIVO,
+  MENSAGEM_SEM_ANEXO,
+  UF_PADRAO,
+} from '../constants/textos';
+import { formatarCep, formatarCnpj, limparDigitos } from '../utils/documentos';
+import { clonarObjeto, obterMensagemErroApi } from '../utils/formatadores';
 
 const formVazio: EmpresaForm = {
   razaoSocial: '',
@@ -67,7 +44,7 @@ const formVazio: EmpresaForm = {
   complemento: '',
   bairro: '',
   cidade: '',
-  uf: 'SP',
+  uf: UF_PADRAO,
   arquivoId: null as number | null,
   arquivo: null as ArquivoInfo | null,
 };
@@ -83,19 +60,22 @@ export const EmpresaDetalhesPage: React.FC = () => {
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [carregando, setCarregando] = useState(false);
-  const [situacaoEmpresa, setSituacaoEmpresa] = useState<string>('ATIVO');
-  const [formData, setFormData] = useState(formVazio);
-  const [initialFormData, setInitialFormData] = useState<typeof formVazio | null>(null);
+  const [situacaoEmpresa, setSituacaoEmpresa] = useState<string>(SituacaoEnum.ATIVO);
+  const [formData, setFormData] = useState<EmpresaForm>(formVazio);
+  const [initialFormData, setInitialFormData] = useState<EmpresaForm | null>(null);
   const [formErro, setFormErro] = useState<string | null>(null);
   const [confirmInativarOpen, setConfirmInativarOpen] = useState(false);
 
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: SeveridadeAlertaEnum;
+  }>({
     open: false,
     message: '',
-    severity: 'success',
+    severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  // Request inicial exclusivo da tela de detalhes que traz dados e opções do backend
   const { data: dadosIniciais } = useQuery<EmpresaDadosIniciais>({
     queryKey: ['empresas-dados-iniciais'],
     queryFn: async () => {
@@ -104,7 +84,6 @@ export const EmpresaDetalhesPage: React.FC = () => {
     },
   });
 
-  // Carregamento deduplicado dos dados da empresa (evita 2 requests em StrictMode)
   const {
     data: empresaCarregada,
     isLoading: carregandoQuery,
@@ -122,26 +101,24 @@ export const EmpresaDetalhesPage: React.FC = () => {
     staleTime: 0,
   });
 
-  // Sempre que a rota mudar (ex.: de /visualizar/:id para /editar/:id), recarrega para obter dados e versão atualizados
   useEffect(() => {
     if (id && !isNovo) {
       refetchEmpresa();
     }
   }, [location.pathname, id, isNovo, refetchEmpresa]);
 
-  // Sincroniza dados da empresa para o estado local do formulário
   useEffect(() => {
     if (isNovo) {
       setFormData(formVazio);
-      setInitialFormData(formVazio);
-      setSituacaoEmpresa('ATIVO');
+      setInitialFormData(clonarObjeto(formVazio));
+      setSituacaoEmpresa(SituacaoEnum.ATIVO);
       setFormErro(null);
       return;
     }
 
     if (empresaCarregada) {
-      setSituacaoEmpresa(empresaCarregada.situacao || 'ATIVO');
-      const loaded = {
+      setSituacaoEmpresa(empresaCarregada.situacao || SituacaoEnum.ATIVO);
+      const loaded: EmpresaForm = {
         razaoSocial: empresaCarregada.razaoSocial || '',
         nomeFantasia: empresaCarregada.nomeFantasia || '',
         cnpj: formatarCnpj(empresaCarregada.cnpj || ''),
@@ -152,25 +129,23 @@ export const EmpresaDetalhesPage: React.FC = () => {
         complemento: empresaCarregada.complemento || '',
         bairro: empresaCarregada.bairro || '',
         cidade: empresaCarregada.cidade || '',
-        uf: empresaCarregada.uf || 'SP',
+        uf: empresaCarregada.uf || UF_PADRAO,
         versao: empresaCarregada.versao,
         arquivoId: empresaCarregada.arquivoId || null,
         arquivo: empresaCarregada.arquivo || null,
       };
       setFormData(loaded);
-      setInitialFormData(loaded);
+      setInitialFormData(clonarObjeto(loaded));
       setFormErro(null);
     }
   }, [empresaCarregada, isNovo]);
 
-  // Sincroniza estado de carregamento
   useEffect(() => {
     setCarregando(carregandoQuery);
   }, [carregandoQuery]);
 
-  // Busca automática do CEP via ViaCEP
   const handleBuscarCep = async (cepDigitado: string) => {
-    const cepLimpo = cepDigitado.replace(/\D/g, '');
+    const cepLimpo = limparDigitos(cepDigitado);
     if (cepLimpo.length !== 8) {
       return;
     }
@@ -199,43 +174,43 @@ export const EmpresaDetalhesPage: React.FC = () => {
     return JSON.stringify(formData) !== JSON.stringify(initialFormData);
   }, [formData, initialFormData]);
 
-  // Mutação para Salvar Empresa
   const salvarMutation = useMutation({
     mutationFn: async () => {
       const payload = {
         ...formData,
-        cnpj: formData.cnpj.replace(/\D/g, ''),
-        cep: formData.cep.replace(/\D/g, ''),
+        cnpj: limparDigitos(formData.cnpj),
+        cep: limparDigitos(formData.cep),
       };
 
       if (!isNovo && id) {
         const res = await api.put(`/empresas/${id}`, payload);
         return res.data;
-      } else {
-        const res = await api.post('/empresas', payload);
-        return res.data;
       }
+      const res = await api.post('/empresas', payload);
+      return res.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['empresas'] });
       const empresaSalvaId = data.dados?.id || id;
 
+      let mensagemPadrao = 'Empresa atualizada com sucesso!';
+      if (isNovo) {
+        mensagemPadrao = 'Empresa cadastrada com sucesso!';
+      }
+
       setSnackbar({
         open: true,
-        message: data.mensagem || (isNovo ? 'Empresa cadastrada com sucesso!' : 'Empresa atualizada com sucesso!'),
-        severity: 'success',
+        message: data.mensagem || mensagemPadrao,
+        severity: SeveridadeAlertaEnum.SUCCESS,
       });
 
-      // Substituir a rota para visualização: ao clicar em voltar, não retorna para a edição
       navigate(`/empresas/visualizar/${empresaSalvaId}`, { replace: true });
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.mensagem || 'Erro ao salvar a empresa. Verifique os dados informados.';
-      setFormErro(msg);
+      setFormErro(obterMensagemErroApi(err, 'Erro ao salvar a empresa. Verifique os dados informados.'));
     },
   });
 
-  // Mutação para Inativar / Reativar empresa
   const situacaoMutation = useMutation({
     mutationFn: async ({ novoStatus }: { novoStatus: string }) => {
       const res = await api.patch(`/empresas/${id}/situacao`, { situacao: novoStatus });
@@ -244,31 +219,51 @@ export const EmpresaDetalhesPage: React.FC = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['empresas'] });
       setConfirmInativarOpen(false);
-      const novoStatus = situacaoEmpresa === 'ATIVO' ? 'INATIVO' : 'ATIVO';
+
+      let novoStatus = SituacaoEnum.ATIVO;
+      if (situacaoEmpresa === SituacaoEnum.ATIVO) {
+        novoStatus = SituacaoEnum.INATIVO;
+      }
       setSituacaoEmpresa(novoStatus);
+
       setSnackbar({
         open: true,
         message: data.mensagem || 'Situação da empresa alterada com sucesso!',
-        severity: 'success',
+        severity: SeveridadeAlertaEnum.SUCCESS,
       });
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.mensagem || 'Erro ao alterar situação da empresa.';
-      setSnackbar({ open: true, message: msg, severity: 'error' });
+      setSnackbar({
+        open: true,
+        message: obterMensagemErroApi(err, 'Erro ao alterar situação da empresa.'),
+        severity: SeveridadeAlertaEnum.ERROR,
+      });
     },
   });
 
-  // Título da página
-  let tituloPagina = 'Cadastrar Nova Empresa';
-  if (!isNovo) {
-    const nomeExibicao = formData.nomeFantasia || formData.razaoSocial || `Empresa #${id}`;
-    tituloPagina = isVisualizacao ? `Visualizando: ${nomeExibicao}` : `Alterando: ${nomeExibicao}`;
+  if (carregando) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+        <CircularProgress />
+      </Box>
+    );
   }
 
-  // Preview de Anexo
-  let previewAnexoEmpresa = (
+  let tituloPagina = 'Cadastrar Nova Empresa';
+  let subtituloPagina = 'Preencha os dados abaixo para cadastrar uma nova unidade empresarial';
+  if (isVisualizacao) {
+    const nomeExibicao = formData.nomeFantasia || formData.razaoSocial || `Empresa #${id}`;
+    tituloPagina = `Visualizando: ${nomeExibicao}`;
+    subtituloPagina = 'Ficha cadastral da empresa';
+  } else if (isEdicao) {
+    const nomeExibicao = formData.nomeFantasia || formData.razaoSocial || `Empresa #${id}`;
+    tituloPagina = `Alterando: ${nomeExibicao}`;
+    subtituloPagina = 'Atualização dos dados da empresa filial/matriz';
+  }
+
+  let previewAnexoEmpresa: React.ReactNode = (
     <Typography variant="body2" color="text.secondary">
-      Nenhum anexo vinculado
+      {MENSAGEM_SEM_ANEXO}
     </Typography>
   );
   if (formData.arquivo) {
@@ -282,136 +277,108 @@ export const EmpresaDetalhesPage: React.FC = () => {
           variant="text"
           onClick={() => window.open('/api/arquivos/' + formData.arquivo!.id + '/conteudo', '_blank')}
         >
-          Visualizar arquivo
+          {LABEL_VISUALIZAR_ARQUIVO}
         </Button>
       </Box>
     );
   }
 
-  if (carregando) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
-        <CircularProgress />
-      </Box>
+  let desabilitarSalvar = salvarMutation.isPending || !formData.razaoSocial.trim() || !formData.cnpj.trim();
+  if (isEdicao && !isModified) {
+    desabilitarSalvar = true;
+  }
+
+  const handleCancelar = () => {
+    if (isEdicao) {
+      if (initialFormData) {
+        setFormData(clonarObjeto(initialFormData));
+      }
+      navigate(`/empresas/visualizar/${id}`);
+      return;
+    }
+    navigate('/empresas');
+  };
+
+  const botoesAcao = (
+    <BotoesFormularioDetalhes
+      isVisualizacao={isVisualizacao}
+      isEdicao={isEdicao}
+      isNovo={isNovo}
+      situacao={situacaoEmpresa}
+      textoInativar="Inativar empresa"
+      textoReativar="Reativar empresa"
+      textoSalvar="Salvar Empresa"
+      corBotaoInativar="error"
+      salvando={salvarMutation.isPending}
+      desabilitarSalvar={desabilitarSalvar}
+      onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
+      onIrParaEdicao={() => navigate(`/empresas/editar/${id}`)}
+      onCancelar={handleCancelar}
+      onSalvar={() => salvarMutation.mutate()}
+    />
+  );
+
+  let tituloDialogoSituacao = 'Reativar Empresa';
+  let textoConfirmarDialogo = 'Confirmar Reativação';
+  let corConfirmarDialogo: 'error' | 'success' = 'success';
+  let conteudoDialogoSituacao: React.ReactNode = (
+    <Typography variant="body1">
+      Deseja reativar a empresa <strong>{formData.razaoSocial}</strong>? Ela voltará a ficar disponível para novas operações.
+    </Typography>
+  );
+
+  if (situacaoEmpresa === SituacaoEnum.ATIVO) {
+    tituloDialogoSituacao = 'Inativar Empresa';
+    textoConfirmarDialogo = 'Confirmar Inativação';
+    corConfirmarDialogo = 'error';
+    conteudoDialogoSituacao = (
+      <Typography variant="body1">
+        Deseja inativar a empresa <strong>{formData.razaoSocial}</strong>?
+        <br />
+        <br />
+        A empresa não poderá ser selecionada para novas operações, mas todos os registros e histórico serão preservados no banco de dados (exclusão lógica).
+      </Typography>
     );
   }
 
+  const handleConfirmarAlteracaoSituacao = () => {
+    let novoStatus = SituacaoEnum.ATIVO;
+    if (situacaoEmpresa === SituacaoEnum.ATIVO) {
+      novoStatus = SituacaoEnum.INATIVO;
+    }
+    situacaoMutation.mutate({ novoStatus });
+  };
+
   return (
     <Box>
-      {/* Cabeçalho da Página */}
-      <Paper sx={{ p: 2.5, mb: 3 }} elevation={1}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <IconButton color="primary" onClick={() => navigate(-1)} title="Voltar para a tela anterior">
-              <ArrowBackIcon />
-            </IconButton>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {tituloPagina}
-                </Typography>
-                {!isNovo && (
-                  <Chip
-                    label={situacaoEmpresa}
-                    size="small"
-                    color={situacaoEmpresa === 'ATIVO' ? 'success' : 'error'}
-                    sx={{ fontWeight: 700 }}
-                  />
-                )}
-              </Box>
-              <Typography variant="body2" color="text.secondary">
-                {isVisualizacao
-                  ? 'Ficha cadastral da empresa'
-                  : isEdicao
-                  ? 'Atualização dos dados da empresa filial/matriz'
-                  : 'Preencha os dados abaixo para cadastrar uma nova unidade empresarial'}
-              </Typography>
-            </Box>
-          </Box>
+      <DetalhesHeader
+        titulo={tituloPagina}
+        subtitulo={subtituloPagina}
+        situacao={situacaoEmpresa}
+        exibirSituacao={!isNovo}
+        corInativo="error"
+        onVoltar={() => navigate(-1)}
+        acoes={botoesAcao}
+      />
 
-          {/* Botões do Topo */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            {isVisualizacao && (
-              <>
-                <Button
-                  variant="outlined"
-                  color={situacaoEmpresa === 'ATIVO' ? 'error' : 'success'}
-                  startIcon={situacaoEmpresa === 'ATIVO' ? <BlockIcon /> : <CheckCircleOutlineIcon />}
-                  onClick={() => setConfirmInativarOpen(true)}
-                >
-                  {situacaoEmpresa === 'ATIVO' ? 'Inativar empresa' : 'Reativar empresa'}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  startIcon={<EditIcon />}
-                  onClick={() => navigate(`/empresas/editar/${id}`)}
-                >
-                  Alterar
-                </Button>
-              </>
-            )}
-
-            {isEdicao && (
-              <>
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    if (initialFormData) {
-                      setFormData(initialFormData);
-                    }
-                    navigate(`/empresas/visualizar/${id}`);
-                  }}
-                  disabled={salvarMutation.isPending}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => salvarMutation.mutate()}
-                  disabled={salvarMutation.isPending || !isModified || !formData.razaoSocial.trim() || !formData.cnpj.trim()}
-                >
-                  {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Empresa'}
-                </Button>
-              </>
-            )}
-
-            {isNovo && (
-              <>
-                <Button variant="outlined" onClick={() => navigate('/empresas')} disabled={salvarMutation.isPending}>
-                  Cancelar
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => salvarMutation.mutate()}
-                  disabled={salvarMutation.isPending || !formData.razaoSocial.trim() || !formData.cnpj.trim()}
-                >
-                  {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Empresa'}
-                </Button>
-              </>
-            )}
-          </Box>
-        </Box>
-      </Paper>
-
-      {/* Formulário / Dados */}
       <Paper sx={{ p: 3, mb: 3 }} elevation={1}>
         {formErro && (
-          <Alert severity="error" sx={{ mb: 2.5 }} onClose={() => setFormErro(null)}>
+          <Alerta
+            severity={SeveridadeAlertaEnum.ERROR}
+            onClose={() => setFormErro(null)}
+          >
             {formErro}
-          </Alert>
+          </Alerta>
         )}
 
         <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            {isVisualizacao && <CampoVisualizacao label="CNPJ" valor={formData.cnpj} />}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            {isVisualizacao && <CampoVisualizacao label={LABEL_CNPJ} valor={formData.cnpj} />}
             {!isVisualizacao && (
               <TextField
                 required
                 fullWidth
-                label="CNPJ"
+                label={LABEL_CNPJ}
                 placeholder="00.000.000/0000-00"
                 value={formData.cnpj}
                 onChange={(e) => setFormData({ ...formData, cnpj: formatarCnpj(e.target.value) })}
@@ -420,7 +387,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             {isVisualizacao && <CampoVisualizacao label="Inscrição Estadual" valor={formData.inscricaoEstadual} />}
             {!isVisualizacao && (
               <TextField
@@ -433,7 +400,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             {isVisualizacao && <CampoVisualizacao label="Razão Social" valor={formData.razaoSocial} />}
             {!isVisualizacao && (
               <TextField
@@ -447,12 +414,12 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            {isVisualizacao && <CampoVisualizacao label="Nome Fantasia" valor={formData.nomeFantasia} />}
+          <Grid size={{ xs: 12, sm: 6 }}>
+            {isVisualizacao && <CampoVisualizacao label={LABEL_NOME_FANTASIA} valor={formData.nomeFantasia} />}
             {!isVisualizacao && (
               <TextField
                 fullWidth
-                label="Nome Fantasia"
+                label={LABEL_NOME_FANTASIA}
                 value={formData.nomeFantasia}
                 onChange={(e) => setFormData({ ...formData, nomeFantasia: e.target.value })}
                 disabled={salvarMutation.isPending}
@@ -460,7 +427,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          <Grid size={{ xs: 12, sm: 4 }}>
             {isVisualizacao && <CampoVisualizacao label="CEP" valor={formData.cep} />}
             {!isVisualizacao && (
               <TextField
@@ -470,12 +437,12 @@ export const EmpresaDetalhesPage: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, cep: formatarCep(e.target.value) })}
                 onBlur={(e) => handleBuscarCep(e.target.value)}
                 disabled={salvarMutation.isPending}
-                helperText="Tab para buscar no ViaCEP"
+                helperText={DICA_CEP_VIACEP}
               />
             )}
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          <Grid size={{ xs: 12, sm: 4 }}>
             {isVisualizacao && <CampoVisualizacao label="Estado (UF)" valor={formData.uf} />}
             {!isVisualizacao && (
               <TextField
@@ -495,7 +462,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          <Grid size={{ xs: 12, sm: 4 }}>
             {isVisualizacao && <CampoVisualizacao label="Cidade" valor={formData.cidade} />}
             {!isVisualizacao && (
               <TextField
@@ -508,7 +475,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={4}>
+          <Grid size={{ xs: 12, sm: 4 }}>
             {isVisualizacao && <CampoVisualizacao label="Bairro" valor={formData.bairro} />}
             {!isVisualizacao && (
               <TextField
@@ -521,7 +488,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             {isVisualizacao && <CampoVisualizacao label="Logradouro" valor={formData.logradouro} />}
             {!isVisualizacao && (
               <TextField
@@ -534,7 +501,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={2}>
+          <Grid size={{ xs: 12, sm: 2 }}>
             {isVisualizacao && <CampoVisualizacao label="Número" valor={formData.numero} />}
             {!isVisualizacao && (
               <TextField
@@ -547,7 +514,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12} sm={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             {isVisualizacao && <CampoVisualizacao label="Complemento" valor={formData.complemento} />}
             {!isVisualizacao && (
               <TextField
@@ -560,7 +527,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             )}
           </Grid>
 
-          <Grid item xs={12}>
+          <Grid size={{ xs: 12 }}>
             {isVisualizacao && (
               <CampoVisualizacao label="Documento / Anexo da Empresa">
                 {previewAnexoEmpresa}
@@ -584,129 +551,28 @@ export const EmpresaDetalhesPage: React.FC = () => {
           </Grid>
         </Grid>
 
-        {/* Rodapé com Ações */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 4, pt: 2, borderTop: 1, borderColor: 'divider' }}>
-          {isVisualizacao && (
-            <>
-              <Button
-                variant="outlined"
-                color={situacaoEmpresa === 'ATIVO' ? 'error' : 'success'}
-                startIcon={situacaoEmpresa === 'ATIVO' ? <BlockIcon /> : <CheckCircleOutlineIcon />}
-                onClick={() => setConfirmInativarOpen(true)}
-              >
-                {situacaoEmpresa === 'ATIVO' ? 'Inativar empresa' : 'Reativar empresa'}
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<EditIcon />}
-                onClick={() => navigate(`/empresas/editar/${id}`)}
-              >
-                Alterar
-              </Button>
-            </>
-          )}
-
-          {isEdicao && (
-            <>
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  if (initialFormData) {
-                    setFormData(initialFormData);
-                  }
-                  navigate(`/empresas/visualizar/${id}`);
-                }}
-                disabled={salvarMutation.isPending}
-              >
-                Cancelar
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => salvarMutation.mutate()}
-                disabled={salvarMutation.isPending || !isModified || !formData.razaoSocial.trim() || !formData.cnpj.trim()}
-              >
-                {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Empresa'}
-              </Button>
-            </>
-          )}
-
-          {isNovo && (
-            <>
-              <Button variant="outlined" onClick={() => navigate('/empresas')} disabled={salvarMutation.isPending}>
-                Cancelar
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => salvarMutation.mutate()}
-                disabled={salvarMutation.isPending || !formData.razaoSocial.trim() || !formData.cnpj.trim()}
-              >
-                {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Empresa'}
-              </Button>
-            </>
-          )}
+          {botoesAcao}
         </Box>
       </Paper>
 
-      {/* Modal de Confirmação de Inativação / Reativação Lógica */}
-      <Dialog open={confirmInativarOpen} onClose={() => setConfirmInativarOpen(false)}>
-        <DialogTitle sx={{ fontWeight: 700 }}>
-          {situacaoEmpresa === 'ATIVO' ? 'Inativar Empresa' : 'Reativar Empresa'}
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1">
-            {situacaoEmpresa === 'ATIVO' ? (
-              <>
-                Deseja inativar a empresa <strong>{formData.razaoSocial}</strong>?
-                <br />
-                <br />
-                A empresa não poderá ser selecionada para novas operações, mas todos os registros e histórico serão preservados no banco de dados (exclusão lógica).
-              </>
-            ) : (
-              <>
-                Deseja reativar a empresa <strong>{formData.razaoSocial}</strong>? Ela voltará a ficar disponível para novas operações.
-              </>
-            )}
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={() => setConfirmInativarOpen(false)} disabled={situacaoMutation.isPending}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            color={situacaoEmpresa === 'ATIVO' ? 'error' : 'success'}
-            disabled={situacaoMutation.isPending}
-            onClick={() => {
-              const novoStatus = situacaoEmpresa === 'ATIVO' ? 'INATIVO' : 'ATIVO';
-              situacaoMutation.mutate({ novoStatus });
-            }}
-          >
-            {situacaoMutation.isPending ? (
-              <CircularProgress size={24} color="inherit" />
-            ) : situacaoEmpresa === 'ATIVO' ? (
-              'Confirmar Inativação'
-            ) : (
-              'Confirmar Reativação'
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DialogoConfirmacao
+        open={confirmInativarOpen}
+        titulo={tituloDialogoSituacao}
+        conteudo={conteudoDialogoSituacao}
+        textoConfirmar={textoConfirmarDialogo}
+        corConfirmar={corConfirmarDialogo}
+        carregando={situacaoMutation.isPending}
+        onCancelar={() => setConfirmInativarOpen(false)}
+        onConfirmar={handleConfirmarAlteracaoSituacao}
+      />
 
-      {/* Feedback Snackbar */}
-      <Snackbar
+      <NotificacaoSnackbar
         open={snackbar.open}
-        autoHideDuration={4000}
+        message={snackbar.message}
+        severity={snackbar.severity}
         onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-        TransitionComponent={SlideTransition}
-      >
-        <Alert severity={snackbar.severity} onClose={() => setSnackbar({ ...snackbar, open: false })} sx={{ width: '100%', boxShadow: 3 }}>
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
+      />
     </Box>
   );
 };

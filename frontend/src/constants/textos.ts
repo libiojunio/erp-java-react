@@ -1,0 +1,31 @@
+export const TEXTO_PADRAO_VAZIO = '-';
+export const UF_PADRAO = 'SP';
+
+export const LABEL_CANCELAR = 'Cancelar';
+export const LABEL_ALTERAR = 'Alterar';
+export const LABEL_VOLTAR = 'Voltar para a tela anterior';
+export const LABEL_PESQUISAR = 'Pesquisar';
+export const LABEL_EMAIL = 'E-mail';
+export const LABEL_TELEFONE_WHATSAPP = 'Telefone / WhatsApp';
+export const LABEL_CIDADE_UF = 'Cidade / UF';
+export const LABEL_SITUACAO = 'Situação';
+export const LABEL_NOME_FANTASIA = 'Nome Fantasia';
+export const LABEL_CNPJ = 'CNPJ';
+export const LABEL_CPF = 'CPF';
+
+export const DICA_CEP_VIACEP = 'Tab para buscar no ViaCEP';
+export const MENSAGEM_SEM_ANEXO = 'Nenhum anexo vinculado';
+export const LABEL_VISUALIZAR_ARQUIVO = 'Visualizar arquivo';
+
+export const ROTULO_EMPRESA_ATIVA = 'Empresa Ativa: ';
+export const SEM_EMPRESA_SELECIONADA = 'Nenhuma selecionada';
+
+export const STORAGE_KEYS = {
+  TOKEN: 'erp_token',
+  USER: 'erp_user',
+  EMPRESA_ATIVA: 'erp_empresa_ativa',
+  EMPRESA_ATIVA_ID: 'erp_empresa_ativa_id',
+  PAGINACAO_CLIENTES: 'clientes_pagination',
+  PAGINACAO_EMPRESAS: 'empresas_pagination',
+  FILTRO_TERMO_CLIENTES: 'clientes_filtro_termo',
+} as const;

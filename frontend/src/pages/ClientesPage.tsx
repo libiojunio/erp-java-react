@@ -15,11 +15,24 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { Alerta } from '../components/common/Alerta';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
+import { SituacaoChip } from '../components/common/SituacaoChip';
+import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
+import { TipoEnderecoEnum } from '../enums/TipoEnderecoEnum';
+import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
-  formatarCnpj,
-  formatarDocumento,
-  formatarTelefone,
-} from '../utils/documentos';
+  LABEL_CIDADE_UF,
+  LABEL_EMAIL,
+  LABEL_NOME_FANTASIA,
+  LABEL_SITUACAO,
+  ROTULO_EMPRESA_ATIVA,
+  STORAGE_KEYS,
+} from '../constants/textos';
+import { formatarDocumento, formatarTelefone } from '../utils/documentos';
+import {
+  formatarCidadeUf,
+  formatarEmpresaComCnpj,
+  valorOuTraco,
+} from '../utils/formatadores';
 
 interface ClientesPageProps {
   iniciarPesquisando?: boolean;
@@ -31,20 +44,16 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
   const { empresaAtiva } = useAuth();
   const navigate = useNavigate();
 
-  // Gatilho para recarregar a tabela quando solicitado pelo botão no cabeçalho
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
-
-  // Estado de filtro termo persistido na sessão
   const [filtroTermo, setFiltroTermo] = useState<string>(() => {
-    return sessionStorage.getItem('clientes_filtro_termo') || '';
+    return sessionStorage.getItem(STORAGE_KEYS.FILTRO_TERMO_CLIENTES) || '';
   });
 
   const handleFiltroTermoChange = (valor: string) => {
     setFiltroTermo(valor);
-    sessionStorage.setItem('clientes_filtro_termo', valor);
+    sessionStorage.setItem(STORAGE_KEYS.FILTRO_TERMO_CLIENTES, valor);
   };
 
-  // Colunas do DataGrid (com ID Chip clicável)
   const columns: GridColDef<ClienteItem>[] = [
     {
       field: 'id',
@@ -66,15 +75,21 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       field: 'tipoPessoa',
       headerName: 'Tipo',
       width: 75,
-      renderCell: (params) => (
-        <Chip
-          label={params.value}
-          size="small"
-          color={params.value === 'PJ' ? 'primary' : 'secondary'}
-          variant="outlined"
-          sx={{ fontWeight: 600 }}
-        />
-      ),
+      renderCell: (params) => {
+        let corTipo: 'primary' | 'secondary' = 'secondary';
+        if (params.value === TipoPessoaEnum.PJ) {
+          corTipo = 'primary';
+        }
+        return (
+          <Chip
+            label={params.value}
+            size="small"
+            color={corTipo}
+            variant="outlined"
+            sx={{ fontWeight: 600 }}
+          />
+        );
+      },
     },
     {
       field: 'documento',
@@ -92,33 +107,33 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     },
     {
       field: 'nomeFantasia',
-      headerName: 'Nome Fantasia',
+      headerName: LABEL_NOME_FANTASIA,
       flex: 0.9,
       minWidth: 150,
       valueGetter: (v) => {
-        return v || '-';
+        return valorOuTraco(v);
       },
     },
     {
       field: 'cidadeUf',
-      headerName: 'Cidade / UF',
+      headerName: LABEL_CIDADE_UF,
       width: 140,
       valueGetter: (_, row) => {
         const principal = row.enderecos?.find((e: any) => {
-          return e.tipo === 'PRINCIPAL';
+          return e.tipo === TipoEnderecoEnum.PRINCIPAL;
         }) || row.enderecos?.[0];
         if (principal) {
-          return `${principal.cidade}/${principal.uf}`;
+          return formatarCidadeUf(principal.cidade, principal.uf);
         }
-        return '-';
+        return valorOuTraco(null);
       },
     },
     {
       field: 'email',
-      headerName: 'E-mail',
+      headerName: LABEL_EMAIL,
       width: 190,
       valueGetter: (v) => {
-        return v || '-';
+        return valorOuTraco(v);
       },
     },
     {
@@ -129,19 +144,15 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
         if (v) {
           return formatarTelefone(v);
         }
-        return '-';
+        return valorOuTraco(null);
       },
     },
     {
       field: 'situacao',
-      headerName: 'Situação',
+      headerName: LABEL_SITUACAO,
       width: 105,
       renderCell: (params) => (
-        <Chip
-          label={params.value}
-          size="small"
-          color={params.value === 'ATIVO' ? 'success' : 'default'}
-        />
+        <SituacaoChip situacao={params.value} />
       ),
     },
   ];
@@ -150,7 +161,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     return (
       <Box sx={{ p: 3 }}>
         <Alerta
-          severity="warning"
+          severity={SeveridadeAlertaEnum.WARNING}
           rotulo="Atenção:"
           texto="Nenhuma empresa ativa selecionada no contexto. Por favor, selecione uma empresa no cabeçalho superior para gerenciar os clientes."
         />
@@ -158,9 +169,10 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     );
   }
 
+  const textoEmpresaAtiva = formatarEmpresaComCnpj(empresaAtiva);
+
   return (
     <Box>
-      {/* Cabeçalho Reutilizável com BotaoTooltip e BotaoAcao */}
       <PageHeader
         title="Cadastro de Clientes"
         subtitle="Gestão unificada de clientes (Pessoa Física e Jurídica) com isolamento multiempresa"
@@ -185,20 +197,14 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
         }
       />
 
-      {/* Componente Alerta Reutilizável com rótulo e texto configurados */}
       <Alerta
-        rotulo="Empresa Ativa: "
-        texto={
-          empresaAtiva
-            ? `${empresaAtiva.nomeFantasia || empresaAtiva.razaoSocial} (CNPJ: ${formatarCnpj(empresaAtiva.cnpj)})`
-            : 'Nenhuma selecionada'
-        }
+        rotulo={ROTULO_EMPRESA_ATIVA}
+        texto={textoEmpresaAtiva}
       />
 
-      {/* Tabela Independente: busca dados diretamente do backend via fetchUrl respeitando iniciarPesquisando */}
       <AppDataTable
         fetchUrl="/clientes"
-        storageKey="clientes_pagination"
+        storageKey={STORAGE_KEYS.PAGINACAO_CLIENTES}
         columns={columns}
         searchPlaceholder="Pesquisar por Razão Social, Nome Fantasia ou CPF/CNPJ..."
         searchValue={filtroTermo}

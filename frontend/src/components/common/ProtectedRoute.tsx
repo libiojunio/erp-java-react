@@ -1,7 +1,9 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Box, CircularProgress, Typography, Alert, Button } from '@mui/material';
+import { Box, CircularProgress, Typography, Button } from '@mui/material';
 import { useAuth } from '../../context/AuthContext';
+import { Alerta } from './Alerta';
+import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 
 interface ProtectedRouteProps {
   children: React.ReactElement;
@@ -30,13 +32,13 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
   if (requiredRole && usuario && !usuario.perfis.includes(requiredRole)) {
     return (
       <Box sx={{ p: 4 }}>
-        <Alert severity="error" sx={{ mb: 2 }}>
+        <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ mb: 2 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             Acesso Não Autorizado
           </Typography>
           Seu perfil de acesso ({usuario.perfis.join(', ')}) não possui permissão para acessar esta área.
           Necessário perfil: <strong>{requiredRole}</strong>.
-        </Alert>
+        </Alerta>
         <Button variant="outlined" onClick={() => window.history.back()}>
           Voltar
         </Button>

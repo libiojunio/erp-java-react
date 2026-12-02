@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { STORAGE_KEYS } from '../constants/textos';
 
 export const api = axios.create({
   baseURL: '/api',
@@ -10,12 +11,12 @@ export const api = axios.create({
 // Interceptor para injetar o Token JWT e a Empresa Ativa em cada requisição
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('erp_token');
+    const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
-    const empresaAtivaId = localStorage.getItem('erp_empresa_ativa_id');
+    const empresaAtivaId = localStorage.getItem(STORAGE_KEYS.EMPRESA_ATIVA_ID);
     if (empresaAtivaId) {
       config.headers['X-Empresa-Id'] = empresaAtivaId;
     }
@@ -30,8 +31,8 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem('erp_token');
-      localStorage.removeItem('erp_user');
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.USER);
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }

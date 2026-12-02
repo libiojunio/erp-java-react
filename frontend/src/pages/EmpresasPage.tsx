@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Box,
-  Chip,
-} from '@mui/material';
+import { Box } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
@@ -13,7 +10,16 @@ import { IdChip } from '../components/table/IdChip';
 import { PageHeader } from '../components/layout/PageHeader';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
+import { SituacaoChip } from '../components/common/SituacaoChip';
+import {
+  LABEL_CIDADE_UF,
+  LABEL_CNPJ,
+  LABEL_NOME_FANTASIA,
+  LABEL_SITUACAO,
+  STORAGE_KEYS,
+} from '../constants/textos';
 import { formatarCnpj } from '../utils/documentos';
+import { formatarCidadeUf, valorOuTraco } from '../utils/formatadores';
 
 interface EmpresasPageProps {
   iniciarPesquisando?: boolean;
@@ -24,13 +30,9 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  // Gatilho para recarregar a tabela quando solicitado pelo botão no cabeçalho
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
-
-  // Estado para termo de busca
   const [filtroTermo, setFiltroTermo] = useState<string>('');
 
-  // Colunas do DataGrid (com ID Chip clicável)
   const columns: GridColDef<EmpresaItem>[] = [
     {
       field: 'id',
@@ -50,7 +52,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     },
     {
       field: 'cnpj',
-      headerName: 'CNPJ',
+      headerName: LABEL_CNPJ,
       width: 175,
       valueGetter: (_, row) => {
         return formatarCnpj(row.cnpj);
@@ -59,41 +61,32 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     { field: 'razaoSocial', headerName: 'Razão Social', flex: 1, minWidth: 220 },
     {
       field: 'nomeFantasia',
-      headerName: 'Nome Fantasia',
+      headerName: LABEL_NOME_FANTASIA,
       width: 180,
       valueGetter: (v) => {
-        return v || '-';
+        return valorOuTraco(v);
       },
     },
     {
       field: 'localizacao',
-      headerName: 'Cidade / UF',
+      headerName: LABEL_CIDADE_UF,
       width: 160,
       valueGetter: (_, row) => {
-        if (row.cidade) {
-          return `${row.cidade}/${row.uf || ''}`;
-        }
-        return '-';
+        return formatarCidadeUf(row.cidade, row.uf);
       },
     },
     {
       field: 'situacao',
-      headerName: 'Situação',
+      headerName: LABEL_SITUACAO,
       width: 110,
       renderCell: (params) => (
-        <Chip
-          label={params.value}
-          size="small"
-          color={params.value === 'ATIVO' ? 'success' : 'error'}
-          sx={{ fontWeight: 600 }}
-        />
+        <SituacaoChip situacao={params.value} corInativo="error" />
       ),
     },
   ];
 
   return (
     <Box>
-      {/* Cabeçalho Reutilizável com BotaoTooltip e BotaoAcao */}
       <PageHeader
         title="Gerenciamento de Empresas"
         subtitle="Administração das filiais e unidades organizacionais (Acesso Restrito ao Perfil ADMIN)"
@@ -118,10 +111,9 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
         }
       />
 
-      {/* Tabela Independente: busca dados diretamente do backend via fetchUrl respeitando iniciarPesquisando */}
       <AppDataTable
         fetchUrl="/empresas"
-        storageKey="empresas_pagination"
+        storageKey={STORAGE_KEYS.PAGINACAO_EMPRESAS}
         columns={columns}
         searchPlaceholder="Pesquisar por Razão Social, Nome Fantasia ou CNPJ..."
         searchValue={filtroTermo}

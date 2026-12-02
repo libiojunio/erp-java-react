@@ -1,19 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Grid,
   Typography,
   Box,
   Card,
   CardContent,
   Chip,
-  Alert,
 } from '@mui/material';
+import Grid from '@mui/material/Grid2';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import BusinessIcon from '@mui/icons-material/Business';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import { Alerta } from '../components/common/Alerta';
+import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
+import { formatarEmpresaComCnpj, obterNomeExibicaoEmpresa } from '../utils/formatadores';
+
+function extrairTotalElementos(dados: any, padrao = 0): number {
+  if (dados && typeof dados.totalElements === 'number') {
+    return dados.totalElements;
+  }
+  if (Array.isArray(dados)) {
+    return dados.length;
+  }
+  if (dados && Array.isArray(dados.content)) {
+    if (typeof dados.totalElements === 'number') {
+      return dados.totalElements;
+    }
+    return dados.content.length;
+  }
+  return padrao;
+}
 
 export const DashboardPage: React.FC = () => {
   const { usuario, empresaAtiva, empresas } = useAuth();
@@ -29,7 +47,6 @@ export const DashboardPage: React.FC = () => {
       });
   }, []);
 
-  // Total de clientes da empresa ativa
   const { data: totalClientes = 0 } = useQuery({
     queryKey: ['clientes', 'total', empresaAtiva?.id],
     queryFn: async () => {
@@ -38,17 +55,7 @@ export const DashboardPage: React.FC = () => {
       }
       try {
         const response = await api.get('/clientes?size=1');
-        const dados = response.data?.dados;
-        if (dados && typeof dados.totalElements === 'number') {
-          return dados.totalElements;
-        }
-        if (Array.isArray(dados)) {
-          return dados.length;
-        }
-        if (dados && Array.isArray(dados.content)) {
-          return dados.totalElements ?? dados.content.length;
-        }
-        return 0;
+        return extrairTotalElementos(response.data?.dados, 0);
       } catch (err) {
         return 0;
       }
@@ -56,28 +63,45 @@ export const DashboardPage: React.FC = () => {
     enabled: !!empresaAtiva,
   });
 
-  // Total de empresas habilitadas no sistema
-  const { data: totalEmpresas = (empresas?.length || 1) } = useQuery({
+  const quantidadeEmpresasPadrao = empresas?.length || 1;
+  const { data: totalEmpresas = quantidadeEmpresasPadrao } = useQuery({
     queryKey: ['empresas', 'total'],
     queryFn: async () => {
       try {
         const response = await api.get('/empresas?size=1');
-        const dados = response.data?.dados;
-        if (dados && typeof dados.totalElements === 'number') {
-          return dados.totalElements;
-        }
-        if (Array.isArray(dados)) {
-          return dados.length;
-        }
-        if (dados && Array.isArray(dados.content)) {
-          return dados.totalElements ?? dados.content.length;
-        }
-        return empresas?.length || 1;
+        return extrairTotalElementos(response.data?.dados, quantidadeEmpresasPadrao);
       } catch (err) {
-        return empresas?.length || 1;
+        return quantidadeEmpresasPadrao;
       }
     },
   });
+
+  const labelEmpresaChip = formatarEmpresaComCnpj(empresaAtiva);
+
+  let subtituloCardClientes = 'Isolamento multiempresa';
+  if (empresaAtiva) {
+    subtituloCardClientes = `Na empresa ${obterNomeExibicaoEmpresa(empresaAtiva)}`;
+  }
+
+  let corStatusIcone = 'warning.light';
+  if (backendStatus === 'UP') {
+    corStatusIcone = 'success.light';
+  }
+
+  let alertaStatusApi: React.ReactNode = null;
+  if (backendStatus === 'DOWN') {
+    alertaStatusApi = (
+      <Alerta severity={SeveridadeAlertaEnum.WARNING} sx={{ mb: 3 }}>
+        O backend Spring Boot (porta 8080) ainda não está em execução. O frontend está utilizando dados locais de inicialização.
+      </Alerta>
+    );
+  } else if (backendStatus === 'UP') {
+    alertaStatusApi = (
+      <Alerta severity={SeveridadeAlertaEnum.SUCCESS} sx={{ mb: 3 }}>
+        Conexão com a API Spring Boot estabelecida com sucesso!
+      </Alerta>
+    );
+  }
 
   return (
     <Box>
@@ -88,7 +112,7 @@ export const DashboardPage: React.FC = () => {
         <Typography variant="body1" color="text.secondary">
           Bem-vindo, <strong>{usuario?.nome}</strong>. Você está operando na empresa:{' '}
           <Chip
-            label={empresaAtiva ? `${empresaAtiva.nomeFantasia || empresaAtiva.razaoSocial} (CNPJ: ${empresaAtiva.cnpj})` : 'Nenhuma selecionada'}
+            label={labelEmpresaChip}
             color="primary"
             variant="outlined"
             size="small"
@@ -97,20 +121,10 @@ export const DashboardPage: React.FC = () => {
         </Typography>
       </Box>
 
-      {backendStatus === 'DOWN' && (
-        <Alert severity="warning" sx={{ mb: 3 }}>
-          O backend Spring Boot (porta 8080) ainda não está em execução. O frontend está utilizando dados locais de inicialização.
-        </Alert>
-      )}
-
-      {backendStatus === 'UP' && (
-        <Alert severity="success" sx={{ mb: 3 }}>
-          Conexão com a API Spring Boot estabelecida com sucesso!
-        </Alert>
-      )}
+      {alertaStatusApi}
 
       <Grid container spacing={3}>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card elevation={2}>
             <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
               <Box sx={{ p: 2, bgcolor: 'primary.light', borderRadius: 2, color: '#ffffff', mr: 2 }}>
@@ -124,14 +138,14 @@ export const DashboardPage: React.FC = () => {
                   {totalClientes}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  {empresaAtiva ? `Na empresa ${empresaAtiva.nomeFantasia || empresaAtiva.razaoSocial}` : 'Isolamento multiempresa'}
+                  {subtituloCardClientes}
                 </Typography>
               </Box>
             </CardContent>
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card elevation={2}>
             <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
               <Box sx={{ p: 2, bgcolor: 'secondary.light', borderRadius: 2, color: '#ffffff', mr: 2 }}>
@@ -152,10 +166,10 @@ export const DashboardPage: React.FC = () => {
           </Card>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card elevation={2}>
             <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
-              <Box sx={{ p: 2, bgcolor: backendStatus === 'UP' ? 'success.light' : 'warning.light', borderRadius: 2, color: '#ffffff', mr: 2 }}>
+              <Box sx={{ p: 2, bgcolor: corStatusIcone, borderRadius: 2, color: '#ffffff', mr: 2 }}>
                 <CheckCircleIcon fontSize="large" />
               </Box>
               <Box>

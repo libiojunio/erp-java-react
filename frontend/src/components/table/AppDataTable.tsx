@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import {
   Paper,
   Box,
-  Grid,
   TextField,
   InputAdornment,
   Button,
@@ -10,6 +9,7 @@ import {
   SxProps,
   Theme,
 } from '@mui/material';
+import Grid from '@mui/material/Grid2';
 import SearchIcon from '@mui/icons-material/Search';
 import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
@@ -18,16 +18,15 @@ import { CustomPaginationActions } from '../common/CustomPaginationActions';
 import { PaginationModel } from '../../types/comum';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import { api } from '../../services/api';
+import { LABEL_PESQUISAR } from '../../constants/textos';
 
 export interface AppDataTableProps<T extends GridValidRowModel = any> {
-  // Carregamento independente via URL ou fornecimento manual de rows
   fetchUrl?: string;
   rows?: T[];
   columns: GridColDef<T>[];
   loading?: boolean;
   rowCount?: number;
 
-  // Paginação
   paginationMode?: 'server' | 'client';
   paginationModel?: PaginationModel;
   onPaginationModelChange?: (model: PaginationModel, isDataLoadingOrEmpty?: boolean) => void;
@@ -36,7 +35,6 @@ export interface AppDataTableProps<T extends GridValidRowModel = any> {
   minHeight?: number | string;
   sx?: SxProps<Theme>;
 
-  // Barra de Pesquisa e Filtros
   showSearchBar?: boolean;
   searchPlaceholder?: string;
   searchValue?: string;
@@ -45,10 +43,8 @@ export interface AppDataTableProps<T extends GridValidRowModel = any> {
   extraParams?: Record<string, any>;
   onPesquisar?: (termo?: string) => void;
 
-  // Controle de inicialização da pesquisa no backend
   iniciarPesquisando?: boolean;
 
-  // Gatilho de recarga externa
   reloadTrigger?: any;
   onDataLoaded?: (data: any) => void;
 }
@@ -77,23 +73,21 @@ export const AppDataTable = <T extends GridValidRowModel>({
   reloadTrigger,
   onDataLoaded,
 }: AppDataTableProps<T>) => {
-  // Controle de exibição da tabela e disparo da busca
   const [pesquisaAtiva, setPesquisaAtiva] = useState<boolean>(iniciarPesquisando);
   const [termoLocal, setTermoLocal] = useState<string>('');
 
-  // Sincroniza caso a prop iniciarPesquisando mude externamente
   useEffect(() => {
     if (iniciarPesquisando !== undefined) {
       setPesquisaAtiva(iniciarPesquisando);
     }
   }, [iniciarPesquisando]);
 
-  // Hook interno de paginação caso não seja fornecido externamente
   const internalPagination = useTablePagination(storageKey, 10);
 
-  const activePaginationModel = externalPaginationModel !== undefined
-    ? externalPaginationModel
-    : internalPagination.paginationModel;
+  let activePaginationModel = internalPagination.paginationModel;
+  if (externalPaginationModel !== undefined) {
+    activePaginationModel = externalPaginationModel;
+  }
 
   const handleActivePaginationChange = useCallback(
     (newModel: PaginationModel, isDataLoadingOrEmpty = false) => {
@@ -106,7 +100,10 @@ export const AppDataTable = <T extends GridValidRowModel>({
     [externalOnPaginationModelChange, internalPagination],
   );
 
-  const termoAtual = searchValue !== undefined ? searchValue : termoLocal;
+  let termoAtual = termoLocal;
+  if (searchValue !== undefined) {
+    termoAtual = searchValue;
+  }
 
   const handleTextoChange = (val: string) => {
     if (onSearchChange) {
@@ -116,7 +113,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
     }
   };
 
-  // Carregamento independente de dados se fetchUrl for configurado
   const {
     data: queryResponse,
     isLoading: queryLoading,
@@ -153,7 +149,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
       }
       return dados;
     },
-    // SE iniciarPesquisando = false, enabled é false até o usuário clicar no botão Pesquisar
     enabled: Boolean(fetchUrl && pesquisaAtiva),
   });
 
@@ -175,7 +170,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
     }
   };
 
-  // Extração das linhas (do backend ou passadas externamente)
   const rowsResolvidas = useMemo<T[]>(() => {
     if (fetchUrl) {
       const dados = queryResponse;
@@ -193,7 +187,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
     return externalRows || [];
   }, [fetchUrl, queryResponse, externalRows]);
 
-  // Filtragem local na tabela caso onSearchChange não seja controlado externamente e sem fetchUrl
   const rowsExibidas = useMemo(() => {
     if (fetchUrl || onSearchChange) {
       return rowsResolvidas;
@@ -215,7 +208,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
     });
   }, [rowsResolvidas, termoLocal, onSearchChange, fetchUrl]);
 
-  // Contagem total de linhas para paginação do servidor
   const totalLinhas = useMemo<number>(() => {
     if (fetchUrl) {
       const dados = queryResponse;
@@ -230,17 +222,93 @@ export const AppDataTable = <T extends GridValidRowModel>({
     return rowsExibidas.length;
   }, [fetchUrl, queryResponse, rowsResolvidas.length, externalRowCount, rowsExibidas.length]);
 
-  const isLoadingTotal = fetchUrl
-    ? Boolean(queryLoading || queryFetching)
-    : Boolean(externalLoading);
+  let isLoadingTotal = Boolean(externalLoading);
+  if (fetchUrl) {
+    isLoadingTotal = Boolean(queryLoading || queryFetching);
+  }
+
+  let tamanhoCampoBuscaSm = 10;
+  if (extraFilters) {
+    tamanhoCampoBuscaSm = 7;
+  }
+
+  let conteudoTabela: React.ReactNode = (
+    <Paper sx={{ p: 4, textAlign: 'center' }} elevation={1}>
+      <Typography variant="body1" color="text.secondary">
+        Utilize o campo acima e clique no botão <strong>{LABEL_PESQUISAR}</strong> para carregar os registros.
+      </Typography>
+    </Paper>
+  );
+
+  if (pesquisaAtiva) {
+    conteudoTabela = (
+      <Paper sx={{ width: '100%', minHeight }} elevation={1}>
+        <DataGrid
+          autoHeight
+          rows={rowsExibidas}
+          columns={columns}
+          loading={isLoadingTotal}
+          localeText={dataGridPtBR}
+          paginationMode={paginationMode}
+          rowCount={totalLinhas}
+          paginationModel={activePaginationModel}
+          onPaginationModelChange={(newModel) => {
+            handleActivePaginationChange(newModel, isLoadingTotal || rowsExibidas.length === 0);
+          }}
+          sx={{
+            minHeight,
+            border: 'none',
+            '& .MuiDataGrid-virtualScroller': {
+              overflowY: 'hidden',
+            },
+            '& .MuiTablePagination-toolbar': {
+              paddingLeft: 2,
+              paddingRight: 2,
+            },
+            '& .MuiTablePagination-spacer': {
+              flex: '1 1 auto',
+              order: 2,
+            },
+            '& .MuiTablePagination-selectLabel': {
+              order: 0,
+              margin: 0,
+              marginRight: 1,
+            },
+            '& .MuiTablePagination-input': {
+              order: 1,
+              marginRight: 2,
+            },
+            '& .MuiTablePagination-displayedRows': {
+              order: 3,
+              marginRight: '5px',
+            },
+            '& .MuiTablePagination-actions': {
+              order: 4,
+            },
+            ...sx,
+          }}
+          slotProps={{
+            pagination: {
+              labelRowsPerPage: 'Registros por página:',
+              ActionsComponent: CustomPaginationActions,
+            },
+          }}
+          initialState={{
+            sorting: { sortModel: [{ field: 'id', sort: 'desc' }] },
+          }}
+          pageSizeOptions={pageSizeOptions}
+          disableRowSelectionOnClick
+        />
+      </Paper>
+    );
+  }
 
   return (
     <Box>
-      {/* Card Padronizado de Pesquisa e Filtros */}
       {showSearchBar && (
         <Paper sx={{ p: 2, mb: 3 }} elevation={1}>
           <Grid container spacing={2} alignItems="center">
-            <Grid item xs={12} sm={extraFilters ? 7 : 9} md={extraFilters ? 7 : 9}>
+            <Grid size={{ xs: 12, sm: tamanhoCampoBuscaSm, md: tamanhoCampoBuscaSm }}>
               <TextField
                 fullWidth
                 size="small"
@@ -250,23 +318,25 @@ export const AppDataTable = <T extends GridValidRowModel>({
                   handleTextoChange(e.target.value);
                 }}
                 onKeyDown={handleKeyDown}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon color="action" />
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon color="action" />
+                      </InputAdornment>
+                    ),
+                  },
                 }}
               />
             </Grid>
 
             {extraFilters && (
-              <Grid item xs={12} sm={3} md={3}>
+              <Grid size={{ xs: 12, sm: 3, md: 3 }}>
                 {extraFilters}
               </Grid>
             )}
 
-            <Grid item xs={12} sm={2} md={2}>
+            <Grid size={{ xs: 12, sm: 2, md: 2 }}>
               <Button
                 fullWidth
                 variant="contained"
@@ -275,80 +345,14 @@ export const AppDataTable = <T extends GridValidRowModel>({
                 onClick={handleExecutarPesquisa}
                 sx={{ height: 40 }}
               >
-                Pesquisar
+                {LABEL_PESQUISAR}
               </Button>
             </Grid>
           </Grid>
         </Paper>
       )}
 
-      {/* Card da Tabela: Exibido apenas se pesquisaAtiva for verdadeiro */}
-      {pesquisaAtiva ? (
-        <Paper sx={{ width: '100%', minHeight }} elevation={1}>
-          <DataGrid
-            autoHeight
-            rows={rowsExibidas}
-            columns={columns}
-            loading={isLoadingTotal}
-            localeText={dataGridPtBR}
-            paginationMode={paginationMode}
-            rowCount={totalLinhas}
-            paginationModel={activePaginationModel}
-            onPaginationModelChange={(newModel) => {
-              handleActivePaginationChange(newModel, isLoadingTotal || rowsExibidas.length === 0);
-            }}
-            sx={{
-              minHeight,
-              border: 'none',
-              '& .MuiDataGrid-virtualScroller': {
-                overflowY: 'hidden',
-              },
-              '& .MuiTablePagination-toolbar': {
-                paddingLeft: 2,
-                paddingRight: 2,
-              },
-              '& .MuiTablePagination-spacer': {
-                flex: '1 1 auto',
-                order: 2,
-              },
-              '& .MuiTablePagination-selectLabel': {
-                order: 0,
-                margin: 0,
-                marginRight: 1,
-              },
-              '& .MuiTablePagination-input': {
-                order: 1,
-                marginRight: 2,
-              },
-              '& .MuiTablePagination-displayedRows': {
-                order: 3,
-                marginRight: '5px',
-              },
-              '& .MuiTablePagination-actions': {
-                order: 4,
-              },
-              ...sx,
-            }}
-            slotProps={{
-              pagination: {
-                labelRowsPerPage: 'Registros por página:',
-                ActionsComponent: CustomPaginationActions,
-              },
-            }}
-            initialState={{
-              sorting: { sortModel: [{ field: 'id', sort: 'desc' }] },
-            }}
-            pageSizeOptions={pageSizeOptions}
-            disableRowSelectionOnClick
-          />
-        </Paper>
-      ) : (
-        <Paper sx={{ p: 4, textAlign: 'center' }} elevation={1}>
-          <Typography variant="body1" color="text.secondary">
-            Utilize o campo acima e clique no botão <strong>Pesquisar</strong> para carregar os registros.
-          </Typography>
-        </Paper>
-      )}
+      {conteudoTabela}
     </Box>
   );
 };

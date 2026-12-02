@@ -7,67 +7,63 @@ import {
   AuthContextType,
 } from '../types/auth';
 import { ApiResponse } from '../types/comum';
+import { STORAGE_KEYS } from '../constants/textos';
 
 export type { Empresa, Usuario, AuthContextType };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function lerCacheJson<T>(chave: string): T | null {
+  const salvo = localStorage.getItem(chave);
+  if (salvo) {
+    try {
+      return JSON.parse(salvo);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function salvarDadosEmpresaAtiva(data: LoginResponseData) {
+  localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.usuario));
+  if (data.empresaAtiva) {
+    localStorage.setItem(STORAGE_KEYS.EMPRESA_ATIVA, JSON.stringify(data.empresaAtiva));
+    localStorage.setItem(STORAGE_KEYS.EMPRESA_ATIVA_ID, data.empresaAtiva.id.toString());
+  }
+}
+
+function limparCacheSessao() {
+  localStorage.removeItem(STORAGE_KEYS.TOKEN);
+  localStorage.removeItem(STORAGE_KEYS.USER);
+  localStorage.removeItem(STORAGE_KEYS.EMPRESA_ATIVA);
+  localStorage.removeItem(STORAGE_KEYS.EMPRESA_ATIVA_ID);
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [usuario, setUsuario] = useState<Usuario | null>(() => {
-    const salvo = localStorage.getItem('erp_user');
-    if (salvo) {
-      try {
-        return JSON.parse(salvo);
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  });
-
-  const [empresaAtiva, setEmpresaAtiva] = useState<Empresa | null>(() => {
-    const salva = localStorage.getItem('erp_empresa_ativa');
-    if (salva) {
-      try {
-        return JSON.parse(salva);
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  });
-
+  const [usuario, setUsuario] = useState<Usuario | null>(() => lerCacheJson<Usuario>(STORAGE_KEYS.USER));
+  const [empresaAtiva, setEmpresaAtiva] = useState<Empresa | null>(() => lerCacheJson<Empresa>(STORAGE_KEYS.EMPRESA_ATIVA));
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Inicializa e valida sessão existente
   useEffect(() => {
-    const storedToken = localStorage.getItem('erp_token');
+    const storedToken = localStorage.getItem(STORAGE_KEYS.TOKEN);
 
     if (!storedToken) {
       setIsLoading(false);
       return;
     }
 
-    // Valida o token contra o endpoint /api/auth/me do backend
     api.get<ApiResponse<LoginResponseData>>('/auth/me')
       .then((res) => {
         const data = res.data.dados;
         setUsuario(data.usuario);
         setEmpresaAtiva(data.empresaAtiva);
         setEmpresas(data.empresas || []);
-        localStorage.setItem('erp_user', JSON.stringify(data.usuario));
-        if (data.empresaAtiva) {
-          localStorage.setItem('erp_empresa_ativa', JSON.stringify(data.empresaAtiva));
-          localStorage.setItem('erp_empresa_ativa_id', data.empresaAtiva.id.toString());
-        }
+        salvarDadosEmpresaAtiva(data);
       })
       .catch(() => {
-        // Token inválido ou expirado
-        localStorage.removeItem('erp_token');
-        localStorage.removeItem('erp_user');
-        localStorage.removeItem('erp_empresa_ativa');
-        localStorage.removeItem('erp_empresa_ativa_id');
+        limparCacheSessao();
         setUsuario(null);
         setEmpresaAtiva(null);
         setEmpresas([]);
@@ -83,12 +79,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.post<ApiResponse<LoginResponseData>>('/auth/login', { email, senha });
       const data = res.data.dados;
 
-      localStorage.setItem('erp_token', data.token);
-      localStorage.setItem('erp_user', JSON.stringify(data.usuario));
-      if (data.empresaAtiva) {
-        localStorage.setItem('erp_empresa_ativa', JSON.stringify(data.empresaAtiva));
-        localStorage.setItem('erp_empresa_ativa_id', data.empresaAtiva.id.toString());
-      }
+      localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
+      salvarDadosEmpresaAtiva(data);
 
       setUsuario(data.usuario);
       setEmpresaAtiva(data.empresaAtiva);
@@ -99,10 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
-    localStorage.removeItem('erp_token');
-    localStorage.removeItem('erp_user');
-    localStorage.removeItem('erp_empresa_ativa');
-    localStorage.removeItem('erp_empresa_ativa_id');
+    limparCacheSessao();
     setUsuario(null);
     setEmpresaAtiva(null);
     setEmpresas([]);
@@ -114,12 +103,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.post<ApiResponse<LoginResponseData>>('/auth/empresa-ativa', { empresaId });
       const data = res.data.dados;
 
-      // Atualiza token JWT contendo o novo empresaId
-      localStorage.setItem('erp_token', data.token);
-      if (data.empresaAtiva) {
-        localStorage.setItem('erp_empresa_ativa', JSON.stringify(data.empresaAtiva));
-        localStorage.setItem('erp_empresa_ativa_id', data.empresaAtiva.id.toString());
-      }
+      localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
+      salvarDadosEmpresaAtiva(data);
 
       setUsuario(data.usuario);
       setEmpresaAtiva(data.empresaAtiva);

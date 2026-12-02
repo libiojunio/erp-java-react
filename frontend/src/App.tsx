@@ -8,6 +8,7 @@ import { ClientesPage } from './pages/ClientesPage';
 import { ClienteDetalhesPage } from './pages/ClienteDetalhesPage';
 import { EmpresasPage } from './pages/EmpresasPage';
 import { EmpresaDetalhesPage } from './pages/EmpresaDetalhesPage';
+import { PerfilEnum } from './enums/PerfilEnum';
 
 export const App: React.FC = () => {
   return (
@@ -33,7 +34,7 @@ export const App: React.FC = () => {
         <Route
           path="empresas"
           element={
-            <ProtectedRoute requiredRole="ROLE_ADMIN">
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
               <EmpresasPage />
             </ProtectedRoute>
           }
@@ -41,7 +42,7 @@ export const App: React.FC = () => {
         <Route
           path="empresas/novo"
           element={
-            <ProtectedRoute requiredRole="ROLE_ADMIN">
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
               <EmpresaDetalhesPage />
             </ProtectedRoute>
           }
@@ -49,7 +50,7 @@ export const App: React.FC = () => {
         <Route
           path="empresas/visualizar/:id"
           element={
-            <ProtectedRoute requiredRole="ROLE_ADMIN">
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
               <EmpresaDetalhesPage />
             </ProtectedRoute>
           }
@@ -57,7 +58,7 @@ export const App: React.FC = () => {
         <Route
           path="empresas/editar/:id"
           element={
-            <ProtectedRoute requiredRole="ROLE_ADMIN">
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
               <EmpresaDetalhesPage />
             </ProtectedRoute>
           }

@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import {
   Box,
   Typography,
-  IconButton,
-  Tooltip,
   CircularProgress,
   Paper,
   Button,
@@ -18,6 +16,8 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { api } from '../../services/api';
 import { ArquivoInfo } from '../../types/arquivo';
+import { BotaoTooltip } from './BotaoTooltip';
+import { obterMensagemErroApi } from '../../utils/formatadores';
 
 export type { ArquivoInfo };
 
@@ -52,7 +52,6 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
   const [carregando, setCarregando] = useState(false);
   const [erroUpload, setErroUpload] = useState<string | null>(null);
 
-  // Sincroniza com o arquivoInicial ou busca via API caso tenha apenas arquivoId
   useEffect(() => {
     if (arquivoInicial) {
       setArquivo(arquivoInicial);
@@ -62,7 +61,6 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
         setPreviewUrl(null);
       }
     } else if (arquivoId) {
-      // Busca metadados se temos o ID mas não temos o objeto completo
       api.get(`/arquivos/${arquivoId}`)
         .then((res) => {
           if (res.data?.dados) {
@@ -94,10 +92,8 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     setCarregando(true);
     setErroUpload(null);
 
-    // Se for imagem, já cria URL local temporária para preview imediato
-    let tempUrl: string | null = null;
     if (file.type.startsWith('image/')) {
-      tempUrl = URL.createObjectURL(file);
+      const tempUrl = URL.createObjectURL(file);
       setPreviewUrl(tempUrl);
     } else {
       setPreviewUrl(null);
@@ -115,11 +111,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
       setArquivo(dados);
       onArquivoAlterado(dados);
     } catch (err: any) {
-      let mensagem = 'Erro ao enviar o arquivo. Tente novamente.';
-      if (err.response?.data?.mensagem) {
-        mensagem = err.response.data.mensagem;
-      }
-      setErroUpload(mensagem);
+      setErroUpload(obterMensagemErroApi(err, 'Erro ao enviar o arquivo. Tente novamente.'));
       setArquivo(null);
       setPreviewUrl(null);
       onArquivoAlterado(null);
@@ -155,9 +147,11 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     }
   };
 
-  // Renderização do ícone representativo por extensão
   const renderIconeArquivo = () => {
-    const ext = arquivo?.extensao ? arquivo.extensao.toLowerCase() : '';
+    let ext = '';
+    if (arquivo?.extensao) {
+      ext = arquivo.extensao.toLowerCase();
+    }
     if (ext === 'pdf') {
       return <PictureAsPdfIcon sx={{ fontSize: 44, color: '#d32f2f' }} />;
     }
@@ -167,139 +161,173 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     return <InsertDriveFileIcon sx={{ fontSize: 44, color: '#757575' }} />;
   };
 
+  let conteudoPrincipal: React.ReactNode = null;
+
+  if (arquivo) {
+    let previewElemento: React.ReactNode = (
+      <Box
+        sx={{
+          width: 64,
+          height: 64,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: '#ffffff',
+          borderRadius: 1.5,
+          border: '1px solid #e0e0e0',
+        }}
+      >
+        {renderIconeArquivo()}
+      </Box>
+    );
+
+    if (previewUrl) {
+      previewElemento = (
+        <Box
+          component="img"
+          src={previewUrl}
+          alt={arquivo.nome}
+          sx={{
+            width: 64,
+            height: 64,
+            objectFit: 'cover',
+            borderRadius: 1.5,
+            border: '1px solid #e0e0e0',
+            bgcolor: '#ffffff',
+          }}
+        />
+      );
+    }
+
+    conteudoPrincipal = (
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          bgcolor: 'grey.50',
+          borderColor: 'divider',
+          borderRadius: 2,
+        }}
+      >
+        {previewElemento}
+
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+            {arquivo.nome}
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
+            <Chip
+              label={arquivo.extensao.toUpperCase()}
+              size="small"
+              sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
+            />
+            <Typography variant="caption" color="text.secondary">
+              {formatarTamanhoBytes(arquivo.tamanho)}
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          {arquivo.id && (
+            <BotaoTooltip
+              titulo="Visualizar arquivo em nova aba"
+              icone={<OpenInNewIcon fontSize="small" />}
+              size="small"
+              color="primary"
+              onClick={handleAbrirConteudo}
+            />
+          )}
+          {!disabled && (
+            <BotaoTooltip
+              titulo="Remover anexo"
+              icone={<DeleteOutlineIcon fontSize="small" />}
+              size="small"
+              color="error"
+              onClick={handleRemover}
+            />
+          )}
+        </Box>
+      </Paper>
+    );
+  } else {
+    let corBorda = 'grey.400';
+    let corFundo = 'background.paper';
+    let textoDrop = 'Arraste o arquivo ou clique para selecionar';
+    if (isDragActive) {
+      corBorda = 'primary.main';
+      corFundo = 'action.hover';
+      textoDrop = 'Solte o arquivo aqui...';
+    }
+
+    let cursorDrop = 'pointer';
+    let corBordaHover = 'primary.main';
+    let corFundoHover = 'action.hover';
+    if (disabled) {
+      cursorDrop = 'default';
+      corBordaHover = 'grey.400';
+      corFundoHover = 'background.paper';
+    }
+
+    let mioloDropzone: React.ReactNode = (
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <CloudUploadIcon sx={{ fontSize: 36, color: 'primary.main', mb: 0.5 }} />
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          {textoDrop}
+        </Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
+          Suporta PDF, JPG, PNG e TXT (máximo 1 arquivo)
+        </Typography>
+        <Button size="small" variant="outlined" sx={{ mt: 1.5, pointerEvents: 'none' }}>
+          Selecionar do Computador
+        </Button>
+      </Box>
+    );
+
+    if (carregando) {
+      mioloDropzone = (
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
+          <CircularProgress size={32} />
+          <Typography variant="caption" sx={{ mt: 1, color: 'text.secondary' }}>
+            Enviando arquivo para o servidor...
+          </Typography>
+        </Box>
+      );
+    }
+
+    conteudoPrincipal = (
+      <Box
+        {...getRootProps()}
+        sx={{
+          border: '2px dashed',
+          borderColor: corBorda,
+          bgcolor: corFundo,
+          borderRadius: 2,
+          p: 2.5,
+          textAlign: 'center',
+          cursor: cursorDrop,
+          transition: 'border-color 0.2s, background-color 0.2s',
+          '&:hover': {
+            borderColor: corBordaHover,
+            bgcolor: corFundoHover,
+          },
+        }}
+      >
+        <input {...getInputProps()} />
+        {mioloDropzone}
+      </Box>
+    );
+  }
+
   return (
     <Box sx={{ width: '100%', my: 1 }}>
       <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary', display: 'block', mb: 0.5 }}>
         {label}
       </Typography>
 
-      {/* CASO: ARQUIVO SELECIONADO / EXISTENTE COM PREVIEW */}
-      {arquivo ? (
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 2,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-            bgcolor: 'grey.50',
-            borderColor: 'divider',
-            borderRadius: 2,
-          }}
-        >
-          {/* PREVIEW DE IMAGEM */}
-          {previewUrl ? (
-            <Box
-              component="img"
-              src={previewUrl}
-              alt={arquivo.nome}
-              sx={{
-                width: 64,
-                height: 64,
-                objectFit: 'cover',
-                borderRadius: 1.5,
-                border: '1px solid #e0e0e0',
-                bgcolor: '#ffffff',
-              }}
-            />
-          ) : (
-            <Box
-              sx={{
-                width: 64,
-                height: 64,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                bgcolor: '#ffffff',
-                borderRadius: 1.5,
-                border: '1px solid #e0e0e0',
-              }}
-            >
-              {renderIconeArquivo()}
-            </Box>
-          )}
-
-          {/* DADOS DO ARQUIVO */}
-          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-              {arquivo.nome}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>
-              <Chip
-                label={arquivo.extensao.toUpperCase()}
-                size="small"
-                sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700 }}
-              />
-              <Typography variant="caption" color="text.secondary">
-                {formatarTamanhoBytes(arquivo.tamanho)}
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* BOTÕES DE AÇÃO */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            {arquivo.id && (
-              <Tooltip title="Visualizar arquivo em nova aba">
-                <IconButton size="small" color="primary" onClick={handleAbrirConteudo}>
-                  <OpenInNewIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-            {!disabled && (
-              <Tooltip title="Remover anexo">
-                <IconButton size="small" color="error" onClick={handleRemover}>
-                  <DeleteOutlineIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Box>
-        </Paper>
-      ) : (
-        /* CASO: DROPZONE VAZIO PARA UPLOAD */
-        <Box
-          {...getRootProps()}
-          sx={{
-            border: '2px dashed',
-            borderColor: isDragActive ? 'primary.main' : 'grey.400',
-            bgcolor: isDragActive ? 'action.hover' : 'background.paper',
-            borderRadius: 2,
-            p: 2.5,
-            textAlign: 'center',
-            cursor: disabled ? 'default' : 'pointer',
-            transition: 'border-color 0.2s, background-color 0.2s',
-            '&:hover': {
-              borderColor: disabled ? 'grey.400' : 'primary.main',
-              bgcolor: disabled ? 'background.paper' : 'action.hover',
-            },
-          }}
-        >
-          <input {...getInputProps()} />
-
-          {carregando ? (
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
-              <CircularProgress size={32} />
-              <Typography variant="caption" sx={{ mt: 1, color: 'text.secondary' }}>
-                Enviando arquivo para o servidor...
-              </Typography>
-            </Box>
-          ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <CloudUploadIcon sx={{ fontSize: 36, color: 'primary.main', mb: 0.5 }} />
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {isDragActive
-                  ? 'Solte o arquivo aqui...'
-                  : 'Arraste o arquivo ou clique para selecionar'}
-              </Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
-                Suporta PDF, JPG, PNG e TXT (máximo 1 arquivo)
-              </Typography>
-              <Button size="small" variant="outlined" sx={{ mt: 1.5, pointerEvents: 'none' }}>
-                Selecionar do Computador
-              </Button>
-            </Box>
-          )}
-        </Box>
-      )}
+      {conteudoPrincipal}
 
       {erroUpload && (
         <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>

@@ -31,12 +31,17 @@ export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
     { text: 'Empresas', icon: <BusinessIcon />, path: '/empresas' },
   ];
 
+  let larguraDrawer = 0;
+  if (open) {
+    larguraDrawer = drawerWidth;
+  }
+
   return (
     <Drawer
       variant="persistent"
       open={open}
       sx={{
-        width: open ? drawerWidth : 0,
+        width: larguraDrawer,
         flexShrink: 0,
         '& .MuiDrawer-paper': {
           width: drawerWidth,
@@ -53,9 +58,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
         </Typography>
         <List>
           {menuItems.map((item) => {
-            const isSelected = item.path === '/'
-              ? location.pathname === '/'
-              : location.pathname.startsWith(item.path);
+            let isSelected = false;
+            if (item.path === '/') {
+              isSelected = location.pathname === '/';
+            } else {
+              isSelected = location.pathname.startsWith(item.path);
+            }
+
+            let corIcone = 'primary.main';
+            let pesoFonte = 500;
+            if (isSelected) {
+              corIcone = '#ffffff';
+              pesoFonte = 600;
+            }
+
             return (
               <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
                 <ListItemButton
@@ -71,12 +87,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 40, color: isSelected ? '#ffffff' : 'primary.main' }}>
+                  <ListItemIcon sx={{ minWidth: 40, color: corIcone }}>
                     {item.icon}
                   </ListItemIcon>
                   <ListItemText
-                    primary={item.text}
-                    primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: isSelected ? 600 : 500 }}
+                    disableTypography
+                    primary={
+                      <Typography sx={{ fontSize: '0.9rem', fontWeight: pesoFonte }}>
+                        {item.text}
+                      </Typography>
+                    }
                   />
                 </ListItemButton>
               </ListItem>

@@ -1,0 +1,66 @@
+import React from 'react';
+import { Paper, Box, Typography } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { BotaoTooltip } from '../common/BotaoTooltip';
+import { SituacaoChip } from '../common/SituacaoChip';
+import { LABEL_VOLTAR } from '../../constants/textos';
+
+export interface DetalhesHeaderProps {
+  titulo: string;
+  subtitulo: string;
+  situacao?: string;
+  exibirSituacao?: boolean;
+  corInativo?: 'default' | 'error' | 'warning';
+  onVoltar: () => void;
+  acoes?: React.ReactNode;
+}
+
+export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
+  titulo,
+  subtitulo,
+  situacao,
+  exibirSituacao = false,
+  corInativo = 'default',
+  onVoltar,
+  acoes,
+}) => {
+  return (
+    <Paper sx={{ p: 2.5, mb: 3 }} elevation={1}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <BotaoTooltip
+            titulo={LABEL_VOLTAR}
+            icone={<ArrowBackIcon />}
+            onClick={onVoltar}
+            color="primary"
+          />
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                {titulo}
+              </Typography>
+              {exibirSituacao && situacao && (
+                <SituacaoChip
+                  situacao={situacao}
+                  corInativo={corInativo}
+                  fontWeight={700}
+                />
+              )}
+            </Box>
+            <Typography variant="body2" color="text.secondary">
+              {subtitulo}
+            </Typography>
+          </Box>
+        </Box>
+
+        {acoes && (
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            {acoes}
+          </Box>
+        )}
+      </Box>
+    </Paper>
+  );
+};
+
+export default DetalhesHeader;

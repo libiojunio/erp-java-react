@@ -1,11 +1,10 @@
-export const ESTADOS_BR = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
-  'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
-  'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
-];
+import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
 
 export function limparDigitos(valor?: string): string {
-  return (valor || '').replace(/\D/g, '');
+  if (!valor) {
+    return '';
+  }
+  return valor.replace(/\D/g, '');
 }
 
 export function formatarCpf(cpf: string): string {
@@ -30,7 +29,7 @@ export function formatarDocumento(doc: string, tipo: string): string {
     return '';
   }
   const digits = limparDigitos(doc);
-  if (tipo === 'PJ' || digits.length > 11) {
+  if (tipo === TipoPessoaEnum.PJ || digits.length > 11) {
     return formatarCnpj(doc);
   }
   return formatarCpf(doc);
@@ -100,7 +99,10 @@ export function validarCnpj(cnpj: string): boolean {
     soma += parseInt(digits.charAt(i), 10) * pesos1[i];
   }
   let resto = soma % 11;
-  const digito1 = resto < 2 ? 0 : 11 - resto;
+  let digito1 = 0;
+  if (resto >= 2) {
+    digito1 = 11 - resto;
+  }
   if (digito1 !== parseInt(digits.charAt(12), 10)) {
     return false;
   }
@@ -111,6 +113,9 @@ export function validarCnpj(cnpj: string): boolean {
     soma += parseInt(digits.charAt(i), 10) * pesos2[i];
   }
   resto = soma % 11;
-  const digito2 = resto < 2 ? 0 : 11 - resto;
+  let digito2 = 0;
+  if (resto >= 2) {
+    digito2 = 11 - resto;
+  }
   return digito2 === parseInt(digits.charAt(13), 10);
 }

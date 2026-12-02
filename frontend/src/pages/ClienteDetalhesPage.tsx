@@ -4,18 +4,9 @@ import {
   Typography,
   Button,
   Paper,
-  Chip,
-  Alert,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
   TextField,
-  Grid,
   MenuItem,
   CircularProgress,
-  Snackbar,
   Tabs,
   Tab,
   Card,
@@ -23,13 +14,8 @@ import {
   CardHeader,
   ToggleButtonGroup,
   ToggleButton,
-  Slide,
-  SlideProps,
 } from '@mui/material';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import BlockIcon from '@mui/icons-material/Block';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import EditIcon from '@mui/icons-material/Edit';
+import Grid from '@mui/material/Grid2';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import AddIcon from '@mui/icons-material/Add';
 import PersonIcon from '@mui/icons-material/Person';
@@ -41,7 +27,28 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { FileUploadDropzone } from '../components/common/FileUploadDropzone';
 import { CampoVisualizacao } from '../components/common/CampoVisualizacao';
+import { Alerta } from '../components/common/Alerta';
+import { BotaoTooltip } from '../components/common/BotaoTooltip';
+import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
+import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
+import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioDetalhes';
+import { DetalhesHeader } from '../components/layout/DetalhesHeader';
 import { ClienteForm, EnderecoForm, ContatoForm, ClienteDadosIniciais } from '../types/cliente';
+import { SituacaoEnum } from '../enums/SituacaoEnum';
+import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
+import { TipoEnderecoEnum } from '../enums/TipoEnderecoEnum';
+import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
+import {
+  DICA_CEP_VIACEP,
+  LABEL_CNPJ,
+  LABEL_CPF,
+  LABEL_EMAIL,
+  LABEL_NOME_FANTASIA,
+  LABEL_TELEFONE_WHATSAPP,
+  LABEL_VISUALIZAR_ARQUIVO,
+  MENSAGEM_SEM_ANEXO,
+  UF_PADRAO,
+} from '../constants/textos';
 import {
   formatarCpf,
   formatarCnpj,
@@ -51,13 +58,10 @@ import {
   validarCnpj,
   limparDigitos,
 } from '../utils/documentos';
-
-function SlideTransition(props: SlideProps) {
-  return <Slide {...props} direction="left" />;
-}
+import { clonarObjeto, obterMensagemErroApi } from '../utils/formatadores';
 
 const formVazio: ClienteForm = {
-  tipoPessoa: 'PJ',
+  tipoPessoa: TipoPessoaEnum.PJ,
   documento: '',
   nomeRazaoSocial: '',
   nomeFantasia: '',
@@ -69,14 +73,14 @@ const formVazio: ClienteForm = {
   arquivo: null,
   enderecos: [
     {
-      tipo: 'PRINCIPAL',
+      tipo: TipoEnderecoEnum.PRINCIPAL,
       cep: '',
       logradouro: '',
       numero: '',
       complemento: '',
       bairro: '',
       cidade: '',
-      uf: 'SP',
+      uf: UF_PADRAO,
     },
   ],
   contatos: [],
@@ -88,26 +92,28 @@ export const ClienteDetalhesPage: React.FC = () => {
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  // Determinar modo pela rota: /clientes/visualizar/:id, /clientes/editar/:id, /clientes/novo
   const isNovo = location.pathname.includes('/clientes/novo');
   const isEdicao = location.pathname.includes('/clientes/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [abaAtiva, setAbaAtiva] = useState(0);
   const [carregando, setCarregando] = useState(false);
-  const [situacaoCliente, setSituacaoCliente] = useState<string>('ATIVO');
+  const [situacaoCliente, setSituacaoCliente] = useState<string>(SituacaoEnum.ATIVO);
   const [formData, setFormData] = useState<ClienteForm>(formVazio);
   const [initialFormData, setInitialFormData] = useState<ClienteForm | null>(null);
   const [formErro, setFormErro] = useState<string | null>(null);
   const [confirmInativarOpen, setConfirmInativarOpen] = useState(false);
 
-  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: SeveridadeAlertaEnum;
+  }>({
     open: false,
     message: '',
-    severity: 'success',
+    severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  // Request inicial exclusivo da tela de detalhes que traz dados e opções do backend
   const { data: dadosIniciais } = useQuery<ClienteDadosIniciais>({
     queryKey: ['clientes-dados-iniciais'],
     queryFn: async () => {
@@ -116,7 +122,6 @@ export const ClienteDetalhesPage: React.FC = () => {
     },
   });
 
-  // Carregamento deduplicado dos dados do cliente (evita 2 requests em StrictMode)
   const {
     data: clienteCarregado,
     isLoading: carregandoQuery,
@@ -134,31 +139,35 @@ export const ClienteDetalhesPage: React.FC = () => {
     staleTime: 0,
   });
 
-  // Sempre que a rota mudar (ex.: de /visualizar/:id para /editar/:id), recarrega para obter dados e versão atualizados
   useEffect(() => {
     if (id && !isNovo) {
       refetchCliente();
     }
   }, [location.pathname, id, isNovo, refetchCliente]);
 
-  // Sincroniza dados do cliente para o estado local do formulário
   useEffect(() => {
     if (isNovo) {
       setFormData(formVazio);
-      setInitialFormData(JSON.parse(JSON.stringify(formVazio)));
-      setSituacaoCliente('ATIVO');
+      setInitialFormData(clonarObjeto(formVazio));
+      setSituacaoCliente(SituacaoEnum.ATIVO);
       setFormErro(null);
       return;
     }
 
     if (clienteCarregado) {
-      setSituacaoCliente(clienteCarregado.situacao || 'ATIVO');
-      const tipo = clienteCarregado.tipoPessoa === 'PF' ? 'PF' : 'PJ';
-      const docFormatado =
-        tipo === 'PF'
-          ? formatarCpf(clienteCarregado.documento || '')
-          : formatarCnpj(clienteCarregado.documento || '');
-      const dataNasc = clienteCarregado.dataNascimento ? clienteCarregado.dataNascimento.substring(0, 10) : '';
+      setSituacaoCliente(clienteCarregado.situacao || SituacaoEnum.ATIVO);
+
+      let tipo = TipoPessoaEnum.PJ;
+      let docFormatado = formatarCnpj(clienteCarregado.documento || '');
+      if (clienteCarregado.tipoPessoa === TipoPessoaEnum.PF) {
+        tipo = TipoPessoaEnum.PF;
+        docFormatado = formatarCpf(clienteCarregado.documento || '');
+      }
+
+      let dataNasc = '';
+      if (clienteCarregado.dataNascimento) {
+        dataNasc = clienteCarregado.dataNascimento.substring(0, 10);
+      }
 
       const loadedForm: ClienteForm = {
         tipoPessoa: tipo,
@@ -174,14 +183,14 @@ export const ClienteDetalhesPage: React.FC = () => {
         arquivo: clienteCarregado.arquivo || null,
         enderecos: (clienteCarregado.enderecos || []).map((end: any) => ({
           id: end.id,
-          tipo: end.tipo || 'PRINCIPAL',
+          tipo: end.tipo || TipoEnderecoEnum.PRINCIPAL,
           cep: formatarCep(end.cep || ''),
           logradouro: end.logradouro || '',
           numero: end.numero || '',
           complemento: end.complemento || '',
           bairro: end.bairro || '',
           cidade: end.cidade || '',
-          uf: end.uf || 'SP',
+          uf: end.uf || UF_PADRAO,
         })),
         contatos: (clienteCarregado.contatos || []).map((cto: any) => ({
           id: cto.id,
@@ -193,19 +202,21 @@ export const ClienteDetalhesPage: React.FC = () => {
       };
 
       setFormData(loadedForm);
-      setInitialFormData(JSON.parse(JSON.stringify(loadedForm)));
+      setInitialFormData(clonarObjeto(loadedForm));
       setFormErro(null);
     }
   }, [clienteCarregado, isNovo]);
 
-  // Sincroniza estado de carregamento
   useEffect(() => {
     setCarregando(carregandoQuery);
   }, [carregandoQuery]);
 
-  // Manipulação de Endereços
   const handleAdicionarEndereco = () => {
-    const novoTipo = formData.enderecos.some((e) => e.tipo === 'PRINCIPAL') ? 'COBRANCA' : 'PRINCIPAL';
+    let novoTipo = TipoEnderecoEnum.PRINCIPAL;
+    if (formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL)) {
+      novoTipo = TipoEnderecoEnum.COBRANCA;
+    }
+
     setFormData((prev) => ({
       ...prev,
       enderecos: [
@@ -218,7 +229,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           complemento: '',
           bairro: '',
           cidade: '',
-          uf: 'SP',
+          uf: UF_PADRAO,
         },
       ],
     }));
@@ -239,7 +250,6 @@ export const ClienteDetalhesPage: React.FC = () => {
     });
   };
 
-  // Busca de CEP no ViaCEP
   const handleBuscarCep = async (index: number, cepDigitado: string) => {
     const cepLimpo = limparDigitos(cepDigitado);
     if (cepLimpo.length !== 8) {
@@ -267,7 +277,6 @@ export const ClienteDetalhesPage: React.FC = () => {
     }
   };
 
-  // Manipulação de Contatos
   const handleAdicionarContato = () => {
     setFormData((prev) => ({
       ...prev,
@@ -298,7 +307,6 @@ export const ClienteDetalhesPage: React.FC = () => {
     });
   };
 
-  // Verificação de modificação do formulário
   const isModified = useMemo(() => {
     if (!initialFormData) {
       return false;
@@ -306,26 +314,23 @@ export const ClienteDetalhesPage: React.FC = () => {
     return JSON.stringify(formData) !== JSON.stringify(initialFormData);
   }, [formData, initialFormData]);
 
-  // Validação do Documento em tempo real
   const documentoInvalido = useMemo(() => {
     const docLimpo = limparDigitos(formData.documento);
     if (!docLimpo) {
       return false;
     }
-    if (formData.tipoPessoa === 'PF') {
+    if (formData.tipoPessoa === TipoPessoaEnum.PF) {
       return docLimpo.length === 11 && !validarCpf(docLimpo);
-    } else {
-      return docLimpo.length === 14 && !validarCnpj(docLimpo);
     }
+    return docLimpo.length === 14 && !validarCnpj(docLimpo);
   }, [formData.documento, formData.tipoPessoa]);
 
-  // Validação geral para habilitar o botão Salvar
   const formularioValido = useMemo(() => {
     if (!formData.nomeRazaoSocial.trim()) {
       return false;
     }
     const docLimpo = limparDigitos(formData.documento);
-    if (formData.tipoPessoa === 'PF') {
+    if (formData.tipoPessoa === TipoPessoaEnum.PF) {
       if (docLimpo.length !== 11 || !validarCpf(docLimpo)) {
         return false;
       }
@@ -336,7 +341,7 @@ export const ClienteDetalhesPage: React.FC = () => {
     }
 
     if (formData.enderecos.length > 0) {
-      const temPrincipal = formData.enderecos.some((e) => e.tipo === 'PRINCIPAL');
+      const temPrincipal = formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL);
       if (!temPrincipal) {
         return false;
       }
@@ -364,7 +369,6 @@ export const ClienteDetalhesPage: React.FC = () => {
     return true;
   }, [formData]);
 
-  // Mutação para Salvar Cliente
   const salvarMutation = useMutation({
     mutationFn: async () => {
       const payload = {
@@ -391,64 +395,85 @@ export const ClienteDetalhesPage: React.FC = () => {
       if (!isNovo && id) {
         const res = await api.put(`/clientes/${id}`, payload);
         return res.data;
-      } else {
-        const res = await api.post('/clientes', payload);
-        return res.data;
       }
+      const res = await api.post('/clientes', payload);
+      return res.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       const clienteSalvoId = data.dados?.id || id;
 
+      let mensagemPadrao = 'Cliente atualizado com sucesso!';
+      if (isNovo) {
+        mensagemPadrao = 'Cliente cadastrado com sucesso!';
+      }
+
       setSnackbar({
         open: true,
-        message: data.mensagem || (isNovo ? 'Cliente cadastrado com sucesso!' : 'Cliente atualizado com sucesso!'),
-        severity: 'success',
+        message: data.mensagem || mensagemPadrao,
+        severity: SeveridadeAlertaEnum.SUCCESS,
       });
 
-      // Substituir a rota para visualização: se o usuário clicar em Voltar, volta para a rota anterior à edição
       navigate(`/clientes/visualizar/${clienteSalvoId}`, { replace: true });
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.mensagem || 'Erro ao salvar o cliente. Verifique os dados informados.';
-      setFormErro(msg);
+      setFormErro(obterMensagemErroApi(err, 'Erro ao salvar o cliente. Verifique os dados informados.'));
     },
   });
 
-  // Mutação para inativação / reativação lógica
   const situacaoMutation = useMutation({
-    mutationFn: async ({ novoStatus }: { novoStatus: 'ATIVO' | 'INATIVO' }) => {
+    mutationFn: async ({ novoStatus }: { novoStatus: SituacaoEnum }) => {
       const res = await api.patch(`/clientes/${id}/situacao`, { situacao: novoStatus });
       return res.data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       setConfirmInativarOpen(false);
-      const novoStatus = situacaoCliente === 'ATIVO' ? 'INATIVO' : 'ATIVO';
+
+      let novoStatus = SituacaoEnum.ATIVO;
+      if (situacaoCliente === SituacaoEnum.ATIVO) {
+        novoStatus = SituacaoEnum.INATIVO;
+      }
       setSituacaoCliente(novoStatus);
+
       setSnackbar({
         open: true,
         message: data.mensagem || 'Situação do cliente alterada com sucesso!',
-        severity: 'success',
+        severity: SeveridadeAlertaEnum.SUCCESS,
       });
     },
     onError: (err: any) => {
-      const msg = err.response?.data?.mensagem || 'Erro ao alterar situação do cliente.';
-      setSnackbar({ open: true, message: msg, severity: 'error' });
+      setSnackbar({
+        open: true,
+        message: obterMensagemErroApi(err, 'Erro ao alterar situação do cliente.'),
+        severity: SeveridadeAlertaEnum.ERROR,
+      });
     },
   });
 
-  // Título da página
-  let tituloPagina = 'Novo Cadastro de Cliente';
-  if (!isNovo) {
-    const nomeExibicao = formData.nomeFantasia || formData.nomeRazaoSocial || `Cliente #${id}`;
-    tituloPagina = isVisualizacao ? `Visualizando: ${nomeExibicao}` : `Alterando: ${nomeExibicao}`;
+  if (carregando) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+        <CircularProgress />
+      </Box>
+    );
   }
 
-  // Preview de Anexo
-  let previewAnexoCliente = (
+  let tituloPagina = 'Novo Cadastro de Cliente';
+  let subtituloPagina = 'Preencha os campos para cadastrar um novo cliente';
+  if (isVisualizacao) {
+    const nomeExibicao = formData.nomeFantasia || formData.nomeRazaoSocial || `Cliente #${id}`;
+    tituloPagina = `Visualizando: ${nomeExibicao}`;
+    subtituloPagina = 'Ficha cadastral completa do cliente';
+  } else if (isEdicao) {
+    const nomeExibicao = formData.nomeFantasia || formData.nomeRazaoSocial || `Cliente #${id}`;
+    tituloPagina = `Alterando: ${nomeExibicao}`;
+    subtituloPagina = 'Atualização dos dados cadastrais do cliente';
+  }
+
+  let previewAnexoCliente: React.ReactNode = (
     <Typography variant="body2" color="text.secondary">
-      Nenhum anexo vinculado
+      {MENSAGEM_SEM_ANEXO}
     </Typography>
   );
   if (formData.arquivo) {
@@ -462,119 +487,375 @@ export const ClienteDetalhesPage: React.FC = () => {
           variant="text"
           onClick={() => window.open('/api/arquivos/' + formData.arquivo!.id + '/conteudo', '_blank')}
         >
-          Visualizar arquivo
+          {LABEL_VISUALIZAR_ARQUIVO}
         </Button>
       </Box>
     );
   }
 
-  if (carregando) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
-        <CircularProgress />
+  let desabilitarSalvar = salvarMutation.isPending || !formularioValido;
+  if (isEdicao && !isModified) {
+    desabilitarSalvar = true;
+  }
+
+  const handleCancelar = () => {
+    if (isEdicao) {
+      if (initialFormData) {
+        setFormData(clonarObjeto(initialFormData));
+      }
+      navigate(`/clientes/visualizar/${id}`);
+      return;
+    }
+    navigate('/clientes');
+  };
+
+  const botoesAcao = (
+    <BotoesFormularioDetalhes
+      isVisualizacao={isVisualizacao}
+      isEdicao={isEdicao}
+      isNovo={isNovo}
+      situacao={situacaoCliente}
+      textoInativar="Inativar cliente"
+      textoReativar="Reativar cliente"
+      textoSalvar="Salvar Cliente"
+      corBotaoInativar="warning"
+      salvando={salvarMutation.isPending}
+      desabilitarSalvar={desabilitarSalvar}
+      onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
+      onIrParaEdicao={() => navigate(`/clientes/editar/${id}`)}
+      onCancelar={handleCancelar}
+      onSalvar={() => salvarMutation.mutate()}
+    />
+  );
+
+  const isPessoaFisica = formData.tipoPessoa === TipoPessoaEnum.PF;
+  const isPessoaJuridica = formData.tipoPessoa === TipoPessoaEnum.PJ;
+
+  let descricaoTipoPessoa = 'Pessoa Jurídica (PJ)';
+  let labelDocumento = LABEL_CNPJ;
+  let labelNomeRazaoSocial = 'Razão Social';
+  let tamanhoColunaNomeSm = 6;
+  if (isPessoaFisica) {
+    descricaoTipoPessoa = 'Pessoa Física (PF)';
+    labelDocumento = LABEL_CPF;
+    labelNomeRazaoSocial = 'Nome Completo';
+    tamanhoColunaNomeSm = 12;
+  }
+
+  let helperDocumento = 'Apenas números ou formato padrão';
+  if (documentoInvalido) {
+    helperDocumento = `${labelDocumento} inválido`;
+  }
+
+  let tituloDialogoSituacao = 'Reativar Cliente';
+  let textoConfirmarDialogo = 'Confirmar Reativação';
+  let corConfirmarDialogo: 'warning' | 'success' = 'success';
+  let conteudoDialogoSituacao: React.ReactNode = (
+    <Typography variant="body1">
+      Deseja reativar o cliente <strong>{formData.nomeRazaoSocial}</strong>? Ele voltará a ficar disponível para novas operações.
+    </Typography>
+  );
+
+  if (situacaoCliente === SituacaoEnum.ATIVO) {
+    tituloDialogoSituacao = 'Inativar Cliente';
+    textoConfirmarDialogo = 'Confirmar Inativação';
+    corConfirmarDialogo = 'warning';
+    conteudoDialogoSituacao = (
+      <Typography variant="body1">
+        Deseja inativar o cliente <strong>{formData.nomeRazaoSocial}</strong>?
+        <br />
+        <br />
+        O cliente não poderá ser selecionado em novos pedidos ou transações, mas todos os registros e histórico serão preservados no banco de dados (exclusão lógica).
+      </Typography>
+    );
+  }
+
+  const handleConfirmarAlteracaoSituacao = () => {
+    let novoStatus = SituacaoEnum.ATIVO;
+    if (situacaoCliente === SituacaoEnum.ATIVO) {
+      novoStatus = SituacaoEnum.INATIVO;
+    }
+    situacaoMutation.mutate({ novoStatus });
+  };
+
+  let conteudoEnderecos: React.ReactNode = (
+    <Alerta severity={SeveridadeAlertaEnum.INFO}>
+      Nenhum endereço adicionado. Clique em &quot;Adicionar Endereço&quot; acima para registrar endereços de entrega, faturamento ou principal.
+    </Alerta>
+  );
+
+  if (formData.enderecos.length > 0) {
+    conteudoEnderecos = (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {formData.enderecos.map((end, idx) => {
+          let botaoRemoverEndereco: React.ReactNode = undefined;
+          if (!isVisualizacao) {
+            botaoRemoverEndereco = (
+              <BotaoTooltip
+                titulo="Remover endereço"
+                icone={<DeleteOutlineIcon fontSize="small" />}
+                size="small"
+                color="error"
+                onClick={() => handleRemoverEndereco(idx)}
+              />
+            );
+          }
+
+          return (
+            <Card key={idx} variant="outlined">
+              <CardHeader
+                title={`Endereço ${idx + 1}`}
+                slotProps={{ title: { variant: 'subtitle2', fontWeight: 700 } }}
+                action={botaoRemoverEndereco}
+                sx={{ bgcolor: 'grey.50', py: 1 }}
+              />
+              <CardContent sx={{ pt: 2 }}>
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Tipo de Endereço" valor={end.tipo} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        select
+                        fullWidth
+                        size="small"
+                        label="Tipo de Endereço"
+                        value={end.tipo}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'tipo', e.target.value)}
+                      >
+                        {(dadosIniciais?.tiposEndereco || []).map((tipoItem) => (
+                          <MenuItem key={tipoItem.valor} value={tipoItem.valor}>
+                            {tipoItem.descricao}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    {isVisualizacao && <CampoVisualizacao label="CEP" valor={end.cep} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        required
+                        size="small"
+                        label="CEP"
+                        value={end.cep}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'cep', formatarCep(e.target.value))}
+                        onBlur={(e) => handleBuscarCep(idx, e.target.value)}
+                        helperText={DICA_CEP_VIACEP}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    {isVisualizacao && <CampoVisualizacao label="UF" valor={end.uf} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        select
+                        fullWidth
+                        required
+                        size="small"
+                        label="UF"
+                        value={end.uf}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'uf', e.target.value)}
+                      >
+                        {(dadosIniciais?.ufs || []).map((ufItem) => (
+                          <MenuItem key={ufItem.valor} value={ufItem.valor}>
+                            {ufItem.descricao}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, sm: 8 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Logradouro" valor={end.logradouro} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        required
+                        size="small"
+                        label="Logradouro (Rua, Av, etc)"
+                        value={end.logradouro}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'logradouro', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 4 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Número" valor={end.numero} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        required
+                        size="small"
+                        label="Número"
+                        value={end.numero}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'numero', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Complemento" valor={end.complemento} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label="Complemento"
+                        value={end.complemento}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'complemento', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 3 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Bairro" valor={end.bairro} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        required
+                        size="small"
+                        label="Bairro"
+                        value={end.bairro}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'bairro', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 3 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Cidade" valor={end.cidade} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        required
+                        size="small"
+                        label="Cidade"
+                        value={end.cidade}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarEndereco(idx, 'cidade', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </Box>
+    );
+  }
+
+  let conteudoContatos: React.ReactNode = (
+    <Alerta severity={SeveridadeAlertaEnum.INFO}>
+      Nenhum contato específico cadastrado. Clique no botão acima para adicionar contatos comerciais, financeiros ou de suporte.
+    </Alerta>
+  );
+
+  if (formData.contatos.length > 0) {
+    conteudoContatos = (
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {formData.contatos.map((cto, idx) => {
+          let botaoRemoverContato: React.ReactNode = undefined;
+          if (!isVisualizacao) {
+            botaoRemoverContato = (
+              <BotaoTooltip
+                titulo="Remover contato"
+                icone={<DeleteOutlineIcon fontSize="small" />}
+                size="small"
+                color="error"
+                onClick={() => handleRemoverContato(idx)}
+              />
+            );
+          }
+
+          return (
+            <Card key={idx} variant="outlined">
+              <CardHeader
+                title={`Contato ${idx + 1}`}
+                slotProps={{ title: { variant: 'subtitle2', fontWeight: 700 } }}
+                action={botaoRemoverContato}
+                sx={{ bgcolor: 'grey.50', py: 1 }}
+              />
+              <CardContent sx={{ pt: 2 }}>
+                <Grid container spacing={2}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Nome do Contato" valor={cto.nome} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        required
+                        size="small"
+                        label="Nome do Contato"
+                        value={cto.nome}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarContato(idx, 'nome', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    {isVisualizacao && <CampoVisualizacao label="Cargo / Função" valor={cto.cargo} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label="Cargo / Função"
+                        value={cto.cargo}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarContato(idx, 'cargo', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    {isVisualizacao && <CampoVisualizacao label={LABEL_EMAIL} valor={cto.email} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label={LABEL_EMAIL}
+                        type="email"
+                        value={cto.email}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarContato(idx, 'email', e.target.value)}
+                      />
+                    )}
+                  </Grid>
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    {isVisualizacao && <CampoVisualizacao label={LABEL_TELEFONE_WHATSAPP} valor={cto.telefone} />}
+                    {!isVisualizacao && (
+                      <TextField
+                        fullWidth
+                        size="small"
+                        label={LABEL_TELEFONE_WHATSAPP}
+                        value={cto.telefone}
+                        disabled={salvarMutation.isPending}
+                        onChange={(e) => handleAtualizarContato(idx, 'telefone', formatarTelefone(e.target.value))}
+                      />
+                    )}
+                  </Grid>
+                </Grid>
+              </CardContent>
+            </Card>
+          );
+        })}
       </Box>
     );
   }
 
   return (
     <Box>
-      {/* Cabeçalho da Página */}
-      <Paper sx={{ p: 2.5, mb: 3 }} elevation={1}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <IconButton color="primary" onClick={() => navigate(-1)} title="Voltar para a tela anterior">
-              <ArrowBackIcon />
-            </IconButton>
-            <Box>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {tituloPagina}
-                </Typography>
-                {!isNovo && (
-                  <Chip
-                    label={situacaoCliente}
-                    size="small"
-                    color={situacaoCliente === 'ATIVO' ? 'success' : 'default'}
-                    sx={{ fontWeight: 700 }}
-                  />
-                )}
-              </Box>
-              <Typography variant="body2" color="text.secondary">
-                {isVisualizacao
-                  ? 'Ficha cadastral completa do cliente'
-                  : isEdicao
-                  ? 'Atualização dos dados cadastrais do cliente'
-                  : 'Preencha os campos para cadastrar um novo cliente'}
-              </Typography>
-            </Box>
-          </Box>
+      <DetalhesHeader
+        titulo={tituloPagina}
+        subtitulo={subtituloPagina}
+        situacao={situacaoCliente}
+        exibirSituacao={!isNovo}
+        corInativo="default"
+        onVoltar={() => navigate(-1)}
+        acoes={botoesAcao}
+      />
 
-          {/* Botões do Topo / Ações Rápidas */}
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            {isVisualizacao && (
-              <>
-                <Button
-                  variant="outlined"
-                  color={situacaoCliente === 'ATIVO' ? 'warning' : 'success'}
-                  startIcon={situacaoCliente === 'ATIVO' ? <BlockIcon /> : <CheckCircleOutlineIcon />}
-                  onClick={() => setConfirmInativarOpen(true)}
-                >
-                  {situacaoCliente === 'ATIVO' ? 'Inativar cliente' : 'Reativar cliente'}
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  startIcon={<EditIcon />}
-                  onClick={() => navigate(`/clientes/editar/${id}`)}
-                >
-                  Alterar
-                </Button>
-              </>
-            )}
-            {isEdicao && (
-              <>
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    if (initialFormData) {
-                      setFormData(JSON.parse(JSON.stringify(initialFormData)));
-                    }
-                    navigate(`/clientes/visualizar/${id}`);
-                  }}
-                  disabled={salvarMutation.isPending}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => salvarMutation.mutate()}
-                  disabled={salvarMutation.isPending || !isModified || !formularioValido}
-                >
-                  {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Cliente'}
-                </Button>
-              </>
-            )}
-            {isNovo && (
-              <>
-                <Button variant="outlined" onClick={() => navigate('/clientes')} disabled={salvarMutation.isPending}>
-                  Cancelar
-                </Button>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={() => salvarMutation.mutate()}
-                  disabled={salvarMutation.isPending || !formularioValido}
-                >
-                  {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Cliente'}
-                </Button>
-              </>
-            )}
-          </Box>
-        </Box>
-      </Paper>
-
-      {/* Card Principal com Abas */}
       <Paper sx={{ mb: 3 }} elevation={1}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3, pt: 1 }}>
           <Tabs value={abaAtiva} onChange={(_, val) => setAbaAtiva(val)}>
@@ -586,19 +867,21 @@ export const ClienteDetalhesPage: React.FC = () => {
 
         <Box sx={{ p: 3 }}>
           {formErro && (
-            <Alert severity="error" sx={{ mb: 2.5 }} onClose={() => setFormErro(null)}>
+            <Alerta
+              severity={SeveridadeAlertaEnum.ERROR}
+              onClose={() => setFormErro(null)}
+            >
               {formErro}
-            </Alert>
+            </Alerta>
           )}
 
-          {/* ABA 0: DADOS GERAIS */}
           {abaAtiva === 0 && (
             <Grid container spacing={2}>
-              <Grid item xs={12} sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+              <Grid size={{ xs: 12 }} sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
                 {isVisualizacao && (
                   <CampoVisualizacao
                     label="Tipo de Pessoa"
-                    valor={formData.tipoPessoa === 'PF' ? 'Pessoa Física (PF)' : 'Pessoa Jurídica (PJ)'}
+                    valor={descricaoTipoPessoa}
                   />
                 )}
                 {!isVisualizacao && (
@@ -621,10 +904,10 @@ export const ClienteDetalhesPage: React.FC = () => {
                         }
                       }}
                     >
-                      <ToggleButton value="PJ">
+                      <ToggleButton value={TipoPessoaEnum.PJ}>
                         <BusinessIcon sx={{ mr: 0.5, fontSize: 18 }} /> Pessoa Jurídica (PJ)
                       </ToggleButton>
-                      <ToggleButton value="PF">
+                      <ToggleButton value={TipoPessoaEnum.PF}>
                         <PersonIcon sx={{ mr: 0.5, fontSize: 18 }} /> Pessoa Física (PF)
                       </ToggleButton>
                     </ToggleButtonGroup>
@@ -632,10 +915,10 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Grid>
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 {isVisualizacao && (
                   <CampoVisualizacao
-                    label={formData.tipoPessoa === 'PF' ? 'CPF' : 'CNPJ'}
+                    label={labelDocumento}
                     valor={formData.documento}
                   />
                 )}
@@ -643,45 +926,41 @@ export const ClienteDetalhesPage: React.FC = () => {
                   <TextField
                     fullWidth
                     required
-                    label={formData.tipoPessoa === 'PF' ? 'CPF' : 'CNPJ'}
+                    label={labelDocumento}
                     value={formData.documento}
                     error={documentoInvalido}
                     disabled={salvarMutation.isPending}
-                    helperText={
-                      documentoInvalido
-                        ? `${formData.tipoPessoa === 'PF' ? 'CPF' : 'CNPJ'} inválido`
-                        : 'Apenas números ou formato padrão'
-                    }
+                    helperText={helperDocumento}
                     onChange={(e) => {
-                      const masked =
-                        formData.tipoPessoa === 'PF'
-                          ? formatarCpf(e.target.value)
-                          : formatarCnpj(e.target.value);
+                      let masked = formatarCnpj(e.target.value);
+                      if (isPessoaFisica) {
+                        masked = formatarCpf(e.target.value);
+                      }
                       setFormData({ ...formData, documento: masked });
                     }}
                   />
                 )}
               </Grid>
 
-              <Grid item xs={12} sm={6}>
-                {isVisualizacao && formData.tipoPessoa === 'PF' && (
+              <Grid size={{ xs: 12, sm: 6 }}>
+                {isVisualizacao && isPessoaFisica && (
                   <CampoVisualizacao label="Data de Nascimento" valor={formData.dataNascimento} />
                 )}
-                {isVisualizacao && formData.tipoPessoa !== 'PF' && (
+                {isVisualizacao && !isPessoaFisica && (
                   <CampoVisualizacao label="Inscrição Estadual (IE)" valor={formData.inscricaoEstadual} />
                 )}
-                {!isVisualizacao && formData.tipoPessoa === 'PF' && (
+                {!isVisualizacao && isPessoaFisica && (
                   <TextField
                     fullWidth
                     label="Data de Nascimento"
                     type="date"
-                    InputLabelProps={{ shrink: true }}
+                    slotProps={{ inputLabel: { shrink: true } }}
                     value={formData.dataNascimento}
                     disabled={salvarMutation.isPending}
                     onChange={(e) => setFormData({ ...formData, dataNascimento: e.target.value })}
                   />
                 )}
-                {!isVisualizacao && formData.tipoPessoa !== 'PF' && (
+                {!isVisualizacao && !isPessoaFisica && (
                   <TextField
                     fullWidth
                     label="Inscrição Estadual (IE)"
@@ -692,10 +971,10 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Grid>
 
-              <Grid item xs={12} sm={formData.tipoPessoa === 'PJ' ? 6 : 12}>
+              <Grid size={{ xs: 12, sm: tamanhoColunaNomeSm }}>
                 {isVisualizacao && (
                   <CampoVisualizacao
-                    label={formData.tipoPessoa === 'PF' ? 'Nome Completo' : 'Razão Social'}
+                    label={labelNomeRazaoSocial}
                     valor={formData.nomeRazaoSocial}
                   />
                 )}
@@ -703,7 +982,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                   <TextField
                     fullWidth
                     required
-                    label={formData.tipoPessoa === 'PF' ? 'Nome Completo' : 'Razão Social'}
+                    label={labelNomeRazaoSocial}
                     value={formData.nomeRazaoSocial}
                     disabled={salvarMutation.isPending}
                     onChange={(e) => setFormData({ ...formData, nomeRazaoSocial: e.target.value })}
@@ -711,13 +990,13 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Grid>
 
-              {formData.tipoPessoa === 'PJ' && (
-                <Grid item xs={12} sm={6}>
-                  {isVisualizacao && <CampoVisualizacao label="Nome Fantasia" valor={formData.nomeFantasia} />}
+              {isPessoaJuridica && (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  {isVisualizacao && <CampoVisualizacao label={LABEL_NOME_FANTASIA} valor={formData.nomeFantasia} />}
                   {!isVisualizacao && (
                     <TextField
                       fullWidth
-                      label="Nome Fantasia"
+                      label={LABEL_NOME_FANTASIA}
                       value={formData.nomeFantasia}
                       disabled={salvarMutation.isPending}
                       onChange={(e) => setFormData({ ...formData, nomeFantasia: e.target.value })}
@@ -726,7 +1005,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                 </Grid>
               )}
 
-              <Grid item xs={12} sm={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 {isVisualizacao && <CampoVisualizacao label="E-mail Principal" valor={formData.email} />}
                 {!isVisualizacao && (
                   <TextField
@@ -740,12 +1019,12 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Grid>
 
-              <Grid item xs={12} sm={6}>
-                {isVisualizacao && <CampoVisualizacao label="Telefone / WhatsApp" valor={formData.telefone} />}
+              <Grid size={{ xs: 12, sm: 6 }}>
+                {isVisualizacao && <CampoVisualizacao label={LABEL_TELEFONE_WHATSAPP} valor={formData.telefone} />}
                 {!isVisualizacao && (
                   <TextField
                     fullWidth
-                    label="Telefone / WhatsApp"
+                    label={LABEL_TELEFONE_WHATSAPP}
                     value={formData.telefone}
                     disabled={salvarMutation.isPending}
                     onChange={(e) => setFormData({ ...formData, telefone: formatarTelefone(e.target.value) })}
@@ -753,7 +1032,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Grid>
 
-              <Grid item xs={12}>
+              <Grid size={{ xs: 12 }}>
                 {isVisualizacao && (
                   <CampoVisualizacao label="Documento / Anexo do Cliente">
                     {previewAnexoCliente}
@@ -778,7 +1057,6 @@ export const ClienteDetalhesPage: React.FC = () => {
             </Grid>
           )}
 
-          {/* ABA 1: ENDEREÇOS */}
           {abaAtiva === 1 && (
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -792,172 +1070,16 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Box>
 
-              {formData.enderecos.length > 0 && !formData.enderecos.some((e) => e.tipo === 'PRINCIPAL') && (
-                <Alert severity="warning" sx={{ mb: 2 }}>
-                  Atenção: É obrigatório que pelo menos um dos endereços seja definido como <strong>PRINCIPAL</strong>.
-                </Alert>
+              {formData.enderecos.length > 0 && !formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL) && (
+                <Alerta severity={SeveridadeAlertaEnum.WARNING} sx={{ mb: 2 }}>
+                  Atenção: É obrigatório que pelo menos um dos endereços seja definido como <strong>{TipoEnderecoEnum.PRINCIPAL}</strong>.
+                </Alerta>
               )}
 
-              {formData.enderecos.length === 0 ? (
-                <Alert severity="info">
-                  Nenhum endereço adicionado. Clique em &quot;Adicionar Endereço&quot; acima para registrar endereços de entrega, faturamento ou principal.
-                </Alert>
-              ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {formData.enderecos.map((end, idx) => (
-                    <Card key={idx} variant="outlined">
-                      <CardHeader
-                        title={`Endereço ${idx + 1}`}
-                        titleTypographyProps={{ variant: 'subtitle2', fontWeight: 700 }}
-                        action={
-                          !isVisualizacao ? (
-                            <IconButton size="small" color="error" onClick={() => handleRemoverEndereco(idx)}>
-                              <DeleteOutlineIcon fontSize="small" />
-                            </IconButton>
-                          ) : undefined
-                        }
-                        sx={{ bgcolor: 'grey.50', py: 1 }}
-                      />
-                      <CardContent sx={{ pt: 2 }}>
-                        <Grid container spacing={2}>
-                          <Grid item xs={12} sm={4}>
-                            {isVisualizacao && <CampoVisualizacao label="Tipo de Endereço" valor={end.tipo} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                select
-                                fullWidth
-                                size="small"
-                                label="Tipo de Endereço"
-                                value={end.tipo}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'tipo', e.target.value)}
-                              >
-                                {(dadosIniciais?.tiposEndereco || []).map((tipoItem) => (
-                                  <MenuItem key={tipoItem.valor} value={tipoItem.valor}>
-                                    {tipoItem.descricao}
-                                  </MenuItem>
-                                ))}
-                              </TextField>
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={4}>
-                            {isVisualizacao && <CampoVisualizacao label="CEP" valor={end.cep} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                required
-                                size="small"
-                                label="CEP"
-                                value={end.cep}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'cep', formatarCep(e.target.value))}
-                                onBlur={(e) => handleBuscarCep(idx, e.target.value)}
-                                helperText="Tab para buscar no ViaCEP"
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={4}>
-                            {isVisualizacao && <CampoVisualizacao label="UF" valor={end.uf} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                select
-                                fullWidth
-                                required
-                                size="small"
-                                label="UF"
-                                value={end.uf}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'uf', e.target.value)}
-                              >
-                                {(dadosIniciais?.ufs || []).map((ufItem) => (
-                                  <MenuItem key={ufItem.valor} value={ufItem.valor}>
-                                    {ufItem.descricao}
-                                  </MenuItem>
-                                ))}
-                              </TextField>
-                            )}
-                          </Grid>
-
-                          <Grid item xs={12} sm={8}>
-                            {isVisualizacao && <CampoVisualizacao label="Logradouro" valor={end.logradouro} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                required
-                                size="small"
-                                label="Logradouro (Rua, Av, etc)"
-                                value={end.logradouro}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'logradouro', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={4}>
-                            {isVisualizacao && <CampoVisualizacao label="Número" valor={end.numero} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                required
-                                size="small"
-                                label="Número"
-                                value={end.numero}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'numero', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-
-                          <Grid item xs={12} sm={6}>
-                            {isVisualizacao && <CampoVisualizacao label="Complemento" valor={end.complemento} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                size="small"
-                                label="Complemento"
-                                value={end.complemento}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'complemento', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={3}>
-                            {isVisualizacao && <CampoVisualizacao label="Bairro" valor={end.bairro} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                required
-                                size="small"
-                                label="Bairro"
-                                value={end.bairro}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'bairro', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={3}>
-                            {isVisualizacao && <CampoVisualizacao label="Cidade" valor={end.cidade} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                required
-                                size="small"
-                                label="Cidade"
-                                value={end.cidade}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarEndereco(idx, 'cidade', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                        </Grid>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </Box>
-              )}
+              {conteudoEnderecos}
             </Box>
           )}
 
-          {/* ABA 2: CONTATOS */}
           {abaAtiva === 2 && (
             <Box>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
@@ -971,215 +1093,33 @@ export const ClienteDetalhesPage: React.FC = () => {
                 )}
               </Box>
 
-              {formData.contatos.length === 0 ? (
-                <Alert severity="info">
-                  Nenhum contato específico cadastrado. Clique no botão acima para adicionar contatos comerciais, financeiros ou de suporte.
-                </Alert>
-              ) : (
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {formData.contatos.map((cto, idx) => (
-                    <Card key={idx} variant="outlined">
-                      <CardHeader
-                        title={`Contato ${idx + 1}`}
-                        titleTypographyProps={{ variant: 'subtitle2', fontWeight: 700 }}
-                        action={
-                          !isVisualizacao ? (
-                            <IconButton size="small" color="error" onClick={() => handleRemoverContato(idx)}>
-                              <DeleteOutlineIcon fontSize="small" />
-                            </IconButton>
-                          ) : undefined
-                        }
-                        sx={{ bgcolor: 'grey.50', py: 1 }}
-                      />
-                      <CardContent sx={{ pt: 2 }}>
-                        <Grid container spacing={2}>
-                          <Grid item xs={12} sm={6}>
-                            {isVisualizacao && <CampoVisualizacao label="Nome do Contato" valor={cto.nome} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                required
-                                size="small"
-                                label="Nome do Contato"
-                                value={cto.nome}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarContato(idx, 'nome', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            {isVisualizacao && <CampoVisualizacao label="Cargo / Função" valor={cto.cargo} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                size="small"
-                                label="Cargo / Função"
-                                value={cto.cargo}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarContato(idx, 'cargo', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            {isVisualizacao && <CampoVisualizacao label="E-mail" valor={cto.email} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                size="small"
-                                label="E-mail"
-                                type="email"
-                                value={cto.email}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarContato(idx, 'email', e.target.value)}
-                              />
-                            )}
-                          </Grid>
-                          <Grid item xs={12} sm={6}>
-                            {isVisualizacao && <CampoVisualizacao label="Telefone / WhatsApp" valor={cto.telefone} />}
-                            {!isVisualizacao && (
-                              <TextField
-                                fullWidth
-                                size="small"
-                                label="Telefone / WhatsApp"
-                                value={cto.telefone}
-                                disabled={salvarMutation.isPending}
-                                onChange={(e) => handleAtualizarContato(idx, 'telefone', formatarTelefone(e.target.value))}
-                              />
-                            )}
-                          </Grid>
-                        </Grid>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </Box>
-              )}
+              {conteudoContatos}
             </Box>
           )}
         </Box>
 
-        {/* Rodapé com Ações */}
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, p: 2.5, borderTop: 1, borderColor: 'divider' }}>
-          {isVisualizacao && (
-            <>
-              <Button
-                variant="outlined"
-                color={situacaoCliente === 'ATIVO' ? 'warning' : 'success'}
-                startIcon={situacaoCliente === 'ATIVO' ? <BlockIcon /> : <CheckCircleOutlineIcon />}
-                onClick={() => setConfirmInativarOpen(true)}
-              >
-                {situacaoCliente === 'ATIVO' ? 'Inativar cliente' : 'Reativar cliente'}
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                startIcon={<EditIcon />}
-                onClick={() => navigate(`/clientes/editar/${id}`)}
-              >
-                Alterar
-              </Button>
-            </>
-          )}
-
-          {isEdicao && (
-            <>
-              <Button
-                variant="outlined"
-                onClick={() => {
-                  if (initialFormData) {
-                    setFormData(JSON.parse(JSON.stringify(initialFormData)));
-                  }
-                  navigate(`/clientes/visualizar/${id}`);
-                }}
-                disabled={salvarMutation.isPending}
-              >
-                Cancelar
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => salvarMutation.mutate()}
-                disabled={salvarMutation.isPending || !isModified || !formularioValido}
-              >
-                {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Cliente'}
-              </Button>
-            </>
-          )}
-
-          {isNovo && (
-            <>
-              <Button variant="outlined" onClick={() => navigate('/clientes')} disabled={salvarMutation.isPending}>
-                Cancelar
-              </Button>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => salvarMutation.mutate()}
-                disabled={salvarMutation.isPending || !formularioValido}
-              >
-                {salvarMutation.isPending ? <CircularProgress size={24} color="inherit" /> : 'Salvar Cliente'}
-              </Button>
-            </>
-          )}
+          {botoesAcao}
         </Box>
       </Paper>
 
-      {/* Modal de Confirmação de Inativação / Reativação Lógica */}
-      <Dialog open={confirmInativarOpen} onClose={() => setConfirmInativarOpen(false)}>
-        <DialogTitle sx={{ fontWeight: 700 }}>
-          {situacaoCliente === 'ATIVO' ? 'Inativar Cliente' : 'Reativar Cliente'}
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="body1">
-            {situacaoCliente === 'ATIVO' ? (
-              <>
-                Deseja inativar o cliente <strong>{formData.nomeRazaoSocial}</strong>?
-                <br />
-                <br />
-                O cliente não poderá ser selecionado em novos pedidos ou transações, mas todos os registros e histórico serão preservados no banco de dados (exclusão lógica).
-              </>
-            ) : (
-              <>
-                Deseja reativar o cliente <strong>{formData.nomeRazaoSocial}</strong>? Ele voltará a ficar disponível para novas operações.
-              </>
-            )}
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button onClick={() => setConfirmInativarOpen(false)} disabled={situacaoMutation.isPending}>
-            Cancelar
-          </Button>
-          <Button
-            variant="contained"
-            color={situacaoCliente === 'ATIVO' ? 'warning' : 'success'}
-            disabled={situacaoMutation.isPending}
-            onClick={() => {
-              const novoStatus = situacaoCliente === 'ATIVO' ? 'INATIVO' : 'ATIVO';
-              situacaoMutation.mutate({ novoStatus });
-            }}
-          >
-            {situacaoMutation.isPending ? (
-              <CircularProgress size={24} color="inherit" />
-            ) : situacaoCliente === 'ATIVO' ? (
-              'Confirmar Inativação'
-            ) : (
-              'Confirmar Reativação'
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <DialogoConfirmacao
+        open={confirmInativarOpen}
+        titulo={tituloDialogoSituacao}
+        conteudo={conteudoDialogoSituacao}
+        textoConfirmar={textoConfirmarDialogo}
+        corConfirmar={corConfirmarDialogo}
+        carregando={situacaoMutation.isPending}
+        onCancelar={() => setConfirmInativarOpen(false)}
+        onConfirmar={handleConfirmarAlteracaoSituacao}
+      />
 
-      {/* Feedback Snackbar */}
-      <Snackbar
+      <NotificacaoSnackbar
         open={snackbar.open}
-        autoHideDuration={4000}
+        message={snackbar.message}
+        severity={snackbar.severity}
         onClose={() => setSnackbar({ ...snackbar, open: false })}
-        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-        TransitionComponent={SlideTransition}
-      >
-        <Alert severity={snackbar.severity} onClose={() => setSnackbar({ ...snackbar, open: false })} sx={{ width: '100%', boxShadow: 3 }}>
-          {snackbar.message}
-        </Alert>
-      </Snackbar>
+      />
     </Box>
   );
 };
