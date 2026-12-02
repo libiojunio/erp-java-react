@@ -25,6 +25,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { CampoVisualizacao } from '../components/common/CampoVisualizacao';
 import { Alerta } from '../components/common/Alerta';
+import { Render } from '../components/common/Render';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
 import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
@@ -749,17 +750,18 @@ export const ClienteDetalhesPage: React.FC = () => {
         </Box>
 
         <Box sx={{ p: 3 }}>
-          {formErro && (
+          <Render podeExibir={formErro}>
             <Alerta
               severity={SeveridadeAlertaEnum.ERROR}
               onClose={() => setFormErro(null)}
             >
               {formErro}
             </Alerta>
-          )}
+          </Render>
 
-          {abaAtiva === 0 && (
-            <Grid container spacing={2}>
+          <Render podeExibir={abaAtiva === 0}>
+            {() => (
+              <Grid container spacing={2}>
               <Grid size={{ xs: 12 }} sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
                 {campoTipoPessoa}
               </Grid>
@@ -793,7 +795,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                 />
               </Grid>
 
-              {isPessoaJuridica && (
+              <Render podeExibir={isPessoaJuridica}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <CampoTexto
                     visualizando={isVisualizacao}
@@ -803,7 +805,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                     onChange={(val) => setFormData({ ...formData, nomeFantasia: val })}
                   />
                 </Grid>
-              )}
+              </Render>
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CampoTexto
@@ -843,47 +845,52 @@ export const ClienteDetalhesPage: React.FC = () => {
                 />
               </Grid>
             </Grid>
-          )}
+            )}
+          </Render>
 
-          {abaAtiva === 1 && (
-            <Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                  Endereços Cadastrados
-                </Typography>
-                {!isVisualizacao && (
-                  <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={handleAdicionarEndereco}>
-                    Adicionar Endereço
-                  </Button>
-                )}
+          <Render podeExibir={abaAtiva === 1}>
+            {() => (
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    Endereços Cadastrados
+                  </Typography>
+                  <Render podeExibir={!isVisualizacao}>
+                    <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={handleAdicionarEndereco}>
+                      Adicionar Endereço
+                    </Button>
+                  </Render>
+                </Box>
+
+                <Render podeExibir={formData.enderecos.length > 0 && !formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL)}>
+                  <Alerta severity={SeveridadeAlertaEnum.WARNING} sx={{ mb: 2 }}>
+                    Atenção: É obrigatório que pelo menos um dos endereços seja definido como <strong>{TipoEnderecoEnum.PRINCIPAL}</strong>.
+                  </Alerta>
+                </Render>
+
+                {conteudoEnderecos}
               </Box>
+            )}
+          </Render>
 
-              {formData.enderecos.length > 0 && !formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL) && (
-                <Alerta severity={SeveridadeAlertaEnum.WARNING} sx={{ mb: 2 }}>
-                  Atenção: É obrigatório que pelo menos um dos endereços seja definido como <strong>{TipoEnderecoEnum.PRINCIPAL}</strong>.
-                </Alerta>
-              )}
+          <Render podeExibir={abaAtiva === 2}>
+            {() => (
+              <Box>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                    Contatos Adicionais
+                  </Typography>
+                  <Render podeExibir={!isVisualizacao}>
+                    <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={handleAdicionarContato}>
+                      Adicionar Contato
+                    </Button>
+                  </Render>
+                </Box>
 
-              {conteudoEnderecos}
-            </Box>
-          )}
-
-          {abaAtiva === 2 && (
-            <Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                  Contatos Adicionais
-                </Typography>
-                {!isVisualizacao && (
-                  <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={handleAdicionarContato}>
-                    Adicionar Contato
-                  </Button>
-                )}
+                {conteudoContatos}
               </Box>
-
-              {conteudoContatos}
-            </Box>
-          )}
+            )}
+          </Render>
         </Box>
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, p: 2.5, borderTop: 1, borderColor: 'divider' }}>

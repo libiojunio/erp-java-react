@@ -11,6 +11,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Alerta } from '../components/common/Alerta';
+import { Render } from '../components/common/Render';
 import { CampoTexto } from '../components/form';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import { LABEL_EMAIL } from '../constants/textos';
@@ -78,11 +79,11 @@ export const LoginPage: React.FC = () => {
             Acesse o sistema com suas credenciais
           </Typography>
 
-          {erro && (
+          <Render podeExibir={erro}>
             <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ width: '100%', mb: 2 }}>
               {erro}
             </Alerta>
-          )}
+          </Render>
 
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: '100%' }}>
             <CampoTexto

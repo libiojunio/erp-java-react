@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, AlertColor, SxProps, Theme } from '@mui/material';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { Render } from './Render';
 
 export interface AlertaProps {
   rotulo?: React.ReactNode;
@@ -31,7 +32,9 @@ export const Alerta: React.FC<AlertaProps> = ({
   return (
     <Alert severity={severity} onClose={onClose} sx={{ mb: 2.5, alignItems: 'center', ...sx }}>
       {conteudoRotulo}
-      {texto && <strong>{texto}</strong>}
+      <Render podeExibir={texto}>
+        <strong>{texto}</strong>
+      </Render>
       {children}
     </Alert>
   );

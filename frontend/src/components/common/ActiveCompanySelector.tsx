@@ -81,6 +81,36 @@ export const ActiveCompanySelector: React.FC = () => {
     valorSelecionado = empresaAtiva.id;
   }
 
+  let itensSelect: React.ReactNode = listaParaExibir.map((emp) => (
+    <MenuItem key={emp.id} value={emp.id}>
+      <Box>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          {obterNomeExibicaoEmpresa(emp)}
+        </Typography>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          CNPJ: {emp.cnpj}
+        </Typography>
+      </Box>
+    </MenuItem>
+  ));
+
+  if (carregandoLista) {
+    itensSelect = (
+      <MenuItem disabled value="">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
+          <CircularProgress size={16} />
+          <Typography variant="body2">Carregando empresas...</Typography>
+        </Box>
+      </MenuItem>
+    );
+  } else if (listaParaExibir.length === 0) {
+    itensSelect = (
+      <MenuItem disabled value="">
+        <em>Nenhuma empresa disponível</em>
+      </MenuItem>
+    );
+  }
+
   let conteudoSeletor: React.ReactNode = (
     <FormControl size="small" variant="standard" sx={{ minWidth: 200 }}>
       <Select
@@ -96,33 +126,7 @@ export const ActiveCompanySelector: React.FC = () => {
           '& .MuiSelect-icon': { color: '#ffffff' },
         }}
       >
-        {carregandoLista && (
-          <MenuItem disabled value="">
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 1 }}>
-              <CircularProgress size={16} />
-              <Typography variant="body2">Carregando empresas...</Typography>
-            </Box>
-          </MenuItem>
-        )}
-
-        {!carregandoLista && listaParaExibir.length === 0 && (
-          <MenuItem disabled value="">
-            <em>Nenhuma empresa disponível</em>
-          </MenuItem>
-        )}
-
-        {listaParaExibir.map((emp) => (
-          <MenuItem key={emp.id} value={emp.id}>
-            <Box>
-              <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                {obterNomeExibicaoEmpresa(emp)}
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-                CNPJ: {emp.cnpj}
-              </Typography>
-            </Box>
-          </MenuItem>
-        ))}
+        {itensSelect}
       </Select>
     </FormControl>
   );

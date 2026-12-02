@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { Render } from '../common/Render';
 
 interface PageHeaderProps {
   title: string;
@@ -18,17 +19,17 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         <Typography variant="h5" sx={{ fontWeight: 700 }}>
           {title}
         </Typography>
-        {subtitle && (
+        <Render podeExibir={subtitle}>
           <Typography variant="body2" color="text.secondary">
             {subtitle}
           </Typography>
-        )}
+        </Render>
       </Box>
-      {actions && (
+      <Render podeExibir={actions}>
         <Box sx={{ display: 'flex', gap: 1 }}>
           {actions}
         </Box>
-      )}
+      </Render>
     </Box>
   );
 };

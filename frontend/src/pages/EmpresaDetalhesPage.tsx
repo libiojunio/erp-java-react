@@ -11,6 +11,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { ArquivoInfo } from '../components/common/FileUploadDropzone';
 import { Alerta } from '../components/common/Alerta';
+import { Render } from '../components/common/Render';
 import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
 import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
 import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioDetalhes';
@@ -315,14 +316,14 @@ export const EmpresaDetalhesPage: React.FC = () => {
       />
 
       <Paper sx={{ p: 3, mb: 3 }} elevation={1}>
-        {formErro && (
+        <Render podeExibir={formErro}>
           <Alerta
             severity={SeveridadeAlertaEnum.ERROR}
             onClose={() => setFormErro(null)}
           >
             {formErro}
           </Alerta>
-        )}
+        </Render>
 
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>

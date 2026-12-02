@@ -15,6 +15,7 @@ import AccountCircle from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../../context/AuthContext';
 import { ActiveCompanySelector } from '../common/ActiveCompanySelector';
+import { Render } from '../common/Render';
 
 interface NavbarProps {
   onToggleSidebar: () => void;
@@ -57,43 +58,45 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <ActiveCompanySelector />
 
-          {usuario && (
-            <div>
-              <IconButton
-                size="large"
-                aria-label="conta do usuário"
-                aria-controls="menu-appbar"
-                aria-haspopup="true"
-                onClick={handleMenu}
-                color="inherit"
-              >
-                <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main', fontSize: 14 }}>
-                  {usuario.nome.charAt(0)}
-                </Avatar>
-              </IconButton>
-              <Menu
-                id="menu-appbar"
-                anchorEl={anchorEl}
-                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                keepMounted
-                transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-                open={Boolean(anchorEl)}
-                onClose={handleClose}
-              >
-                <Box sx={{ px: 2, py: 1 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{usuario.nome}</Typography>
-                  <Typography variant="caption" color="text.secondary">{usuario.email}</Typography>
-                </Box>
-                <Divider />
-                <MenuItem onClick={handleClose}>
-                  <AccountCircle sx={{ mr: 1, fontSize: 20 }} /> Perfil
-                </MenuItem>
-                <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
-                  <LogoutIcon sx={{ mr: 1, fontSize: 20 }} /> Sair
-                </MenuItem>
-              </Menu>
-            </div>
-          )}
+          <Render podeExibir={usuario}>
+            {() => (
+              <div>
+                <IconButton
+                  size="large"
+                  aria-label="conta do usuário"
+                  aria-controls="menu-appbar"
+                  aria-haspopup="true"
+                  onClick={handleMenu}
+                  color="inherit"
+                >
+                  <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main', fontSize: 14 }}>
+                    {usuario!.nome.charAt(0)}
+                  </Avatar>
+                </IconButton>
+                <Menu
+                  id="menu-appbar"
+                  anchorEl={anchorEl}
+                  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                  keepMounted
+                  transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+                  open={Boolean(anchorEl)}
+                  onClose={handleClose}
+                >
+                  <Box sx={{ px: 2, py: 1 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{usuario!.nome}</Typography>
+                    <Typography variant="caption" color="text.secondary">{usuario!.email}</Typography>
+                  </Box>
+                  <Divider />
+                  <MenuItem onClick={handleClose}>
+                    <AccountCircle sx={{ mr: 1, fontSize: 20 }} /> Perfil
+                  </MenuItem>
+                  <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                    <LogoutIcon sx={{ mr: 1, fontSize: 20 }} /> Sair
+                  </MenuItem>
+                </Menu>
+              </div>
+            )}
+          </Render>
         </Box>
       </Toolbar>
     </AppBar>

@@ -15,6 +15,7 @@ import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
 import { dataGridPtBR } from '../../utils/dataGridPtBR';
 import { CustomPaginationActions } from '../common/CustomPaginationActions';
+import { Render } from '../common/Render';
 import { PaginationModel } from '../../types/comum';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import { api } from '../../services/api';
@@ -305,7 +306,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
 
   return (
     <Box>
-      {showSearchBar && (
+      <Render podeExibir={showSearchBar}>
         <Paper sx={{ p: 2, mb: 3 }} elevation={1}>
           <Grid container spacing={2} alignItems="center">
             <Grid size={{ xs: 12, sm: tamanhoCampoBuscaSm, md: tamanhoCampoBuscaSm }}>
@@ -330,11 +331,11 @@ export const AppDataTable = <T extends GridValidRowModel>({
               />
             </Grid>
 
-            {extraFilters && (
+            <Render podeExibir={extraFilters}>
               <Grid size={{ xs: 12, sm: 3, md: 3 }}>
                 {extraFilters}
               </Grid>
-            )}
+            </Render>
 
             <Grid size={{ xs: 12, sm: 2, md: 2 }}>
               <Button
@@ -350,7 +351,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
             </Grid>
           </Grid>
         </Paper>
-      )}
+      </Render>
 
       {conteudoTabela}
     </Box>

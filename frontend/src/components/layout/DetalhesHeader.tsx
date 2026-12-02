@@ -3,6 +3,7 @@ import { Paper, Box, Typography } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { BotaoTooltip } from '../common/BotaoTooltip';
 import { SituacaoChip } from '../common/SituacaoChip';
+import { Render } from '../common/Render';
 import { LABEL_VOLTAR } from '../../constants/textos';
 
 export interface DetalhesHeaderProps {
@@ -39,13 +40,15 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
               <Typography variant="h5" sx={{ fontWeight: 700 }}>
                 {titulo}
               </Typography>
-              {exibirSituacao && situacao && (
-                <SituacaoChip
-                  situacao={situacao}
-                  corInativo={corInativo}
-                  fontWeight={700}
-                />
-              )}
+              <Render podeExibir={exibirSituacao && situacao}>
+                {() => (
+                  <SituacaoChip
+                    situacao={situacao!}
+                    corInativo={corInativo}
+                    fontWeight={700}
+                  />
+                )}
+              </Render>
             </Box>
             <Typography variant="body2" color="text.secondary">
               {subtitulo}
@@ -53,11 +56,11 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
           </Box>
         </Box>
 
-        {acoes && (
+        <Render podeExibir={acoes}>
           <Box sx={{ display: 'flex', gap: 1 }}>
             {acoes}
           </Box>
-        )}
+        </Render>
       </Box>
     </Paper>
   );

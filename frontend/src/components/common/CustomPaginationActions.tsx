@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Button } from '@mui/material';
+import { Render } from './Render';
 
 interface CustomPaginationActionsProps {
   count: number;
@@ -107,7 +108,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
       }}
     >
       {/* Botão de Primeira Página (exibido quando há mais de 6 páginas) */}
-      {hasMoreThan6Pages && (
+      <Render podeExibir={hasMoreThan6Pages}>
         <Button
           size="small"
           onClick={handleFirstPage}
@@ -120,7 +121,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
         >
           &lt;&lt;
         </Button>
-      )}
+      </Render>
 
       {/* Botão de Página Anterior */}
       <Button
@@ -172,7 +173,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
       </Button>
 
       {/* Botão de Última Página (exibido quando há mais de 6 páginas) */}
-      {hasMoreThan6Pages && (
+      <Render podeExibir={hasMoreThan6Pages}>
         <Button
           size="small"
           onClick={handleLastPage}
@@ -185,7 +186,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
         >
           &gt;&gt;
         </Button>
-      )}
+      </Render>
     </Box>
   );
 };

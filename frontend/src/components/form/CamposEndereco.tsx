@@ -1,4 +1,5 @@
 import Grid from '@mui/material/Grid2';
+import { Render } from '../common/Render';
 import { CampoTexto } from './CampoTexto';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
 import { CampoCep, EnderecoViaCep } from './CampoCep';
@@ -80,7 +81,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
 
   return (
     <Grid container spacing={2}>
-      {exibirTipo && (
+      <Render podeExibir={exibirTipo}>
         <Grid size={{ xs: 12, sm: 4 }} sx={{ order: 1 }}>
           <CampoSelect
             visualizando={visualizando}
@@ -92,7 +93,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
             onChange={(val) => atualizarCampo('tipo', val)}
           />
         </Grid>
-      )}
+      </Render>
 
       <Grid size={{ xs: 12, sm: 4 }} sx={{ order: 2 }}>
         <CampoCep

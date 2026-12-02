@@ -17,6 +17,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { api } from '../../services/api';
 import { ArquivoInfo } from '../../types/arquivo';
 import { BotaoTooltip } from './BotaoTooltip';
+import { Render } from './Render';
 import { obterMensagemErroApi } from '../../utils/formatadores';
 
 export type { ArquivoInfo };
@@ -231,7 +232,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
         </Box>
 
         <Box sx={{ display: 'flex', gap: 1 }}>
-          {arquivo.id && (
+          <Render podeExibir={arquivo.id}>
             <BotaoTooltip
               titulo="Visualizar arquivo em nova aba"
               icone={<OpenInNewIcon fontSize="small" />}
@@ -239,8 +240,8 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
               color="primary"
               onClick={handleAbrirConteudo}
             />
-          )}
-          {!disabled && (
+          </Render>
+          <Render podeExibir={!disabled}>
             <BotaoTooltip
               titulo="Remover anexo"
               icone={<DeleteOutlineIcon fontSize="small" />}
@@ -248,7 +249,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
               color="error"
               onClick={handleRemover}
             />
-          )}
+          </Render>
         </Box>
       </Paper>
     );
@@ -329,11 +330,11 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
 
       {conteudoPrincipal}
 
-      {erroUpload && (
+      <Render podeExibir={erroUpload}>
         <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
           {erroUpload}
         </Typography>
-      )}
+      </Render>
     </Box>
   );
 };
