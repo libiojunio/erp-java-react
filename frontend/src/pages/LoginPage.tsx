@@ -4,7 +4,6 @@ import {
   Paper,
   Box,
   Typography,
-  TextField,
   Button,
   CircularProgress,
 } from '@mui/material';
@@ -12,6 +11,7 @@ import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Alerta } from '../components/common/Alerta';
+import { CampoTexto } from '../components/form';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import { LABEL_EMAIL } from '../constants/textos';
 
@@ -85,31 +85,29 @@ export const LoginPage: React.FC = () => {
           )}
 
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 1, width: '100%' }}>
-            <TextField
+            <CampoTexto
               margin="normal"
               required
-              fullWidth
               id="email"
               label={LABEL_EMAIL}
               name="email"
               autoComplete="email"
               autoFocus
-              value={email}
+              valor={email}
               disabled={loading}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(val) => setEmail(val)}
             />
-            <TextField
+            <CampoTexto
               margin="normal"
               required
-              fullWidth
               name="senha"
               label="Senha"
               type="password"
               id="senha"
               autoComplete="current-password"
-              value={senha}
+              valor={senha}
               disabled={loading}
-              onChange={(e) => setSenha(e.target.value)}
+              onChange={(val) => setSenha(val)}
             />
             <Button
               type="submit"
