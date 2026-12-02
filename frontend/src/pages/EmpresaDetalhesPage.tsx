@@ -29,7 +29,8 @@ import {
   LABEL_NOME_FANTASIA,
   UF_PADRAO,
 } from '../constants/textos';
-import { formatarCep, formatarCnpj, limparDigitos } from '../utils/documentos';
+import { formatarCep, formatarCnpj, limparDigitos, validarCnpj } from '../utils/documentos';
+import { LIMITES_CAMPOS, limparCnpjAlfanumerico } from '../utils/mascaras';
 import { clonarObjeto, obterMensagemErroApi } from '../utils/formatadores';
 
 const formVazio: EmpresaForm = {
@@ -150,11 +151,19 @@ export const EmpresaDetalhesPage: React.FC = () => {
     return JSON.stringify(formData) !== JSON.stringify(initialFormData);
   }, [formData, initialFormData]);
 
+  const cnpjInvalido = useMemo(() => {
+    const cnpjLimpo = limparCnpjAlfanumerico(formData.cnpj);
+    if (!cnpjLimpo) {
+      return false;
+    }
+    return cnpjLimpo.length === 14 && !validarCnpj(cnpjLimpo);
+  }, [formData.cnpj]);
+
   const salvarMutation = useMutation({
     mutationFn: async () => {
       const payload = {
         ...formData,
-        cnpj: limparDigitos(formData.cnpj),
+        cnpj: limparCnpjAlfanumerico(formData.cnpj),
         cep: limparDigitos(formData.cep),
       };
 
@@ -237,7 +246,12 @@ export const EmpresaDetalhesPage: React.FC = () => {
     subtituloPagina = 'Atualização dos dados da empresa filial/matriz';
   }
 
-  let desabilitarSalvar = salvarMutation.isPending || !formData.razaoSocial.trim() || !formData.cnpj.trim();
+  let helperCnpj: string | undefined = undefined;
+  if (cnpjInvalido) {
+    helperCnpj = 'CNPJ inválido';
+  }
+
+  let desabilitarSalvar = salvarMutation.isPending || !formData.razaoSocial.trim() || !formData.cnpj.trim() || cnpjInvalido;
   if (isEdicao && !isModified) {
     desabilitarSalvar = true;
   }
@@ -247,7 +261,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
       if (initialFormData) {
         setFormData(clonarObjeto(initialFormData));
       }
-      navigate(`/empresas/visualizar/${id}`);
+      navigate(`/empresas/visualizar/${id}`, { replace: true });
       return;
     }
     navigate('/empresas');
@@ -266,7 +280,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
-      onIrParaEdicao={() => navigate(`/empresas/editar/${id}`)}
+      onIrParaEdicao={() => navigate(`/empresas/editar/${id}`, { replace: true })}
       onCancelar={handleCancelar}
       onSalvar={() => salvarMutation.mutate()}
     />
@@ -334,6 +348,9 @@ export const EmpresaDetalhesPage: React.FC = () => {
               placeholder="00.000.000/0000-00"
               valor={formData.cnpj}
               formatador={formatarCnpj}
+              maxLength={LIMITES_CAMPOS.CNPJ}
+              error={cnpjInvalido}
+              helperText={helperCnpj}
               disabled={salvarMutation.isPending}
               onChange={(val) => setFormData({ ...formData, cnpj: val })}
             />
@@ -344,6 +361,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
               visualizando={isVisualizacao}
               label="Inscrição Estadual"
               valor={formData.inscricaoEstadual}
+              maxLength={LIMITES_CAMPOS.INSCRICAO_ESTADUAL}
               disabled={salvarMutation.isPending}
               onChange={(val) => setFormData({ ...formData, inscricaoEstadual: val })}
             />
@@ -355,6 +373,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
               required
               label="Razão Social"
               valor={formData.razaoSocial}
+              maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
               disabled={salvarMutation.isPending}
               onChange={(val) => setFormData({ ...formData, razaoSocial: val })}
             />
@@ -365,6 +384,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
               visualizando={isVisualizacao}
               label={LABEL_NOME_FANTASIA}
               valor={formData.nomeFantasia}
+              maxLength={LIMITES_CAMPOS.NOME_FANTASIA}
               disabled={salvarMutation.isPending}
               onChange={(val) => setFormData({ ...formData, nomeFantasia: val })}
             />

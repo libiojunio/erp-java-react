@@ -15,6 +15,7 @@ import { Render } from '../components/common/Render';
 import { CampoTexto } from '../components/form';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import { LABEL_EMAIL } from '../constants/textos';
+import { LIMITES_CAMPOS, mascaraEmail } from '../utils/mascaras';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -95,6 +96,8 @@ export const LoginPage: React.FC = () => {
               autoComplete="email"
               autoFocus
               valor={email}
+              formatador={mascaraEmail}
+              maxLength={LIMITES_CAMPOS.EMAIL}
               disabled={loading}
               onChange={(val) => setEmail(val)}
             />

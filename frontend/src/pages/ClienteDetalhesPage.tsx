@@ -59,6 +59,11 @@ import {
   validarCnpj,
   limparDigitos,
 } from '../utils/documentos';
+import {
+  LIMITES_CAMPOS,
+  limparCnpjAlfanumerico,
+  mascaraEmail,
+} from '../utils/mascaras';
 import { clonarObjeto, obterMensagemErroApi } from '../utils/formatadores';
 
 const formVazio: ClienteForm = {
@@ -289,27 +294,32 @@ export const ClienteDetalhesPage: React.FC = () => {
   }, [formData, initialFormData]);
 
   const documentoInvalido = useMemo(() => {
-    const docLimpo = limparDigitos(formData.documento);
-    if (!docLimpo) {
-      return false;
-    }
     if (formData.tipoPessoa === TipoPessoaEnum.PF) {
+      const docLimpo = limparDigitos(formData.documento);
+      if (!docLimpo) {
+        return false;
+      }
       return docLimpo.length === 11 && !validarCpf(docLimpo);
     }
-    return docLimpo.length === 14 && !validarCnpj(docLimpo);
+    const cnpjLimpo = limparCnpjAlfanumerico(formData.documento);
+    if (!cnpjLimpo) {
+      return false;
+    }
+    return cnpjLimpo.length === 14 && !validarCnpj(cnpjLimpo);
   }, [formData.documento, formData.tipoPessoa]);
 
   const formularioValido = useMemo(() => {
     if (!formData.nomeRazaoSocial.trim()) {
       return false;
     }
-    const docLimpo = limparDigitos(formData.documento);
     if (formData.tipoPessoa === TipoPessoaEnum.PF) {
+      const docLimpo = limparDigitos(formData.documento);
       if (docLimpo.length !== 11 || !validarCpf(docLimpo)) {
         return false;
       }
     } else {
-      if (docLimpo.length !== 14 || !validarCnpj(docLimpo)) {
+      const cnpjLimpo = limparCnpjAlfanumerico(formData.documento);
+      if (cnpjLimpo.length !== 14 || !validarCnpj(cnpjLimpo)) {
         return false;
       }
     }
@@ -345,9 +355,14 @@ export const ClienteDetalhesPage: React.FC = () => {
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
+      let documentoLimpo = limparCnpjAlfanumerico(formData.documento);
+      if (formData.tipoPessoa === TipoPessoaEnum.PF) {
+        documentoLimpo = limparDigitos(formData.documento);
+      }
+
       const payload = {
         tipoPessoa: formData.tipoPessoa,
-        documento: limparDigitos(formData.documento),
+        documento: documentoLimpo,
         nomeRazaoSocial: formData.nomeRazaoSocial.trim(),
         nomeFantasia: formData.nomeFantasia.trim() || null,
         inscricaoEstadual: formData.inscricaoEstadual.trim() || null,
@@ -455,7 +470,7 @@ export const ClienteDetalhesPage: React.FC = () => {
       if (initialFormData) {
         setFormData(clonarObjeto(initialFormData));
       }
-      navigate(`/clientes/visualizar/${id}`);
+      navigate(`/clientes/visualizar/${id}`, { replace: true });
       return;
     }
     navigate('/clientes');
@@ -474,7 +489,7 @@ export const ClienteDetalhesPage: React.FC = () => {
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
-      onIrParaEdicao={() => navigate(`/clientes/editar/${id}`)}
+      onIrParaEdicao={() => navigate(`/clientes/editar/${id}`, { replace: true })}
       onCancelar={handleCancelar}
       onSalvar={() => salvarMutation.mutate()}
     />
@@ -488,6 +503,7 @@ export const ClienteDetalhesPage: React.FC = () => {
   let labelNomeRazaoSocial = 'Razão Social';
   let tamanhoColunaNomeSm = 6;
   let formatadorDocumento = formatarCnpj;
+  let limiteDocumento: number = LIMITES_CAMPOS.CNPJ;
 
   if (isPessoaFisica) {
     descricaoTipoPessoa = 'Pessoa Física (PF)';
@@ -495,6 +511,7 @@ export const ClienteDetalhesPage: React.FC = () => {
     labelNomeRazaoSocial = 'Nome Completo';
     tamanhoColunaNomeSm = 12;
     formatadorDocumento = formatarCpf;
+    limiteDocumento = LIMITES_CAMPOS.CPF;
   }
 
   let helperDocumento = 'Apenas números ou formato padrão';
@@ -546,6 +563,7 @@ export const ClienteDetalhesPage: React.FC = () => {
       visualizando={isVisualizacao}
       label="Inscrição Estadual (IE)"
       valor={formData.inscricaoEstadual}
+      maxLength={LIMITES_CAMPOS.INSCRICAO_ESTADUAL}
       disabled={salvarMutation.isPending}
       onChange={(val) => setFormData({ ...formData, inscricaoEstadual: val })}
     />
@@ -685,6 +703,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                       size="small"
                       label="Nome do Contato"
                       valor={cto.nome}
+                      maxLength={LIMITES_CAMPOS.NOME_CONTATO}
                       disabled={salvarMutation.isPending}
                       onChange={(val) => handleAtualizarContato(idx, 'nome', val)}
                     />
@@ -695,6 +714,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                       size="small"
                       label="Cargo / Função"
                       valor={cto.cargo}
+                      maxLength={LIMITES_CAMPOS.CARGO}
                       disabled={salvarMutation.isPending}
                       onChange={(val) => handleAtualizarContato(idx, 'cargo', val)}
                     />
@@ -706,6 +726,8 @@ export const ClienteDetalhesPage: React.FC = () => {
                       type="email"
                       label={LABEL_EMAIL}
                       valor={cto.email}
+                      formatador={mascaraEmail}
+                      maxLength={LIMITES_CAMPOS.EMAIL}
                       disabled={salvarMutation.isPending}
                       onChange={(val) => handleAtualizarContato(idx, 'email', val)}
                     />
@@ -773,6 +795,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                   label={labelDocumento}
                   valor={formData.documento}
                   formatador={formatadorDocumento}
+                  maxLength={limiteDocumento}
                   error={documentoInvalido}
                   disabled={salvarMutation.isPending}
                   helperText={helperDocumento}
@@ -790,6 +813,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                   required
                   label={labelNomeRazaoSocial}
                   valor={formData.nomeRazaoSocial}
+                  maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
                   disabled={salvarMutation.isPending}
                   onChange={(val) => setFormData({ ...formData, nomeRazaoSocial: val })}
                 />
@@ -801,6 +825,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                     visualizando={isVisualizacao}
                     label={LABEL_NOME_FANTASIA}
                     valor={formData.nomeFantasia}
+                    maxLength={LIMITES_CAMPOS.NOME_FANTASIA}
                     disabled={salvarMutation.isPending}
                     onChange={(val) => setFormData({ ...formData, nomeFantasia: val })}
                   />
@@ -813,6 +838,8 @@ export const ClienteDetalhesPage: React.FC = () => {
                   type="email"
                   label="E-mail Principal"
                   valor={formData.email}
+                  formatador={mascaraEmail}
+                  maxLength={LIMITES_CAMPOS.EMAIL}
                   disabled={salvarMutation.isPending}
                   onChange={(val) => setFormData({ ...formData, email: val })}
                 />

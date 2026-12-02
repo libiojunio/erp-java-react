@@ -247,10 +247,7 @@ public class EmpresaService {
     }
 
     private String normalizarCnpj(String cnpj) {
-        if (cnpj == null) {
-            return "";
-        }
-        return cnpj.replaceAll("\\D", "");
+        return CnpjValidator.normalizar(cnpj);
     }
 
     private void vincularAoUsuarioLogado(Empresa empresa) {

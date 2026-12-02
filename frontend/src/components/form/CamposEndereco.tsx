@@ -3,6 +3,7 @@ import { Render } from '../common/Render';
 import { CampoTexto } from './CampoTexto';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
 import { CampoCep, EnderecoViaCep } from './CampoCep';
+import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 export interface EnderecoDados {
   tipo?: string;
@@ -127,6 +128,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
           size={size}
           label="Cidade"
           valor={endereco.cidade}
+          maxLength={LIMITES_CAMPOS.CIDADE}
           disabled={disabled}
           onChange={(val) => atualizarCampo('cidade', val)}
         />
@@ -139,6 +141,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
           size={size}
           label="Bairro"
           valor={endereco.bairro}
+          maxLength={LIMITES_CAMPOS.BAIRRO}
           disabled={disabled}
           onChange={(val) => atualizarCampo('bairro', val)}
         />
@@ -151,6 +154,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
           size={size}
           label="Logradouro"
           valor={endereco.logradouro}
+          maxLength={LIMITES_CAMPOS.LOGRADOURO}
           disabled={disabled}
           onChange={(val) => atualizarCampo('logradouro', val)}
         />
@@ -163,6 +167,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
           size={size}
           label="Número"
           valor={endereco.numero}
+          maxLength={LIMITES_CAMPOS.NUMERO}
           disabled={disabled}
           onChange={(val) => atualizarCampo('numero', val)}
         />
@@ -174,6 +179,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
           size={size}
           label="Complemento"
           valor={endereco.complemento}
+          maxLength={LIMITES_CAMPOS.COMPLEMENTO}
           disabled={disabled}
           onChange={(val) => atualizarCampo('complemento', val)}
         />

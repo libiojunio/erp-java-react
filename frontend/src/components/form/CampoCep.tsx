@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { CircularProgress, InputAdornment, SxProps, Theme } from '@mui/material';
 import { CampoTexto } from './CampoTexto';
 import { DICA_CEP_VIACEP } from '../../constants/textos';
-import { formatarCep, limparDigitos } from '../../utils/documentos';
+import { LIMITES_CAMPOS, limparDigitos, mascaraCep } from '../../utils/mascaras';
 import { buscarEnderecoPorCep, EnderecoViaCep } from '../../services/cepService';
 
 export type { EnderecoViaCep };
@@ -95,7 +95,9 @@ export const CampoCep: React.FC<CampoCepProps> = ({
       visualizando={visualizando}
       label={label}
       valor={valor}
-      formatador={formatarCep}
+      formatador={mascaraCep}
+      maxLength={LIMITES_CAMPOS.CEP}
+      placeholder="00000-000"
       onChange={handleChange}
       onBlur={handleBlur}
       required={required}

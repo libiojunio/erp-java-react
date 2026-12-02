@@ -11,6 +11,7 @@ export interface CampoTextoProps {
   onBlur?: (valorAtual: string) => void;
   onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
   formatador?: (valor: string) => string;
+  maxLength?: number;
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -39,6 +40,7 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
   onBlur,
   onKeyDown,
   formatador,
+  maxLength,
   required = false,
   disabled = false,
   placeholder,
@@ -75,6 +77,9 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
       return;
     }
     let valorFinal = e.target.value;
+    if (maxLength !== undefined && !formatador) {
+      valorFinal = valorFinal.slice(0, maxLength);
+    }
     if (formatador) {
       valorFinal = formatador(valorFinal);
     }
@@ -86,6 +91,20 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
       onBlur(e.target.value);
     }
   };
+
+  let slotPropsFinais: TextFieldProps['slotProps'] = slotProps;
+  if (maxLength !== undefined) {
+    const htmlInputAtual = (slotProps && typeof slotProps.htmlInput === 'object' && slotProps.htmlInput !== null)
+      ? slotProps.htmlInput
+      : {};
+    slotPropsFinais = {
+      ...slotProps,
+      htmlInput: {
+        ...htmlInputAtual,
+        maxLength,
+      },
+    };
+  }
 
   return (
     <TextField
@@ -106,7 +125,7 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
       autoFocus={autoFocus}
       multiline={multiline}
       rows={rows}
-      slotProps={slotProps}
+      slotProps={slotPropsFinais}
       onChange={handleChange}
       onBlur={handleBlur}
       onKeyDown={onKeyDown}

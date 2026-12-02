@@ -14,6 +14,7 @@ import { api } from '../../services/api';
 import { Empresa } from '../../types/auth';
 import { ApiResponse } from '../../types/comum';
 import { obterNomeExibicaoEmpresa } from '../../utils/formatadores';
+import { mascaraCnpj } from '../../utils/mascaras';
 
 export const ActiveCompanySelector: React.FC = () => {
   const { empresaAtiva, selecionarEmpresa } = useAuth();
@@ -88,7 +89,7 @@ export const ActiveCompanySelector: React.FC = () => {
           {obterNomeExibicaoEmpresa(emp)}
         </Typography>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          CNPJ: {emp.cnpj}
+          CNPJ: {mascaraCnpj(emp.cnpj)}
         </Typography>
       </Box>
     </MenuItem>

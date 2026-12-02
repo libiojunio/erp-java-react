@@ -1,56 +1,22 @@
-import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
+import {
+  limparDigitos,
+  limparAlfanumerico,
+  mascaraCpf,
+  mascaraCnpj,
+  mascaraDocumento,
+  mascaraCep,
+  mascaraTelefone,
+} from './mascaras';
 
-export function limparDigitos(valor?: string): string {
-  if (!valor) {
-    return '';
-  }
-  return valor.replace(/\D/g, '');
-}
-
-export function formatarCpf(cpf: string): string {
-  const digits = limparDigitos(cpf).slice(0, 11);
-  return digits
-    .replace(/^(\d{3})(\d)/, '$1.$2')
-    .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1-$2');
-}
-
-export function formatarCnpj(cnpj: string): string {
-  const digits = limparDigitos(cnpj).slice(0, 14);
-  return digits
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
-}
-
-export function formatarDocumento(doc: string, tipo: string): string {
-  if (!doc) {
-    return '';
-  }
-  const digits = limparDigitos(doc);
-  if (tipo === TipoPessoaEnum.PJ || digits.length > 11) {
-    return formatarCnpj(doc);
-  }
-  return formatarCpf(doc);
-}
-
-export function formatarCep(cep: string): string {
-  const digits = limparDigitos(cep).slice(0, 8);
-  return digits.replace(/^(\d{5})(\d)/, '$1-$2');
-}
-
-export function formatarTelefone(tel: string): string {
-  const digits = limparDigitos(tel).slice(0, 11);
-  if (digits.length <= 10) {
-    return digits
-      .replace(/^(\d{2})(\d)/, '($1) $2')
-      .replace(/(\d{4})(\d)/, '$1-$2');
-  }
-  return digits
-    .replace(/^(\d{2})(\d)/, '($1) $2')
-    .replace(/(\d{5})(\d)/, '$1-$2');
-}
+export {
+  limparDigitos,
+  limparAlfanumerico,
+  mascaraCpf as formatarCpf,
+  mascaraCnpj as formatarCnpj,
+  mascaraDocumento as formatarDocumento,
+  mascaraCep as formatarCep,
+  mascaraTelefone as formatarTelefone,
+};
 
 export function validarCpf(cpf: string): boolean {
   const digits = limparDigitos(cpf);
@@ -84,38 +50,43 @@ export function validarCpf(cpf: string): boolean {
   return resto === parseInt(digits.charAt(10), 10);
 }
 
+/**
+ * Valida CNPJ numérico tradicional ou alfanumérico (regra oficial RFB: ASCII - 48, módulo 11).
+ * Os 12 primeiros caracteres aceitam [A-Z0-9] e os 2 dígitos verificadores finais devem ser [0-9].
+ */
 export function validarCnpj(cnpj: string): boolean {
-  const digits = limparDigitos(cnpj);
-  if (digits.length !== 14) {
+  const limpo = limparAlfanumerico(cnpj);
+  if (limpo.length !== 14) {
     return false;
   }
-  if (/^(\d)\1{13}$/.test(digits)) {
+  if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(limpo)) {
+    return false;
+  }
+  if (/^([A-Z0-9])\1{13}$/.test(limpo)) {
     return false;
   }
 
+  const calcularDigito = (baseStr: string, pesos: number[]): number => {
+    let soma = 0;
+    for (let i = 0; i < baseStr.length; i++) {
+      const valorCaractere = baseStr.charCodeAt(i) - 48;
+      soma += valorCaractere * pesos[i];
+    }
+    const resto = soma % 11;
+    if (resto < 2) {
+      return 0;
+    }
+    return 11 - resto;
+  };
+
+  const base = limpo.slice(0, 12);
   const pesos1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  let soma = 0;
-  for (let i = 0; i < 12; i++) {
-    soma += parseInt(digits.charAt(i), 10) * pesos1[i];
-  }
-  let resto = soma % 11;
-  let digito1 = 0;
-  if (resto >= 2) {
-    digito1 = 11 - resto;
-  }
-  if (digito1 !== parseInt(digits.charAt(12), 10)) {
+  const digito1 = calcularDigito(base, pesos1);
+  if (digito1 !== parseInt(limpo.charAt(12), 10)) {
     return false;
   }
 
   const pesos2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-  soma = 0;
-  for (let i = 0; i < 13; i++) {
-    soma += parseInt(digits.charAt(i), 10) * pesos2[i];
-  }
-  resto = soma % 11;
-  let digito2 = 0;
-  if (resto >= 2) {
-    digito2 = 11 - resto;
-  }
-  return digito2 === parseInt(digits.charAt(13), 10);
+  const digito2 = calcularDigito(base + digito1, pesos2);
+  return digito2 === parseInt(limpo.charAt(13), 10);
 }

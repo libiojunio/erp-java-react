@@ -100,7 +100,7 @@ public class ClienteService {
         Long empresaId = obterEmpresaAtivaId();
         validarDadosCliente(request, null, empresaId);
 
-        String docLimpo = request.getDocumento().replaceAll("\\D", "");
+        String docLimpo = normalizarDocumento(request.getDocumento(), request.getTipoPessoa());
 
         String nomeFantasia = null;
         if (request.getNomeFantasia() != null) {
@@ -167,7 +167,7 @@ public class ClienteService {
             throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
         }
 
-        String docLimpo = request.getDocumento().replaceAll("\\D", "");
+        String docLimpo = normalizarDocumento(request.getDocumento(), request.getTipoPessoa());
 
         cliente.setTipoPessoa(request.getTipoPessoa().toUpperCase());
         cliente.setDocumento(docLimpo);
@@ -286,12 +286,19 @@ public class ClienteService {
         return ClienteResponse.fromEntity(cliente, arquivoDto);
     }
 
+    private String normalizarDocumento(String documento, String tipoPessoa) {
+        if (documento == null) {
+            return "";
+        }
+        if ("PJ".equalsIgnoreCase(tipoPessoa)) {
+            return CnpjValidator.normalizar(documento);
+        }
+        return documento.replaceAll("\\D", "");
+    }
+
     private void validarDadosCliente(ClienteRequest request, Long clienteId, Long empresaId) {
         String tipo = request.getTipoPessoa();
-        String docLimpo = "";
-        if (request.getDocumento() != null) {
-            docLimpo = request.getDocumento().replaceAll("\\D", "");
-        }
+        String docLimpo = normalizarDocumento(request.getDocumento(), tipo);
 
         if ("PF".equalsIgnoreCase(tipo)) {
             if (docLimpo.length() != 11 || !CpfValidator.isValid(docLimpo)) {
