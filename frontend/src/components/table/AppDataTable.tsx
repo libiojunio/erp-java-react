@@ -60,7 +60,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
   paginationModel: externalPaginationModel,
   onPaginationModelChange: externalOnPaginationModelChange,
   storageKey = 'app_data_table_pagination',
-  minHeight = 900,
+  minHeight = 640,
   pageSizeOptions = [10, 20, 50, 100],
   sx,
   showSearchBar = true,
