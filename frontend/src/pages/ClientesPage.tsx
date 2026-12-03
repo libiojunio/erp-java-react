@@ -44,6 +44,7 @@ import {
   formatarEmpresaComCnpj,
   valorOuTraco,
 } from '../utils/formatadores';
+import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
 import {
   LIMITES_CAMPOS,
   limparCnpjAlfanumerico,
@@ -137,12 +138,38 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
   const { empresaAtiva } = useAuth();
 
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
-  const [filtroTermoLocal, setFiltroTermoLocal] = useState<string>(() => {
-    return sessionStorage.getItem(STORAGE_KEYS.FILTRO_TERMO_CLIENTES) || '';
+
+  const {
+    estado,
+    setEstado,
+    resetTabelaChave,
+  } = useEstadoPesquisaTela<ClienteFiltrosState>({
+    storageKey: STORAGE_KEYS.ESTADO_TELA_CLIENTES,
+    paginationStorageKey: STORAGE_KEYS.PAGINACAO_CLIENTES,
+    filtrosVazios,
   });
-  const [filtrosAbertos, setFiltrosAbertos] = useState<boolean>(false);
-  const [filtrosForm, setFiltrosForm] = useState<ClienteFiltrosState>(filtrosVazios);
-  const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, any>>({});
+
+  const {
+    filtrosForm,
+    filtrosAplicados,
+    filtroTermoLocal,
+    filtrosAbertos,
+    pesquisaAtiva,
+  } = estado;
+
+  const setFiltrosForm = (novoForm: ClienteFiltrosState) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosForm: novoForm,
+    }));
+  };
+
+  const setFiltrosAbertos = (aberto: boolean) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosAbertos: aberto,
+    }));
+  };
 
   const { data: dadosIniciais } = useQuery<ClienteDadosIniciais>({
     queryKey: ['clientes-dados-iniciais'],
@@ -153,20 +180,27 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
   });
 
   const handleFiltroTermoLocalChange = (valor: string) => {
-    setFiltroTermoLocal(valor);
-    sessionStorage.setItem(STORAGE_KEYS.FILTRO_TERMO_CLIENTES, valor);
+    setEstado((prev) => ({
+      ...prev,
+      filtroTermoLocal: valor,
+    }));
   };
 
   const handleAplicarFiltros = () => {
-    setFiltrosAplicados(montarParametrosPesquisa(filtrosForm));
-    if (filtrosAbertos) {
-      setFiltrosAbertos(false);
-    }
+    setEstado((prev) => ({
+      ...prev,
+      filtrosAplicados: montarParametrosPesquisa(prev.filtrosForm),
+      pesquisaAtiva: true,
+      filtrosAbertos: false,
+    }));
   };
 
   const handleLimparFiltros = () => {
-    setFiltrosForm(filtrosVazios);
-    setFiltrosAplicados({});
+    setEstado((prev) => ({
+      ...prev,
+      filtrosForm: filtrosVazios,
+      filtrosAplicados: {},
+    }));
   };
 
   const columns: GridColDef<ClienteItem>[] = [
@@ -431,6 +465,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       </CardFiltros>
 
       <AppDataTable
+        key={resetTabelaChave}
         fetchUrl="/clientes"
         storageKey={STORAGE_KEYS.PAGINACAO_CLIENTES}
         columns={columns}
@@ -438,7 +473,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
         onSearchChange={handleFiltroTermoLocalChange}
         extraParams={filtrosAplicados}
         onPesquisar={handleAplicarFiltros}
-        iniciarPesquisando={iniciarPesquisando}
+        iniciarPesquisando={iniciarPesquisando || pesquisaAtiva}
         reloadTrigger={recarregarChave}
       />
     </Box>

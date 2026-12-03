@@ -27,4 +27,6 @@ export const STORAGE_KEYS = {
   PAGINACAO_CLIENTES: 'clientes_pagination',
   PAGINACAO_EMPRESAS: 'empresas_pagination',
   FILTRO_TERMO_CLIENTES: 'clientes_filtro_termo',
+  ESTADO_TELA_CLIENTES: 'clientes_estado_tela',
+  ESTADO_TELA_EMPRESAS: 'empresas_estado_tela',
 } as const;

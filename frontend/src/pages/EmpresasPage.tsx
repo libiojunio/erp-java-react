@@ -29,6 +29,7 @@ import {
 } from '../constants/textos';
 import { formatarCnpj } from '../utils/documentos';
 import { formatarCidadeUf, valorOuTraco } from '../utils/formatadores';
+import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
 import {
   LIMITES_CAMPOS,
   limparCnpjAlfanumerico,
@@ -124,10 +125,45 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
   iniciarPesquisando = false,
 }) => {
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
-  const [filtroTermoLocal, setFiltroTermoLocal] = useState<string>('');
-  const [filtrosAbertos, setFiltrosAbertos] = useState<boolean>(false);
-  const [filtrosForm, setFiltrosForm] = useState<EmpresaFiltrosState>(filtrosVazios);
-  const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, any>>({});
+
+  const {
+    estado,
+    setEstado,
+    resetTabelaChave,
+  } = useEstadoPesquisaTela<EmpresaFiltrosState>({
+    storageKey: STORAGE_KEYS.ESTADO_TELA_EMPRESAS,
+    paginationStorageKey: STORAGE_KEYS.PAGINACAO_EMPRESAS,
+    filtrosVazios,
+  });
+
+  const {
+    filtrosForm,
+    filtrosAplicados,
+    filtroTermoLocal,
+    filtrosAbertos,
+    pesquisaAtiva,
+  } = estado;
+
+  const setFiltrosForm = (novoForm: EmpresaFiltrosState) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosForm: novoForm,
+    }));
+  };
+
+  const setFiltroTermoLocal = (valor: string) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtroTermoLocal: valor,
+    }));
+  };
+
+  const setFiltrosAbertos = (aberto: boolean) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosAbertos: aberto,
+    }));
+  };
 
   const { data: dadosIniciais } = useQuery<EmpresaDadosIniciais>({
     queryKey: ['empresas-dados-iniciais'],
@@ -138,15 +174,20 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
   });
 
   const handleAplicarFiltros = () => {
-    setFiltrosAplicados(montarParametrosPesquisa(filtrosForm));
-    if (filtrosAbertos) {
-      setFiltrosAbertos(false);
-    }
+    setEstado((prev) => ({
+      ...prev,
+      filtrosAplicados: montarParametrosPesquisa(prev.filtrosForm),
+      pesquisaAtiva: true,
+      filtrosAbertos: false,
+    }));
   };
 
   const handleLimparFiltros = () => {
-    setFiltrosForm(filtrosVazios);
-    setFiltrosAplicados({});
+    setEstado((prev) => ({
+      ...prev,
+      filtrosForm: filtrosVazios,
+      filtrosAplicados: {},
+    }));
   };
 
   const columns: GridColDef<EmpresaItem>[] = [
@@ -354,6 +395,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
       </CardFiltros>
 
       <AppDataTable
+        key={resetTabelaChave}
         fetchUrl="/empresas"
         storageKey={STORAGE_KEYS.PAGINACAO_EMPRESAS}
         columns={columns}
@@ -361,7 +403,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
         onSearchChange={setFiltroTermoLocal}
         extraParams={filtrosAplicados}
         onPesquisar={handleAplicarFiltros}
-        iniciarPesquisando={iniciarPesquisando}
+        iniciarPesquisando={iniciarPesquisando || pesquisaAtiva}
         reloadTrigger={recarregarChave}
       />
     </Box>

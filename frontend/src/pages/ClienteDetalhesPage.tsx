@@ -389,6 +389,7 @@ export const ClienteDetalhesPage: React.FC = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
+      queryClient.invalidateQueries({ queryKey: ['/clientes'] });
       const clienteSalvoId = data.dados?.id || id;
 
       let mensagemPadrao = 'Cliente atualizado com sucesso!';
@@ -416,6 +417,7 @@ export const ClienteDetalhesPage: React.FC = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
+      queryClient.invalidateQueries({ queryKey: ['/clientes'] });
       setConfirmInativarOpen(false);
 
       let novoStatus = SituacaoEnum.ATIVO;

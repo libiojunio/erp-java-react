@@ -167,6 +167,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['empresas'] });
+      queryClient.invalidateQueries({ queryKey: ['/empresas'] });
       const empresaSalvaId = data.dados?.id || id;
 
       let mensagemPadrao = 'Empresa atualizada com sucesso!';
@@ -194,6 +195,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['empresas'] });
+      queryClient.invalidateQueries({ queryKey: ['/empresas'] });
       setConfirmInativarOpen(false);
 
       let novoStatus = SituacaoEnum.ATIVO;

@@ -6,6 +6,16 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { theme } from './theme/theme';
 import { AuthProvider } from './context/AuthContext';
+import { STORAGE_KEYS } from './constants/textos';
+
+if (!window.name) {
+  window.name = `erp_tab_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_CLIENTES);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_EMPRESAS);
+  sessionStorage.removeItem(STORAGE_KEYS.FILTRO_TERMO_CLIENTES);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_CLIENTES);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_EMPRESAS);
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
