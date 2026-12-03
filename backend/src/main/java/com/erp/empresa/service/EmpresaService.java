@@ -14,6 +14,7 @@ import com.erp.empresa.dto.EmpresaFiltroForm;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.repository.EmpresaRepository;
+import com.erp.empresa.repository.EmpresaSpecification;
 import com.erp.seguranca.domain.Usuario;
 import com.erp.seguranca.domain.UsuarioEmpresa;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
@@ -48,7 +49,7 @@ public class EmpresaService {
             filtro = new EmpresaFiltroForm();
         }
         log.info("Listando empresas com formulário: {}", filtro);
-        return empresaRepository.buscarComFiltros(filtro.getFiltro(), filtro.getSituacao(), filtro.toPageable())
+        return empresaRepository.findAll(EmpresaSpecification.comFiltros(filtro), filtro.toPageable())
                 .map(this::carregarResponse);
     }
 

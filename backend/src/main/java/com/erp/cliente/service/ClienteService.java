@@ -11,6 +11,7 @@ import com.erp.cliente.domain.enums.TipoEnderecoEnum;
 import com.erp.cliente.domain.enums.TipoPessoaEnum;
 import com.erp.cliente.dto.*;
 import com.erp.cliente.repository.ClienteRepository;
+import com.erp.cliente.repository.ClienteSpecification;
 import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
@@ -40,42 +41,29 @@ public class ClienteService {
 
     @Transactional(readOnly = true)
     public Page<ClienteResponse> listarPaginado(ClienteFiltroForm filtroForm, Pageable pageable) {
+        Long empresaId = obterEmpresaAtivaId();
         Pageable resolvedPageable = pageable;
-        String termo = null;
-        String situacao = null;
+        ClienteFiltroForm filtro = filtroForm;
 
-        if (filtroForm != null) {
-            resolvedPageable = filtroForm.toPageable(pageable);
-            termo = filtroForm.getTermo();
-            situacao = filtroForm.getSituacao();
+        if (filtro == null) {
+            filtro = new ClienteFiltroForm();
+        } else {
+            resolvedPageable = filtro.toPageable(pageable);
         }
 
-        return listarPaginado(termo, situacao, resolvedPageable);
+        log.debug("Pesquisando clientes da empresa ID {} com filtros: {}", empresaId, filtro);
+
+        return clienteRepository.findAll(ClienteSpecification.comFiltros(empresaId, filtro), resolvedPageable)
+                .map(this::carregarResponse);
     }
 
     @Transactional(readOnly = true)
     public Page<ClienteResponse> listarPaginado(String termo, String situacao, Pageable pageable) {
-        Long empresaId = obterEmpresaAtivaId();
-
-        String termoBusca = null;
-        if (termo != null && !termo.trim().isEmpty()) {
-            termoBusca = termo.trim();
-        }
-
-        String termoLimpo = null;
-        if (termoBusca != null) {
-            termoLimpo = termoBusca.replaceAll("\\D", "");
-        }
-
-        String situacaoFiltro = null;
-        if (situacao != null && !situacao.trim().isEmpty() && !situacao.equalsIgnoreCase("TODOS")) {
-            situacaoFiltro = situacao.toUpperCase().trim();
-        }
-
-        log.debug("Pesquisando clientes da empresa ID {}: termo={}, situacao={}", empresaId, termoBusca, situacaoFiltro);
-
-        return clienteRepository.pesquisarClientes(empresaId, termoBusca, termoLimpo, situacaoFiltro, pageable)
-                .map(this::carregarResponse);
+        ClienteFiltroForm filtro = ClienteFiltroForm.builder()
+                .termo(termo)
+                .situacao(situacao)
+                .build();
+        return listarPaginado(filtro, pageable);
     }
 
     @Transactional(readOnly = true)

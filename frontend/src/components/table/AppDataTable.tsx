@@ -104,6 +104,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
 }: AppDataTableProps<T>) => {
   const [pesquisaAtiva, setPesquisaAtiva] = useState<boolean>(iniciarPesquisando);
   const [termoLocal, setTermoLocal] = useState<string>('');
+  const [pesquisaTrigger, setPesquisaTrigger] = useState<number>(0);
 
   useEffect(() => {
     if (iniciarPesquisando !== undefined) {
@@ -146,7 +147,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
     data: queryResponse,
     isLoading: queryLoading,
     isFetching: queryFetching,
-    refetch,
   } = useQuery({
     queryKey: [
       fetchUrl,
@@ -154,6 +154,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
       activePaginationModel.pageSize,
       extraParams,
       reloadTrigger,
+      pesquisaTrigger,
     ],
     queryFn: async () => {
       if (!fetchUrl) {
@@ -167,7 +168,27 @@ export const AppDataTable = <T extends GridValidRowModel>({
         ...(extraParams || {}),
       };
 
-      const response = await api.get(fetchUrl, { params });
+      const response = await api.get(fetchUrl, {
+        params,
+        paramsSerializer: (rawParams) => {
+          const searchParams = new URLSearchParams();
+          Object.entries(rawParams).forEach(([key, value]) => {
+            if (value === undefined || value === null || value === '') {
+              return;
+            }
+            if (Array.isArray(value)) {
+              value.forEach((item) => {
+                if (item !== undefined && item !== null && item !== '') {
+                  searchParams.append(key, String(item));
+                }
+              });
+              return;
+            }
+            searchParams.append(key, String(value));
+          });
+          return searchParams.toString();
+        },
+      });
       const dados = response.data?.dados;
       if (onDataLoaded) {
         onDataLoaded(dados);
@@ -181,12 +202,13 @@ export const AppDataTable = <T extends GridValidRowModel>({
     if (!pesquisaAtiva) {
       setPesquisaAtiva(true);
     }
-    if (fetchUrl) {
-      refetch();
+    if (!externalPaginationModel && activePaginationModel.page > 0) {
+      internalPagination.resetPage();
     }
     if (onPesquisar) {
       onPesquisar(termoAtual);
     }
+    setPesquisaTrigger((prev) => prev + 1);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

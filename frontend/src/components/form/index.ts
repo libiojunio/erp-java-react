@@ -1,5 +1,6 @@
 export * from './CampoTexto';
 export * from './CampoSelect';
+export * from './CampoSelectMultiplo';
 export * from './CampoData';
 export * from './CampoNumero';
 export * from './CampoCep';

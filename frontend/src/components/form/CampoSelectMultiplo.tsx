@@ -1,0 +1,130 @@
+import React from 'react';
+import {
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  Checkbox,
+  ListItemText,
+  OutlinedInput,
+  Chip,
+  Box,
+  FormHelperText,
+  SelectChangeEvent,
+  SxProps,
+  Theme,
+} from '@mui/material';
+import { CampoVisualizacao } from '../common/CampoVisualizacao';
+import { OpcaoCampoSelect } from './CampoSelect';
+import { Render } from '../common/Render';
+
+export interface CampoSelectMultiploProps {
+  visualizando?: boolean;
+  label: string;
+  valor?: (string | number)[];
+  opcoes: OpcaoCampoSelect[];
+  onChange?: (novosValores: string[]) => void;
+  required?: boolean;
+  disabled?: boolean;
+  size?: 'small' | 'medium';
+  helperText?: React.ReactNode;
+  error?: boolean;
+  fullWidth?: boolean;
+  sx?: SxProps<Theme>;
+}
+
+export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
+  visualizando = false,
+  label,
+  valor = [],
+  opcoes,
+  onChange,
+  required = false,
+  disabled = false,
+  size = 'medium',
+  helperText,
+  error = false,
+  fullWidth = true,
+  sx,
+}) => {
+  const valoresString = valor.map((v) => String(v));
+
+  const obterDescricao = (chave: string): string => {
+    const encontrada = opcoes.find((opt) => String(opt.valor) === chave);
+    if (encontrada) {
+      return encontrada.descricao;
+    }
+    return chave;
+  };
+
+  if (visualizando) {
+    const descricoes = valoresString.map((v) => obterDescricao(v));
+    return <CampoVisualizacao label={label} valor={descricoes.join(', ')} />;
+  }
+
+  const handleChange = (event: SelectChangeEvent<string[]>) => {
+    if (!onChange) {
+      return;
+    }
+    const val = event.target.value;
+    if (typeof val === 'string') {
+      onChange(val.split(','));
+    } else {
+      onChange(val);
+    }
+  };
+
+  const renderValoresSelecionados = (selected: string[]) => {
+    if (!selected || selected.length === 0) {
+      return null;
+    }
+    return (
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+        {selected.map((item) => (
+          <Chip
+            key={item}
+            label={obterDescricao(item)}
+            size="small"
+            sx={{ height: 20, fontSize: '0.75rem' }}
+          />
+        ))}
+      </Box>
+    );
+  };
+
+  return (
+    <FormControl
+      fullWidth={fullWidth}
+      size={size}
+      required={required}
+      disabled={disabled}
+      error={error}
+      sx={sx}
+    >
+      <InputLabel>{label}</InputLabel>
+      <Select
+        multiple
+        value={valoresString}
+        onChange={handleChange}
+        input={<OutlinedInput label={label} />}
+        renderValue={renderValoresSelecionados}
+      >
+        {opcoes.map((opcao) => {
+          const chave = String(opcao.valor);
+          const selecionado = valoresString.includes(chave);
+          return (
+            <MenuItem key={chave} value={chave}>
+              <Checkbox checked={selecionado} size="small" />
+              <ListItemText primary={opcao.descricao} />
+            </MenuItem>
+          );
+        })}
+      </Select>
+      <Render podeExibir={helperText}>
+        <FormHelperText>{helperText}</FormHelperText>
+      </Render>
+    </FormControl>
+  );
+};
+
+export default CampoSelectMultiplo;

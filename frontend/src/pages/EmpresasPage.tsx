@@ -1,16 +1,25 @@
 import React, { useState } from 'react';
 import { Box } from '@mui/material';
+import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { EmpresaItem } from '../types';
+import { api } from '../services/api';
+import { EmpresaItem, EmpresaDadosIniciais } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
 import { IdChip } from '../components/table/IdChip';
 import { PageHeader } from '../components/layout/PageHeader';
+import { CardFiltros } from '../components/layout/CardFiltros';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
 import { SituacaoChip } from '../components/common/SituacaoChip';
+import {
+  CampoTexto,
+  CampoNumero,
+  CampoSelectMultiplo,
+} from '../components/form';
 import {
   LABEL_CIDADE_UF,
   LABEL_CNPJ,
@@ -20,9 +29,95 @@ import {
 } from '../constants/textos';
 import { formatarCnpj } from '../utils/documentos';
 import { formatarCidadeUf, valorOuTraco } from '../utils/formatadores';
+import {
+  LIMITES_CAMPOS,
+  limparCnpjAlfanumerico,
+  limparDigitos,
+  mascaraCep,
+} from '../utils/mascaras';
 
 interface EmpresasPageProps {
   iniciarPesquisando?: boolean;
+}
+
+interface EmpresaFiltrosState {
+  id: string;
+  cnpj: string;
+  inscricaoEstadual: string;
+  razaoSocial: string;
+  nomeFantasia: string;
+  situacoes: string[];
+  ufs: string[];
+  cep: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  complemento: string;
+}
+
+const filtrosVazios: EmpresaFiltrosState = {
+  id: '',
+  cnpj: '',
+  inscricaoEstadual: '',
+  razaoSocial: '',
+  nomeFantasia: '',
+  situacoes: [],
+  ufs: [],
+  cep: '',
+  logradouro: '',
+  numero: '',
+  bairro: '',
+  cidade: '',
+  complemento: '',
+};
+
+function montarParametrosPesquisa(filtros: EmpresaFiltrosState): Record<string, any> {
+  const params: Record<string, any> = {};
+
+  if (filtros.id.trim()) {
+    params.id = Number(filtros.id.trim());
+  }
+  const cnpjLimpo = limparCnpjAlfanumerico(filtros.cnpj);
+  if (cnpjLimpo) {
+    params.cnpj = cnpjLimpo;
+  }
+  if (filtros.inscricaoEstadual.trim()) {
+    params.inscricaoEstadual = filtros.inscricaoEstadual.trim();
+  }
+  if (filtros.razaoSocial.trim()) {
+    params.razaoSocial = filtros.razaoSocial.trim();
+  }
+  if (filtros.nomeFantasia.trim()) {
+    params.nomeFantasia = filtros.nomeFantasia.trim();
+  }
+  if (filtros.situacoes.length > 0) {
+    params.situacoes = filtros.situacoes;
+  }
+  if (filtros.ufs.length > 0) {
+    params.ufs = filtros.ufs;
+  }
+  const cepLimpo = limparDigitos(filtros.cep);
+  if (cepLimpo) {
+    params.cep = cepLimpo;
+  }
+  if (filtros.logradouro.trim()) {
+    params.logradouro = filtros.logradouro.trim();
+  }
+  if (filtros.numero.trim()) {
+    params.numero = filtros.numero.trim();
+  }
+  if (filtros.bairro.trim()) {
+    params.bairro = filtros.bairro.trim();
+  }
+  if (filtros.cidade.trim()) {
+    params.cidade = filtros.cidade.trim();
+  }
+  if (filtros.complemento.trim()) {
+    params.complemento = filtros.complemento.trim();
+  }
+
+  return params;
 }
 
 export const EmpresasPage: React.FC<EmpresasPageProps> = ({
@@ -31,7 +126,26 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
   const navigate = useNavigate();
 
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
-  const [filtroTermo, setFiltroTermo] = useState<string>('');
+  const [filtroTermoLocal, setFiltroTermoLocal] = useState<string>('');
+  const [filtrosForm, setFiltrosForm] = useState<EmpresaFiltrosState>(filtrosVazios);
+  const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, any>>({});
+
+  const { data: dadosIniciais } = useQuery<EmpresaDadosIniciais>({
+    queryKey: ['empresas-dados-iniciais'],
+    queryFn: async () => {
+      const res = await api.get('/empresas/dadosIniciais');
+      return res.data?.dados;
+    },
+  });
+
+  const handleAplicarFiltros = () => {
+    setFiltrosAplicados(montarParametrosPesquisa(filtrosForm));
+  };
+
+  const handleLimparFiltros = () => {
+    setFiltrosForm(filtrosVazios);
+    setFiltrosAplicados({});
+  };
 
   const columns: GridColDef<EmpresaItem>[] = [
     {
@@ -111,13 +225,145 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
         }
       />
 
+      <CardFiltros onLimpar={handleLimparFiltros}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoNumero
+              size="small"
+              label="ID"
+              min={1}
+              valor={filtrosForm.id}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, id: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoTexto
+              size="small"
+              label={LABEL_CNPJ}
+              valor={filtrosForm.cnpj}
+              formatador={formatarCnpj}
+              maxLength={LIMITES_CAMPOS.CNPJ}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, cnpj: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoTexto
+              size="small"
+              label="Inscrição Estadual"
+              valor={filtrosForm.inscricaoEstadual}
+              maxLength={LIMITES_CAMPOS.INSCRICAO_ESTADUAL}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, inscricaoEstadual: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <CampoTexto
+              size="small"
+              label="Razão Social"
+              valor={filtrosForm.razaoSocial}
+              maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, razaoSocial: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <CampoTexto
+              size="small"
+              label={LABEL_NOME_FANTASIA}
+              valor={filtrosForm.nomeFantasia}
+              maxLength={LIMITES_CAMPOS.NOME_FANTASIA}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, nomeFantasia: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoSelectMultiplo
+              size="small"
+              label={LABEL_SITUACAO}
+              valor={filtrosForm.situacoes}
+              opcoes={dadosIniciais?.situacoes || []}
+              onChange={(vals) => setFiltrosForm({ ...filtrosForm, situacoes: vals })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoSelectMultiplo
+              size="small"
+              label="UF"
+              valor={filtrosForm.ufs}
+              opcoes={dadosIniciais?.ufs || []}
+              onChange={(vals) => setFiltrosForm({ ...filtrosForm, ufs: vals })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoTexto
+              size="small"
+              label="CEP"
+              valor={filtrosForm.cep}
+              formatador={mascaraCep}
+              maxLength={LIMITES_CAMPOS.CEP}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, cep: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <CampoTexto
+              size="small"
+              label="Logradouro"
+              valor={filtrosForm.logradouro}
+              maxLength={LIMITES_CAMPOS.LOGRADOURO}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, logradouro: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoTexto
+              size="small"
+              label="Número"
+              valor={filtrosForm.numero}
+              maxLength={LIMITES_CAMPOS.NUMERO}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, numero: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoTexto
+              size="small"
+              label="Bairro"
+              valor={filtrosForm.bairro}
+              maxLength={LIMITES_CAMPOS.BAIRRO}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, bairro: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoTexto
+              size="small"
+              label="Cidade"
+              valor={filtrosForm.cidade}
+              maxLength={LIMITES_CAMPOS.CIDADE}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, cidade: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <CampoTexto
+              size="small"
+              label="Complemento"
+              valor={filtrosForm.complemento}
+              maxLength={LIMITES_CAMPOS.COMPLEMENTO}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, complemento: val })}
+            />
+          </Grid>
+        </Grid>
+      </CardFiltros>
+
       <AppDataTable
         fetchUrl="/empresas"
         storageKey={STORAGE_KEYS.PAGINACAO_EMPRESAS}
         columns={columns}
-        searchPlaceholder="Pesquisar por Razão Social, Nome Fantasia ou CNPJ..."
-        searchValue={filtroTermo}
-        onSearchChange={setFiltroTermo}
+        searchPlaceholder="Pesquisar localmente na tabela..."
+        searchValue={filtroTermoLocal}
+        onSearchChange={setFiltroTermoLocal}
+        extraParams={filtrosAplicados}
+        onPesquisar={handleAplicarFiltros}
         iniciarPesquisando={iniciarPesquisando}
         reloadTrigger={recarregarChave}
       />
