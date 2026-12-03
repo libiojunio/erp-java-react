@@ -265,9 +265,18 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   }
 
   let endAdornmentLimpar: React.ReactNode = undefined;
+  let sxSelect = sx;
+
   if (limpavel && !disabled && valorInput !== '') {
     endAdornmentLimpar = (
-      <InputAdornment position="end" sx={{ mr: 2.5 }}>
+      <InputAdornment
+        position="end"
+        sx={{
+          position: 'absolute',
+          right: 30,
+          zIndex: 1,
+        }}
+      >
         <IconButton
           size="small"
           aria-label="Limpar seleção"
@@ -286,6 +295,21 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
         </IconButton>
       </InputAdornment>
     );
+
+    const estiloEspacoLimpar = {
+      '& .MuiSelect-select': {
+        pr: '56px !important',
+      },
+    };
+    if (sx) {
+      if (Array.isArray(sx)) {
+        sxSelect = [estiloEspacoLimpar, ...sx];
+      } else {
+        sxSelect = [estiloEspacoLimpar, sx as Exclude<SxProps<Theme>, readonly unknown[]>];
+      }
+    } else {
+      sxSelect = estiloEspacoLimpar;
+    }
   }
 
   return (
@@ -312,7 +336,7 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
           MenuProps: criarMenuPropsSelect(alturaMaximaMenu),
         },
       }}
-      sx={sx}
+      sx={sxSelect}
     >
       {itemBusca}
       {itemCarregando}

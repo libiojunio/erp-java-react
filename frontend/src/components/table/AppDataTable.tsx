@@ -208,6 +208,9 @@ export const AppDataTable = <T extends GridValidRowModel>({
     if (onPesquisar) {
       onPesquisar(termoAtual);
     }
+    if (termoAtual !== '') {
+      handleTextoChange('');
+    }
     setPesquisaTrigger((prev) => prev + 1);
   };
 

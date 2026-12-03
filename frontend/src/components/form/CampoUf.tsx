@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { SxProps, Theme } from '@mui/material';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
 import { CampoSelectMultiplo } from './CampoSelectMultiplo';
@@ -46,7 +46,7 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
     helperText,
     error = false,
     fullWidth = true,
-    exibirDescricaoNaVisualizacao = false,
+    exibirDescricaoNaVisualizacao = true,
     alturaMaximaMenu,
     sx,
   } = props;
@@ -77,6 +77,19 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
       setCarregandoLista(false);
     }
   }, [ufsDisponiveis, carregandoLista]);
+
+  let temValorPreenchido = false;
+  if (props.multiplo) {
+    temValorPreenchido = Array.isArray(props.valor) && props.valor.length > 0;
+  } else {
+    temValorPreenchido = Boolean(props.valor);
+  }
+
+  useEffect(() => {
+    if (temValorPreenchido && ufsDisponiveis === null) {
+      carregarUfsSobDemanda();
+    }
+  }, [temValorPreenchido, ufsDisponiveis, carregarUfsSobDemanda]);
 
   const opcoesParaExibir = useMemo<OpcaoCampoSelect[]>(() => {
     if (ufsDisponiveis !== null) {
