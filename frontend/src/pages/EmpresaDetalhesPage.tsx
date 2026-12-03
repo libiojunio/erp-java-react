@@ -27,7 +27,6 @@ import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
   LABEL_CNPJ,
   LABEL_NOME_FANTASIA,
-  UF_PADRAO,
 } from '../constants/textos';
 import { formatarCep, formatarCnpj, limparDigitos, validarCnpj } from '../utils/documentos';
 import { LIMITES_CAMPOS, limparCnpjAlfanumerico } from '../utils/mascaras';
@@ -44,7 +43,7 @@ const formVazio: EmpresaForm = {
   complemento: '',
   bairro: '',
   cidade: '',
-  uf: UF_PADRAO,
+  uf: '',
   arquivoId: null as number | null,
   arquivo: null as ArquivoInfo | null,
 };
@@ -121,7 +120,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
         complemento: empresaCarregada.complemento || '',
         bairro: empresaCarregada.bairro || '',
         cidade: empresaCarregada.cidade || '',
-        uf: empresaCarregada.uf || UF_PADRAO,
+        uf: empresaCarregada.uf || '',
         versao: empresaCarregada.versao,
         arquivoId: empresaCarregada.arquivoId || null,
         arquivo: empresaCarregada.arquivo || null,

@@ -1,5 +1,4 @@
 export const TEXTO_PADRAO_VAZIO = '-';
-export const UF_PADRAO = 'SP';
 
 export const LABEL_CANCELAR = 'Cancelar';
 export const LABEL_ALTERAR = 'Alterar';

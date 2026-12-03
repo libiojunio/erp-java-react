@@ -48,7 +48,6 @@ import {
   LABEL_CPF,
   LABEL_EMAIL,
   LABEL_NOME_FANTASIA,
-  UF_PADRAO,
 } from '../constants/textos';
 import {
   formatarCpf,
@@ -86,7 +85,7 @@ const formVazio: ClienteForm = {
       complemento: '',
       bairro: '',
       cidade: '',
-      uf: UF_PADRAO,
+      uf: '',
     },
   ],
   contatos: [],
@@ -196,7 +195,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           complemento: end.complemento || '',
           bairro: end.bairro || '',
           cidade: end.cidade || '',
-          uf: end.uf || UF_PADRAO,
+          uf: end.uf || '',
         })),
         contatos: (clienteCarregado.contatos || []).map((cto: any) => ({
           id: cto.id,
@@ -235,7 +234,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           complemento: '',
           bairro: '',
           cidade: '',
-          uf: UF_PADRAO,
+          uf: '',
         },
       ],
     }));

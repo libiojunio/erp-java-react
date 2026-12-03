@@ -92,7 +92,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
   pageSizeOptions = [10, 20, 50, 100],
   sx,
   showSearchBar = true,
-  searchPlaceholder = 'Pesquisar na tabela...',
+  searchPlaceholder = 'Pesquisa nos dados carregados na tabela...',
   searchValue,
   onSearchChange,
   extraFilters,
@@ -275,7 +275,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
   let conteudoTabela: React.ReactNode = (
     <Box sx={{ p: 4, textAlign: 'center' }}>
       <Typography variant="body1" color="text.secondary">
-        Utilize o campo acima e clique no botão <strong>{LABEL_PESQUISAR}</strong> para carregar os registros.
+        Clique no botão <strong>{LABEL_PESQUISAR}</strong> para carregar os registros.
       </Typography>
     </Box>
   );

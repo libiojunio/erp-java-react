@@ -357,7 +357,6 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
         fetchUrl="/empresas"
         storageKey={STORAGE_KEYS.PAGINACAO_EMPRESAS}
         columns={columns}
-        searchPlaceholder="Pesquisar localmente na tabela..."
         searchValue={filtroTermoLocal}
         onSearchChange={setFiltroTermoLocal}
         extraParams={filtrosAplicados}
