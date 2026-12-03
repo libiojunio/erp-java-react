@@ -57,26 +57,18 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
 
   const ufsSelecionadas = useMemo(() => normalizarUfsLista(uf), [uf]);
   const chaveUfs = ufsSelecionadas.join(',');
-  const possuiUf = ufsSelecionadas.length > 0;
 
   const [cidadesDisponiveis, setCidadesDisponiveis] = useState<OpcaoCampoSelect[] | null>(() => {
-    if (!possuiUf) {
-      return [];
-    }
     return obterCidadesEmCache(ufsSelecionadas);
   });
   const [carregandoLista, setCarregandoLista] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!possuiUf) {
-      setCidadesDisponiveis([]);
-      return;
-    }
     setCidadesDisponiveis(obterCidadesEmCache(ufsSelecionadas));
-  }, [chaveUfs, possuiUf]);
+  }, [chaveUfs]);
 
   const carregarCidadesSobDemanda = useCallback(async () => {
-    if (!possuiUf || carregandoLista) {
+    if (carregandoLista) {
       return;
     }
 
@@ -95,7 +87,7 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
     } finally {
       setCarregandoLista(false);
     }
-  }, [possuiUf, carregandoLista, chaveUfs]);
+  }, [carregandoLista, chaveUfs]);
 
   const opcoesParaExibir = useMemo<OpcaoCampoSelect[]>(() => {
     if (cidadesDisponiveis !== null) {
@@ -124,13 +116,6 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
     return [];
   }, [cidadesDisponiveis, props.multiplo, props.valor]);
 
-  let helperTextFinal = helperText;
-  if (!possuiUf && !visualizando && helperText === undefined) {
-    helperTextFinal = 'Selecione a UF primeiro';
-  }
-
-  const campoDesabilitado = disabled || !possuiUf;
-
   if (props.multiplo) {
     return (
       <CampoSelectMultiplo
@@ -140,9 +125,9 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
         opcoes={opcoesParaExibir}
         onChange={props.onChange}
         required={required}
-        disabled={campoDesabilitado}
+        disabled={disabled}
         size={size}
-        helperText={helperTextFinal}
+        helperText={helperText}
         error={error}
         fullWidth={fullWidth}
         alturaMaximaMenu={alturaMaximaMenu}
@@ -163,9 +148,9 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
       opcoes={opcoesParaExibir}
       onChange={props.onChange}
       required={required}
-      disabled={campoDesabilitado}
+      disabled={disabled}
       size={size}
-      helperText={helperTextFinal}
+      helperText={helperText}
       error={error}
       fullWidth={fullWidth}
       alturaMaximaMenu={alturaMaximaMenu}

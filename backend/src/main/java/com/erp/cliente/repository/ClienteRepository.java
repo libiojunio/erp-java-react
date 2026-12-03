@@ -40,6 +40,9 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
     @Query("SELECT DISTINCT e.cidade FROM ClienteEndereco e WHERE UPPER(e.uf) = UPPER(:uf) AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
     List<String> buscarCidadesDistintasPorUf(@Param("uf") String uf);
 
+    @Query("SELECT DISTINCT e.cidade FROM ClienteEndereco e WHERE e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+    List<String> buscarTodasCidadesDistintas();
+
     @Query("SELECT c FROM Cliente c WHERE c.empresaId = :empresaId " +
            "AND (:situacao IS NULL OR c.situacao = :situacao) " +
            "AND (:termo IS NULL OR :termo = '' " +

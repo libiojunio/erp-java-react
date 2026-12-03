@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClient;
 
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -31,19 +32,23 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CidadeService {
 
-    private static final String URL_IBGE_MUNICIPIOS =
+    private static final String URL_IBGE_TODOS_MUNICIPIOS =
+            "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=nome";
+
+    private static final String URL_IBGE_MUNICIPIOS_POR_UF =
             "https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios?orderBy=nome";
 
     private final EmpresaRepository empresaRepository;
     private final ClienteRepository clienteRepository;
 
     private final Map<String, List<OpcaoSelectDto>> cachePorUf = new ConcurrentHashMap<>();
+    private volatile List<OpcaoSelectDto> cacheTodasCidades;
     private final RestClient restClient = criarRestClient();
 
     private static RestClient criarRestClient() {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(5000);
-        requestFactory.setReadTimeout(5000);
+        requestFactory.setConnectTimeout(8000);
+        requestFactory.setReadTimeout(8000);
         return RestClient.builder()
                 .requestFactory(requestFactory)
                 .build();
@@ -53,7 +58,7 @@ public class CidadeService {
     public List<OpcaoSelectDto> listarCidades(String uf, List<String> ufs) {
         Set<String> ufsSolicitadas = coletarUfsValidas(uf, ufs);
         if (ufsSolicitadas.isEmpty()) {
-            throw new BusinessException("É obrigatório informar ao menos uma UF para consultar as cidades.");
+            return obterTodasCidades();
         }
 
         if (ufsSolicitadas.size() == 1) {
@@ -61,10 +66,7 @@ public class CidadeService {
             return obterCidadesPorUf(ufUnica);
         }
 
-        Collator collator = Collator.getInstance(Locale.of("pt", "BR"));
-        collator.setStrength(Collator.PRIMARY);
-        Set<String> nomesOrdenados = new TreeSet<>(collator);
-
+        Set<String> nomesOrdenados = criarTreeSetPtBr();
         for (String ufItem : ufsSolicitadas) {
             List<OpcaoSelectDto> opcoesUf = obterCidadesPorUf(ufItem);
             for (OpcaoSelectDto opcao : opcoesUf) {
@@ -72,9 +74,22 @@ public class CidadeService {
             }
         }
 
-        return nomesOrdenados.stream()
-                .map(nome -> new OpcaoSelectDto(nome, nome))
-                .collect(Collectors.toList());
+        return converterParaOpcoes(nomesOrdenados);
+    }
+
+    private List<OpcaoSelectDto> obterTodasCidades() {
+        List<OpcaoSelectDto> emCache = cacheTodasCidades;
+        if (emCache != null && !emCache.isEmpty()) {
+            return emCache;
+        }
+
+        List<OpcaoSelectDto> viaIbge = buscarMunicipiosIbgePorUrl(URL_IBGE_TODOS_MUNICIPIOS, null);
+        if (!viaIbge.isEmpty()) {
+            cacheTodasCidades = viaIbge;
+            return viaIbge;
+        }
+
+        return buscarFallbackBancoDados(null);
     }
 
     private List<OpcaoSelectDto> obterCidadesPorUf(String ufNormalizada) {
@@ -83,7 +98,7 @@ public class CidadeService {
             return emCache;
         }
 
-        List<OpcaoSelectDto> viaIbge = buscarMunicipiosIbge(ufNormalizada);
+        List<OpcaoSelectDto> viaIbge = buscarMunicipiosIbgePorUrl(URL_IBGE_MUNICIPIOS_POR_UF, ufNormalizada);
         if (!viaIbge.isEmpty()) {
             cachePorUf.put(ufNormalizada, viaIbge);
             return viaIbge;
@@ -92,10 +107,16 @@ public class CidadeService {
         return buscarFallbackBancoDados(ufNormalizada);
     }
 
-    private List<OpcaoSelectDto> buscarMunicipiosIbge(String uf) {
+    private List<OpcaoSelectDto> buscarMunicipiosIbgePorUrl(String url, String uf) {
         try {
-            List<IbgeMunicipioDto> municipios = restClient.get()
-                    .uri(URL_IBGE_MUNICIPIOS, uf)
+            RestClient.RequestHeadersSpec<?> spec;
+            if (uf != null) {
+                spec = restClient.get().uri(url, uf);
+            } else {
+                spec = restClient.get().uri(url);
+            }
+
+            List<IbgeMunicipioDto> municipios = spec
                     .retrieve()
                     .body(new ParameterizedTypeReference<List<IbgeMunicipioDto>>() {});
 
@@ -103,44 +124,54 @@ public class CidadeService {
                 return List.of();
             }
 
-            Collator collator = Collator.getInstance(Locale.of("pt", "BR"));
-            collator.setStrength(Collator.PRIMARY);
-            Set<String> nomesOrdenados = new TreeSet<>(collator);
-
+            Set<String> nomesOrdenados = criarTreeSetPtBr();
             for (IbgeMunicipioDto item : municipios) {
                 if (item != null && item.getNome() != null && !item.getNome().trim().isEmpty()) {
                     nomesOrdenados.add(item.getNome().trim());
                 }
             }
 
-            return nomesOrdenados.stream()
-                    .map(nome -> new OpcaoSelectDto(nome, nome))
-                    .collect(Collectors.toList());
+            return converterParaOpcoes(nomesOrdenados);
         } catch (Exception ex) {
-            log.warn("Falha ao consultar municípios da UF {} no IBGE: {}", uf, ex.getMessage());
+            log.warn("Falha ao consultar municípios (UF={}) no IBGE: {}", uf, ex.getMessage());
             return List.of();
         }
     }
 
     private List<OpcaoSelectDto> buscarFallbackBancoDados(String uf) {
+        Set<String> nomes = criarTreeSetPtBr();
+
+        List<String> deEmpresas;
+        List<String> deClientes;
+        if (uf != null) {
+            deEmpresas = empresaRepository.buscarCidadesDistintasPorUf(uf);
+            deClientes = clienteRepository.buscarCidadesDistintasPorUf(uf);
+        } else {
+            deEmpresas = empresaRepository.buscarTodasCidadesDistintas();
+            deClientes = clienteRepository.buscarTodasCidadesDistintas();
+        }
+
+        adicionarNomesValidos(nomes, deEmpresas);
+        adicionarNomesValidos(nomes, deClientes);
+
+        return converterParaOpcoes(nomes);
+    }
+
+    private void adicionarNomesValidos(Set<String> destino, List<String> origem) {
+        for (String cidade : origem) {
+            if (cidade != null && !cidade.trim().isEmpty()) {
+                destino.add(cidade.trim());
+            }
+        }
+    }
+
+    private Set<String> criarTreeSetPtBr() {
         Collator collator = Collator.getInstance(Locale.of("pt", "BR"));
         collator.setStrength(Collator.PRIMARY);
-        Set<String> nomes = new TreeSet<>(collator);
+        return new TreeSet<>(collator);
+    }
 
-        List<String> deEmpresas = empresaRepository.buscarCidadesDistintasPorUf(uf);
-        for (String cidade : deEmpresas) {
-            if (cidade != null && !cidade.trim().isEmpty()) {
-                nomes.add(cidade.trim());
-            }
-        }
-
-        List<String> deClientes = clienteRepository.buscarCidadesDistintasPorUf(uf);
-        for (String cidade : deClientes) {
-            if (cidade != null && !cidade.trim().isEmpty()) {
-                nomes.add(cidade.trim());
-            }
-        }
-
+    private List<OpcaoSelectDto> converterParaOpcoes(Collection<String> nomes) {
         return nomes.stream()
                 .map(nome -> new OpcaoSelectDto(nome, nome))
                 .collect(Collectors.toList());

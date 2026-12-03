@@ -144,6 +144,17 @@ export const ItemSemResultadosMenuSelect: React.FC = () => (
   </MenuItem>
 );
 
+export const ItemLimiteResultadosMenuSelect: React.FC<{
+  limite: number;
+  total: number;
+}> = ({ limite, total }) => (
+  <MenuItem disabled value="__limite_resultados__">
+    <Typography variant="caption" color="text.secondary">
+      Exibindo {limite} de {total} opções. Use a busca acima para filtrar.
+    </Typography>
+  </MenuItem>
+);
+
 export interface OpcaoCampoSelect {
   valor: string | number;
   descricao: string;
@@ -166,6 +177,7 @@ export interface CampoSelectProps {
   alturaMaximaMenu?: number;
   habilitarBusca?: boolean;
   placeholderBusca?: string;
+  limiteOpcoesVisiveis?: number;
   onOpen?: () => void;
   carregando?: boolean;
   textoCarregando?: string;
@@ -188,6 +200,7 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
   habilitarBusca = true,
   placeholderBusca = 'Buscar...',
+  limiteOpcoesVisiveis = 150,
   onOpen,
   carregando = false,
   textoCarregando = 'Carregando opções...',
@@ -236,7 +249,8 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
     itemCarregando = <ItemCarregandoMenuSelect texto={textoCarregando} />;
   }
 
-  let totalVisiveis = 0;
+  let totalCorrespondentes = 0;
+  let visiveisRenderizados = 0;
   const itensOpcoes: React.ReactNode[] = [];
 
   opcoes.forEach((opcao) => {
@@ -244,12 +258,21 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
     const estaSelecionada = String(opcao.valor) === String(valorInput) && valorInput !== '';
 
     if (corresponde) {
-      totalVisiveis += 1;
-      itensOpcoes.push(
-        <MenuItem key={opcao.valor} value={opcao.valor}>
-          {opcao.descricao}
-        </MenuItem>,
-      );
+      totalCorrespondentes += 1;
+      if (visiveisRenderizados < limiteOpcoesVisiveis) {
+        visiveisRenderizados += 1;
+        itensOpcoes.push(
+          <MenuItem key={opcao.valor} value={opcao.valor}>
+            {opcao.descricao}
+          </MenuItem>,
+        );
+      } else if (estaSelecionada) {
+        itensOpcoes.push(
+          <MenuItem key={opcao.valor} value={opcao.valor} sx={{ display: 'none' }}>
+            {opcao.descricao}
+          </MenuItem>,
+        );
+      }
     } else if (estaSelecionada) {
       itensOpcoes.push(
         <MenuItem key={opcao.valor} value={opcao.valor} sx={{ display: 'none' }}>
@@ -260,8 +283,18 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   });
 
   let itemVazio: React.ReactNode = null;
-  if (!carregando && totalVisiveis === 0) {
+  if (!carregando && totalCorrespondentes === 0) {
     itemVazio = <ItemSemResultadosMenuSelect />;
+  }
+
+  let itemLimite: React.ReactNode = null;
+  if (!carregando && totalCorrespondentes > limiteOpcoesVisiveis) {
+    itemLimite = (
+      <ItemLimiteResultadosMenuSelect
+        limite={limiteOpcoesVisiveis}
+        total={totalCorrespondentes}
+      />
+    );
   }
 
   let endAdornmentLimpar: React.ReactNode = undefined;
@@ -341,6 +374,7 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
       {itemBusca}
       {itemCarregando}
       {itensOpcoes}
+      {itemLimite}
       {itemVazio}
     </TextField>
   );

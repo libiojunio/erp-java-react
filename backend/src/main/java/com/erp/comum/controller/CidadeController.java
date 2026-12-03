@@ -17,13 +17,13 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/cidades")
 @RequiredArgsConstructor
-@Tag(name = "Cidades", description = "Endpoints auxiliares para consulta de cidades filtradas por UF")
+@Tag(name = "Cidades", description = "Endpoints auxiliares para consulta de cidades (todas ou filtradas por UF)")
 public class CidadeController {
 
     private final CidadeService cidadeService;
 
     @GetMapping
-    @Operation(summary = "Lista as cidades pertencentes à(s) UF(s) informada(s)")
+    @Operation(summary = "Lista as cidades pertencentes à(s) UF(s) informada(s) ou todas quando nenhuma UF é informada")
     public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar(
             @RequestParam(required = false) String uf,
             @RequestParam(required = false) List<String> ufs) {

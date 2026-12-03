@@ -30,4 +30,7 @@ export const STORAGE_KEYS = {
   FILTRO_TERMO_CLIENTES: 'clientes_filtro_termo',
   ESTADO_TELA_CLIENTES: 'clientes_estado_tela',
   ESTADO_TELA_EMPRESAS: 'empresas_estado_tela',
+  CACHE_UFS: 'erp_cache_ufs',
+  CACHE_CIDADES_PREFIXO: 'erp_cache_cidades_',
+  CACHE_TODAS_CIDADES: 'erp_cache_cidades_TODAS',
 } as const;

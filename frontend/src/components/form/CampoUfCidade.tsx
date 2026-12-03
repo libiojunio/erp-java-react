@@ -58,7 +58,7 @@ export const CampoUfCidade: React.FC<CampoUfCidadeProps> = (props) => {
       }
 
       if (novasUfs.length === 0) {
-        props.onChange({ ufs: novasUfs, cidades: [] });
+        props.onChange({ ufs: novasUfs, cidades: cidadesAtuais });
         return;
       }
 
@@ -128,7 +128,7 @@ export const CampoUfCidade: React.FC<CampoUfCidadeProps> = (props) => {
       return;
     }
     let proximaCidade = '';
-    if (novaUf === ufAtual) {
+    if (novaUf === '' || novaUf === ufAtual) {
       proximaCidade = cidadeAtual;
     }
     props.onChange({ uf: novaUf, cidade: proximaCidade });

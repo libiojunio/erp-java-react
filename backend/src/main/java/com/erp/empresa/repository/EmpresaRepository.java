@@ -31,6 +31,9 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long>, JpaSpec
     @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE UPPER(e.uf) = UPPER(:uf) AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
     List<String> buscarCidadesDistintasPorUf(@Param("uf") String uf);
 
+    @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+    List<String> buscarTodasCidadesDistintas();
+
     @Query("SELECT e FROM Empresa e WHERE " +
            "(:filtro IS NULL OR LOWER(e.razaoSocial) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
            " OR LOWER(e.nomeFantasia) LIKE LOWER(CONCAT('%', :filtro, '%')) " +

@@ -21,6 +21,7 @@ import {
   CampoBuscaMenuSelect,
   criarMenuPropsSelect,
   ItemCarregandoMenuSelect,
+  ItemLimiteResultadosMenuSelect,
   ItemSemResultadosMenuSelect,
   normalizarTextoBusca,
   OpcaoCampoSelect,
@@ -43,6 +44,7 @@ export interface CampoSelectMultiploProps {
   alturaMaximaMenu?: number;
   habilitarBusca?: boolean;
   placeholderBusca?: string;
+  limiteOpcoesVisiveis?: number;
   onOpen?: () => void;
   carregando?: boolean;
   textoCarregando?: string;
@@ -64,6 +66,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
   habilitarBusca = true,
   placeholderBusca = 'Buscar...',
+  limiteOpcoesVisiveis = 150,
   onOpen,
   carregando = false,
   textoCarregando = 'Carregando opções...',
@@ -158,7 +161,8 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
     itemCarregando = <ItemCarregandoMenuSelect texto={textoCarregando} />;
   }
 
-  let totalVisiveis = 0;
+  let totalCorrespondentes = 0;
+  let visiveisRenderizados = 0;
   const itensOpcoes: React.ReactNode[] = [];
 
   opcoes.forEach((opcao) => {
@@ -167,13 +171,23 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
     const corresponde = opcaoCorrespondeBusca(opcao, termoNormalizado);
 
     if (corresponde) {
-      totalVisiveis += 1;
-      itensOpcoes.push(
-        <MenuItem key={chave} value={chave}>
-          <Checkbox checked={selecionado} size="small" />
-          <ListItemText primary={opcao.descricao} />
-        </MenuItem>,
-      );
+      totalCorrespondentes += 1;
+      if (visiveisRenderizados < limiteOpcoesVisiveis) {
+        visiveisRenderizados += 1;
+        itensOpcoes.push(
+          <MenuItem key={chave} value={chave}>
+            <Checkbox checked={selecionado} size="small" />
+            <ListItemText primary={opcao.descricao} />
+          </MenuItem>,
+        );
+      } else if (selecionado) {
+        itensOpcoes.push(
+          <MenuItem key={chave} value={chave} sx={{ display: 'none' }}>
+            <Checkbox checked={selecionado} size="small" />
+            <ListItemText primary={opcao.descricao} />
+          </MenuItem>,
+        );
+      }
     } else if (selecionado) {
       itensOpcoes.push(
         <MenuItem key={chave} value={chave} sx={{ display: 'none' }}>
@@ -185,8 +199,18 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   });
 
   let itemVazio: React.ReactNode = null;
-  if (!carregando && totalVisiveis === 0) {
+  if (!carregando && totalCorrespondentes === 0) {
     itemVazio = <ItemSemResultadosMenuSelect />;
+  }
+
+  let itemLimite: React.ReactNode = null;
+  if (!carregando && totalCorrespondentes > limiteOpcoesVisiveis) {
+    itemLimite = (
+      <ItemLimiteResultadosMenuSelect
+        limite={limiteOpcoesVisiveis}
+        total={totalCorrespondentes}
+      />
+    );
   }
 
   return (
@@ -214,6 +238,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         {itemBusca}
         {itemCarregando}
         {itensOpcoes}
+        {itemLimite}
         {itemVazio}
       </Select>
       <Render podeExibir={helperText}>
