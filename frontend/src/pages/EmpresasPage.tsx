@@ -121,12 +121,13 @@ function montarParametrosPesquisa(filtros: EmpresaFiltrosState): Record<string, 
 }
 
 export const EmpresasPage: React.FC<EmpresasPageProps> = ({
-  iniciarPesquisando = true,
+  iniciarPesquisando = false,
 }) => {
   const navigate = useNavigate();
 
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
   const [filtroTermoLocal, setFiltroTermoLocal] = useState<string>('');
+  const [filtrosAbertos, setFiltrosAbertos] = useState<boolean>(false);
   const [filtrosForm, setFiltrosForm] = useState<EmpresaFiltrosState>(filtrosVazios);
   const [filtrosAplicados, setFiltrosAplicados] = useState<Record<string, any>>({});
 
@@ -140,6 +141,9 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
 
   const handleAplicarFiltros = () => {
     setFiltrosAplicados(montarParametrosPesquisa(filtrosForm));
+    if (filtrosAbertos) {
+      setFiltrosAbertos(false);
+    }
   };
 
   const handleLimparFiltros = () => {
@@ -225,7 +229,11 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
         }
       />
 
-      <CardFiltros onLimpar={handleLimparFiltros}>
+      <CardFiltros
+        aberto={filtrosAbertos}
+        onToggle={setFiltrosAbertos}
+        onLimpar={handleLimparFiltros}
+      >
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 4 }}>
             <CampoNumero
