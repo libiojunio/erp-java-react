@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Box,
   Typography,
@@ -7,11 +7,13 @@ import {
   Button,
   Chip,
 } from '@mui/material';
-import { useDropzone } from 'react-dropzone';
+import { Accept, FileRejection, useDropzone } from 'react-dropzone';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import DescriptionIcon from '@mui/icons-material/Description';
+import TableChartIcon from '@mui/icons-material/TableChart';
+import FolderZipIcon from '@mui/icons-material/FolderZip';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { api } from '../../services/api';
@@ -19,6 +21,13 @@ import { ArquivoInfo } from '../../types/arquivo';
 import { BotaoTooltip } from './BotaoTooltip';
 import { Render } from './Render';
 import { obterMensagemErroApi } from '../../utils/formatadores';
+import {
+  EXTENSOES_PERIGOSAS,
+  EXTENSOES_PERMITIDAS_PADRAO,
+  MAPA_MIME_POR_EXTENSAO,
+  TAMANHO_MAXIMO_ARQUIVO_BACKEND_MB,
+  TAMANHO_MAXIMO_ARQUIVO_PADRAO_MB,
+} from '../../constants/arquivos';
 
 export type { ArquivoInfo };
 
@@ -28,6 +37,8 @@ interface FileUploadDropzoneProps {
   arquivoInicial?: ArquivoInfo | null;
   onArquivoAlterado: (arquivo: ArquivoInfo | null) => void;
   disabled?: boolean;
+  tamanhoMaximoMb?: number;
+  extensoesPermitidas?: readonly string[];
 }
 
 function formatarTamanhoBytes(bytes?: number): string {
@@ -41,17 +52,74 @@ function formatarTamanhoBytes(bytes?: number): string {
   return valor + ' ' + tamanhos[i];
 }
 
+function extrairExtensaoArquivo(nomeArquivo?: string): string {
+  if (!nomeArquivo) {
+    return '';
+  }
+  const ultimoPonto = nomeArquivo.lastIndexOf('.');
+  if (ultimoPonto >= 0 && ultimoPonto < nomeArquivo.length - 1) {
+    return nomeArquivo.substring(ultimoPonto + 1).toLowerCase().trim();
+  }
+  return '';
+}
+
 export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
-  label = 'Anexo (PDF, Imagem, TXT)',
+  label = 'Anexo de Arquivo',
   arquivoId,
   arquivoInicial,
   onArquivoAlterado,
   disabled = false,
+  tamanhoMaximoMb = TAMANHO_MAXIMO_ARQUIVO_PADRAO_MB,
+  extensoesPermitidas = EXTENSOES_PERMITIDAS_PADRAO,
 }) => {
   const [arquivo, setArquivo] = useState<ArquivoInfo | null>(arquivoInicial || null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [erroUpload, setErroUpload] = useState<string | null>(null);
+
+  let tamanhoEfetivoMb = TAMANHO_MAXIMO_ARQUIVO_PADRAO_MB;
+  if (tamanhoMaximoMb > 0) {
+    tamanhoEfetivoMb = Math.min(tamanhoMaximoMb, TAMANHO_MAXIMO_ARQUIVO_BACKEND_MB);
+  }
+  const tamanhoMaximoBytes = tamanhoEfetivoMb * 1024 * 1024;
+
+  // Filtra extensões recebidas removendo obrigatoriamente qualquer extensão perigosa (ex: exe, bat, sh...)
+  const extensoesSeguras = useMemo(() => {
+    const listaNormalizada: string[] = [];
+    for (const item of extensoesPermitidas) {
+      const extLimpa = item.trim().toLowerCase().replace(/^\./, '');
+      if (extLimpa && !EXTENSOES_PERIGOSAS.includes(extLimpa) && !listaNormalizada.includes(extLimpa)) {
+        listaNormalizada.push(extLimpa);
+      }
+    }
+    return listaNormalizada;
+  }, [extensoesPermitidas]);
+
+  const acceptConfig = useMemo<Accept>(() => {
+    const mapa: Record<string, string[]> = {};
+    for (const ext of extensoesSeguras) {
+      const mimesConfig = MAPA_MIME_POR_EXTENSAO[ext] || 'application/octet-stream';
+      let listaMimes: string[] = [];
+      if (Array.isArray(mimesConfig)) {
+        listaMimes = mimesConfig;
+      } else {
+        listaMimes = [mimesConfig];
+      }
+      for (const mime of listaMimes) {
+        if (!mapa[mime]) {
+          mapa[mime] = [];
+        }
+        if (!mapa[mime].includes(`.${ext}`)) {
+          mapa[mime].push(`.${ext}`);
+        }
+      }
+    }
+    return mapa;
+  }, [extensoesSeguras]);
+
+  const textoExtensoesAceitas = useMemo(() => {
+    return extensoesSeguras.map((e) => e.toUpperCase()).join(', ');
+  }, [extensoesSeguras]);
 
   useEffect(() => {
     if (arquivoInicial) {
@@ -90,6 +158,23 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     }
 
     const file = acceptedFiles[0];
+    const extensao = extrairExtensaoArquivo(file.name);
+
+    if (!extensao || EXTENSOES_PERIGOSAS.includes(extensao)) {
+      setErroUpload(`Extensão de arquivo não permitida por motivos de segurança (.${extensao || 'desconhecida'}).`);
+      return;
+    }
+
+    if (!extensoesSeguras.includes(extensao)) {
+      setErroUpload(`Extensão .${extensao} não permitida. Permitidas: ${textoExtensoesAceitas}.`);
+      return;
+    }
+
+    if (file.size > tamanhoMaximoBytes) {
+      setErroUpload(`O arquivo excede o tamanho máximo permitido de ${tamanhoEfetivoMb}MB.`);
+      return;
+    }
+
     setCarregando(true);
     setErroUpload(null);
 
@@ -121,16 +206,41 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     }
   };
 
+  const onDropRejected = (fileRejections: FileRejection[]) => {
+    if (!fileRejections || fileRejections.length === 0) {
+      return;
+    }
+
+    const rejeicao = fileRejections[0];
+    const extensao = extrairExtensaoArquivo(rejeicao.file?.name);
+    const primeiroErro = rejeicao.errors?.[0];
+
+    if (extensao && EXTENSOES_PERIGOSAS.includes(extensao)) {
+      setErroUpload(`Extensão de arquivo não permitida por motivos de segurança (.${extensao}).`);
+      return;
+    }
+
+    if (primeiroErro?.code === 'file-too-large') {
+      setErroUpload(`O arquivo excede o tamanho máximo permitido de ${tamanhoEfetivoMb}MB.`);
+      return;
+    }
+
+    if (primeiroErro?.code === 'file-invalid-type') {
+      setErroUpload(`Tipo de arquivo não permitido. Formatos aceitos: ${textoExtensoesAceitas}.`);
+      return;
+    }
+
+    setErroUpload('Não foi possível selecionar o arquivo. Verifique o formato e tamanho.');
+  };
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    onDropRejected,
     multiple: false,
     maxFiles: 1,
+    maxSize: tamanhoMaximoBytes,
     disabled: disabled || carregando,
-    accept: {
-      'image/*': ['.jpg', '.jpeg', '.png', '.gif', '.webp'],
-      'application/pdf': ['.pdf'],
-      'text/plain': ['.txt'],
-    },
+    accept: acceptConfig,
   });
 
   const handleRemover = (e: React.MouseEvent) => {
@@ -156,7 +266,13 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     if (ext === 'pdf') {
       return <PictureAsPdfIcon sx={{ fontSize: 44, color: '#d32f2f' }} />;
     }
-    if (ext === 'txt') {
+    if (ext === 'xlsx' || ext === 'xls' || ext === 'csv' || ext === 'ods') {
+      return <TableChartIcon sx={{ fontSize: 44, color: '#2e7d32' }} />;
+    }
+    if (ext === 'zip' || ext === 'rar' || ext === '7z') {
+      return <FolderZipIcon sx={{ fontSize: 44, color: '#ed6c02' }} />;
+    }
+    if (ext === 'txt' || ext === 'doc' || ext === 'docx') {
       return <DescriptionIcon sx={{ fontSize: 44, color: '#1976d2' }} />;
     }
     return <InsertDriveFileIcon sx={{ fontSize: 44, color: '#757575' }} />;
@@ -279,7 +395,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
           {textoDrop}
         </Typography>
         <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5 }}>
-          Suporta PDF, JPG, PNG e TXT (máximo 1 arquivo)
+          Suporta {textoExtensoesAceitas} (máximo {tamanhoEfetivoMb}MB)
         </Typography>
         <Button size="small" variant="outlined" sx={{ mt: 1.5, pointerEvents: 'none' }}>
           Selecionar do Computador

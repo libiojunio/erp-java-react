@@ -404,7 +404,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             <CampoAnexo
               visualizando={isVisualizacao}
               labelVisualizacao="Documento / Anexo da Empresa"
-              labelUpload="Documento / Anexo da Empresa (PDF, Imagem, TXT)"
+              labelUpload="Documento / Anexo da Empresa"
               arquivoId={formData.arquivoId}
               arquivo={formData.arquivo}
               disabled={salvarMutation.isPending}

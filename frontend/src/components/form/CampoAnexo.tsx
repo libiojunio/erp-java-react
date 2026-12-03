@@ -12,6 +12,8 @@ export interface CampoAnexoProps {
   arquivo?: ArquivoInfo | null;
   onArquivoAlterado: (arquivo: ArquivoInfo | null) => void;
   disabled?: boolean;
+  tamanhoMaximoMb?: number;
+  extensoesPermitidas?: readonly string[];
 }
 
 export const CampoAnexo: React.FC<CampoAnexoProps> = ({
@@ -22,6 +24,8 @@ export const CampoAnexo: React.FC<CampoAnexoProps> = ({
   arquivo,
   onArquivoAlterado,
   disabled = false,
+  tamanhoMaximoMb,
+  extensoesPermitidas,
 }) => {
   if (visualizando) {
     let preview: React.ReactNode = (
@@ -61,6 +65,8 @@ export const CampoAnexo: React.FC<CampoAnexoProps> = ({
       arquivoInicial={arquivo}
       onArquivoAlterado={onArquivoAlterado}
       disabled={disabled}
+      tamanhoMaximoMb={tamanhoMaximoMb}
+      extensoesPermitidas={extensoesPermitidas}
     />
   );
 };
