@@ -295,17 +295,22 @@ export const AppDataTable = <T extends GridValidRowModel>({
           handleActivePaginationChange(newModel, isLoadingTotal || rowsExibidas.length === 0);
         }}
         sx={{
-          minHeight,
+          minHeight: { xs: 420, sm: minHeight },
           border: 'none',
           '& .MuiDataGrid-virtualScroller': {
             overflowY: 'hidden',
           },
           '& .MuiTablePagination-toolbar': {
-            paddingLeft: 2,
-            paddingRight: 2,
+            paddingLeft: { xs: 1, sm: 2 },
+            paddingRight: { xs: 1, sm: 2 },
+            flexWrap: 'wrap',
+            justifyContent: { xs: 'center', sm: 'flex-start' },
+            rowGap: 1,
+            py: { xs: 1, sm: 0 },
           },
           '& .MuiTablePagination-spacer': {
-            flex: '1 1 auto',
+            flex: { xs: '0 0 0px', sm: '1 1 auto' },
+            display: { xs: 'none', sm: 'block' },
             order: 2,
           },
           '& .MuiTablePagination-selectLabel': {
@@ -315,7 +320,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
           },
           '& .MuiTablePagination-input': {
             order: 1,
-            marginRight: 2,
+            marginRight: { xs: 1, sm: 2 },
           },
           '& .MuiTablePagination-displayedRows': {
             order: 3,
@@ -342,9 +347,9 @@ export const AppDataTable = <T extends GridValidRowModel>({
   }
 
   return (
-    <Paper sx={{ width: '100%' }} elevation={1}>
+    <Paper sx={{ width: '100%', overflow: 'hidden' }} elevation={1}>
       <Render podeExibir={showSearchBar}>
-        <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ p: { xs: 1.5, sm: 2 }, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Grid container spacing={2} alignItems="center">
             <Grid size={{ xs: 12, sm: tamanhoCampoBuscaSm, md: tamanhoCampoBuscaSm }}>
               <TextField

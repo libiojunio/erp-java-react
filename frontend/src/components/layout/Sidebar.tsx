@@ -19,9 +19,11 @@ const drawerWidth = 240;
 
 interface SidebarProps {
   open: boolean;
+  isMobile?: boolean;
+  onClose?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClose }) => {
   const location = useLocation();
 
   const menuItems = [
@@ -31,14 +33,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
   ];
 
   let larguraDrawer = 0;
-  if (open) {
+  if (open && !isMobile) {
     larguraDrawer = drawerWidth;
+  }
+
+  let drawerVariant: 'temporary' | 'persistent' = 'persistent';
+  if (isMobile) {
+    drawerVariant = 'temporary';
   }
 
   return (
     <Drawer
-      variant="persistent"
+      variant={drawerVariant}
       open={open}
+      onClose={onClose}
+      ModalProps={{ keepMounted: true }}
       sx={{
         width: larguraDrawer,
         flexShrink: 0,

@@ -29,7 +29,7 @@ export function criarMenuPropsSelect(
     slotProps: {
       paper: {
         sx: {
-          maxHeight: alturaMaxima,
+          maxHeight: `min(${alturaMaxima}px, 65vh)`,
         },
       },
     },

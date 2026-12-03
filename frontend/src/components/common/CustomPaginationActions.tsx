@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Button } from '@mui/material';
+import { Box, Button, useMediaQuery, useTheme } from '@mui/material';
 import { Render } from './Render';
 
 interface CustomPaginationActionsProps {
@@ -15,11 +15,17 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
   rowsPerPage,
   onPageChange,
 }) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   const totalPages = Math.ceil(count / rowsPerPage) || 1;
   const currentPage = page + 1; // base 1
 
-  // Cálculo da janela de até 6 botões numéricos
-  const maxButtons = 6;
+  // Cálculo da janela de botões numéricos (4 no celular, 6 em telas maiores)
+  let maxButtons = 6;
+  if (isMobile) {
+    maxButtons = 4;
+  }
   let startPage = 1;
   let endPage = totalPages;
 
@@ -61,11 +67,11 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
   const hasMoreThan6Pages = totalPages > maxButtons;
 
   const buttonStyle = {
-    minWidth: 32,
-    height: 32,
-    px: 1,
+    minWidth: { xs: 28, sm: 32 },
+    height: { xs: 28, sm: 32 },
+    px: { xs: 0.75, sm: 1 },
     py: 0,
-    fontSize: '0.85rem',
+    fontSize: { xs: '0.78rem', sm: '0.85rem' },
     fontWeight: 600,
     borderRadius: 0,
     borderColor: 'rgba(0, 0, 0, 0.23)',
@@ -104,7 +110,8 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
         border: '1px solid rgba(0, 0, 0, 0.23)',
         borderRadius: 1,
         overflow: 'hidden',
-        ml: 1.5,
+        ml: { xs: 0, sm: 1.5 },
+        maxWidth: '100%',
       }}
     >
       {/* Botão de Primeira Página (exibido quando há mais de 6 páginas) */}

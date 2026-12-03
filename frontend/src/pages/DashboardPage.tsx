@@ -105,8 +105,8 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <Box>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" gutterBottom sx={{ fontWeight: 700 }}>
+      <Box sx={{ mb: { xs: 2.5, sm: 4 } }}>
+        <Typography variant="h4" gutterBottom sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
           Painel de Controle
         </Typography>
         <Typography variant="body1" color="text.secondary">
@@ -116,7 +116,7 @@ export const DashboardPage: React.FC = () => {
             color="primary"
             variant="outlined"
             size="small"
-            sx={{ fontWeight: 600 }}
+            sx={{ fontWeight: 600, maxWidth: '100%', mt: { xs: 0.5, sm: 0 } }}
           />
         </Typography>
       </Box>

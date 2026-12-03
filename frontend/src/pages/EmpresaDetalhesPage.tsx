@@ -322,7 +322,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
         acoes={botoesAcao}
       />
 
-      <Paper sx={{ p: 3, mb: 3 }} elevation={1}>
+      <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3 }} elevation={1}>
         <Render podeExibir={formErro}>
           <Alerta
             severity={SeveridadeAlertaEnum.ERROR}
@@ -411,7 +411,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
           </Grid>
         </Grid>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, mt: 4, pt: 2, borderTop: 1, borderColor: 'divider' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, mt: 4, pt: 2, borderTop: 1, borderColor: 'divider' }}>
           {botoesAcao}
         </Box>
       </Paper>

@@ -85,7 +85,7 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
   }
 
   const estilosBase = {
-    p: 2.5,
+    p: { xs: 1.75, sm: 2.5 },
     mb: 3,
     cursor: cursorCard,
     userSelect: userSelectCard,
@@ -110,6 +110,8 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 1,
           mb: margemCabecalho,
         }}
       >

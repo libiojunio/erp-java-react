@@ -114,7 +114,7 @@ export const ActiveCompanySelector: React.FC = () => {
   }
 
   let conteudoSeletor: React.ReactNode = (
-    <FormControl size="small" variant="standard" sx={{ minWidth: 200 }}>
+    <FormControl size="small" variant="standard" sx={{ minWidth: { xs: 110, sm: 200 }, maxWidth: { xs: 145, sm: 280 } }}>
       <Select
         value={valorSelecionado}
         onChange={handleChange}
@@ -125,7 +125,12 @@ export const ActiveCompanySelector: React.FC = () => {
         sx={{
           color: '#ffffff',
           fontWeight: 500,
-          fontSize: '0.875rem',
+          fontSize: { xs: '0.8rem', sm: '0.875rem' },
+          '& .MuiSelect-select': {
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          },
           '& .MuiSelect-icon': { color: '#ffffff' },
         }}
       >
@@ -151,12 +156,13 @@ export const ActiveCompanySelector: React.FC = () => {
         display: 'flex',
         alignItems: 'center',
         bgcolor: 'rgba(255, 255, 255, 0.15)',
-        px: 1.5,
+        px: { xs: 1, sm: 1.5 },
         py: 0.5,
         borderRadius: 1.5,
+        maxWidth: { xs: 175, sm: 'none' },
       }}
     >
-      <BusinessIcon sx={{ mr: 1, color: '#ffffff', fontSize: 20 }} />
+      <BusinessIcon sx={{ mr: { xs: 0.5, sm: 1 }, color: '#ffffff', fontSize: { xs: 18, sm: 20 }, flexShrink: 0 }} />
       {conteudoSeletor}
     </Box>
   );

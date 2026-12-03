@@ -39,22 +39,33 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
 
   return (
     <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
-      <Toolbar>
+      <Toolbar sx={{ px: { xs: 1, sm: 2 }, gap: 1 }}>
         <IconButton
           color="inherit"
           aria-label="open drawer"
           edge="start"
           onClick={onToggleSidebar}
-          sx={{ mr: 2 }}
+          sx={{ mr: { xs: 0.5, sm: 2 } }}
         >
           <MenuIcon />
         </IconButton>
 
-        <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1, fontWeight: 700, letterSpacing: 0.5 }}>
+        <Typography
+          variant="h6"
+          noWrap
+          component="div"
+          sx={{
+            flexGrow: 1,
+            minWidth: 0,
+            fontWeight: 700,
+            letterSpacing: 0.5,
+            fontSize: { xs: '0.95rem', sm: '1.25rem' },
+          }}
+        >
           ERP MULTIEMPRESA
         </Typography>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 2 }, flexShrink: 0 }}>
           <ActiveCompanySelector />
 
           <Render podeExibir={usuario}>

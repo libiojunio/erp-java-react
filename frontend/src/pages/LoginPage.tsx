@@ -67,8 +67,8 @@ export const LoginPage: React.FC = () => {
   }
 
   return (
-    <Container component="main" maxWidth="xs" sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
-      <Paper elevation={3} sx={{ p: 4, width: '100%', borderRadius: 3 }}>
+    <Container component="main" maxWidth="xs" sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', py: 2 }}>
+      <Paper elevation={3} sx={{ p: { xs: 2.5, sm: 4 }, width: '100%', borderRadius: 3 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Box sx={{ m: 1, bgcolor: 'primary.main', color: '#fff', p: 1.5, borderRadius: '50%' }}>
             <LockOutlinedIcon />

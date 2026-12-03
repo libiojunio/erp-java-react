@@ -305,12 +305,13 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
           src={previewUrl}
           alt={arquivo.nome}
           sx={{
-            width: 64,
-            height: 64,
+            width: { xs: 48, sm: 64 },
+            height: { xs: 48, sm: 64 },
             objectFit: 'cover',
             borderRadius: 1.5,
             border: '1px solid #e0e0e0',
             bgcolor: '#ffffff',
+            flexShrink: 0,
           }}
         />
       );
@@ -320,10 +321,11 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
       <Paper
         variant="outlined"
         sx={{
-          p: 2,
+          p: { xs: 1.5, sm: 2 },
           display: 'flex',
           alignItems: 'center',
-          gap: 2,
+          flexWrap: { xs: 'wrap', sm: 'nowrap' },
+          gap: { xs: 1.5, sm: 2 },
           bgcolor: 'grey.50',
           borderColor: 'divider',
           borderRadius: 2,
@@ -422,7 +424,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
           borderColor: corBorda,
           bgcolor: corFundo,
           borderRadius: 2,
-          p: 2.5,
+          p: { xs: 1.5, sm: 2.5 },
           textAlign: 'center',
           cursor: cursorDrop,
           transition: 'border-color 0.2s, background-color 0.2s',

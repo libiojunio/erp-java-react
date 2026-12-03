@@ -38,9 +38,9 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
   };
 
   return (
-    <Paper sx={{ p: 2.5, mb: 3 }} elevation={1}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+    <Paper sx={{ p: { xs: 1.75, sm: 2.5 }, mb: 3 }} elevation={1}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, flexWrap: 'wrap', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
           <BotaoTooltip
             titulo={LABEL_VOLTAR}
             icone={<ArrowBackIcon />}
@@ -48,9 +48,9 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
             onClick={handleVoltarClick}
             color="primary"
           />
-          <Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+          <Box sx={{ minWidth: 0 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700, fontSize: { xs: '1.2rem', sm: '1.5rem' } }}>
                 {titulo}
               </Typography>
               <Render podeExibir={exibirSituacao && situacao}>
@@ -70,7 +70,7 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
         </Box>
 
         <Render podeExibir={acoes}>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>
             {acoes}
           </Box>
         </Render>

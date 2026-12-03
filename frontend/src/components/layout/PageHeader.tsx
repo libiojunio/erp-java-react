@@ -14,9 +14,18 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
 }) => {
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-      <Box>
-        <Typography variant="h5" sx={{ fontWeight: 700 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        flexWrap: 'wrap',
+        gap: 2,
+        mb: 2,
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="h5" sx={{ fontWeight: 700, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
           {title}
         </Typography>
         <Render podeExibir={subtitle}>
@@ -26,7 +35,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         </Render>
       </Box>
       <Render podeExibir={actions}>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, width: { xs: '100%', sm: 'auto' }, justifyContent: { xs: 'flex-end', sm: 'flex-start' } }}>
           {actions}
         </Box>
       </Render>

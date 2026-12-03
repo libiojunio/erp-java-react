@@ -761,15 +761,21 @@ export const ClienteDetalhesPage: React.FC = () => {
       />
 
       <Paper sx={{ mb: 3 }} elevation={1}>
-        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3, pt: 1 }}>
-          <Tabs value={abaAtiva} onChange={(_, val) => setAbaAtiva(val)}>
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 }, pt: 1 }}>
+          <Tabs
+            value={abaAtiva}
+            onChange={(_, val) => setAbaAtiva(val)}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
+          >
             <Tab icon={<PersonIcon />} iconPosition="start" label="Dados Gerais" />
             <Tab icon={<HomeIcon />} iconPosition="start" label={`Endereços (${formData.enderecos.length})`} />
             <Tab icon={<ContactPhoneIcon />} iconPosition="start" label={`Contatos (${formData.contatos.length})`} />
           </Tabs>
         </Box>
 
-        <Box sx={{ p: 3 }}>
+        <Box sx={{ p: { xs: 2, sm: 3 } }}>
           <Render podeExibir={formErro}>
             <Alerta
               severity={SeveridadeAlertaEnum.ERROR}
@@ -782,7 +788,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           <Render podeExibir={abaAtiva === 0}>
             {() => (
               <Grid container spacing={2}>
-              <Grid size={{ xs: 12 }} sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+              <Grid size={{ xs: 12 }} sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: { xs: 1, sm: 2 }, mb: 1 }}>
                 {campoTipoPessoa}
               </Grid>
 
@@ -876,7 +882,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           <Render podeExibir={abaAtiva === 1}>
             {() => (
               <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                     Endereços Cadastrados
                   </Typography>
@@ -901,7 +907,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           <Render podeExibir={abaAtiva === 2}>
             {() => (
               <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                     Contatos Adicionais
                   </Typography>
@@ -918,7 +924,7 @@ export const ClienteDetalhesPage: React.FC = () => {
           </Render>
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1.5, p: 2.5, borderTop: 1, borderColor: 'divider' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, p: { xs: 2, sm: 2.5 }, borderTop: 1, borderColor: 'divider' }}>
           {botoesAcao}
         </Box>
       </Paper>
