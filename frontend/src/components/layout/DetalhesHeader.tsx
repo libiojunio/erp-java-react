@@ -21,7 +21,7 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
   subtitulo,
   situacao,
   exibirSituacao = false,
-  corInativo = 'default',
+  corInativo = 'error',
   onVoltar,
   acoes,
 }) => {

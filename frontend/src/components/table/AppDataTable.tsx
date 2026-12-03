@@ -50,6 +50,34 @@ export interface AppDataTableProps<T extends GridValidRowModel = any> {
   onDataLoaded?: (data: any) => void;
 }
 
+function registroContemTermo(valor: unknown, termoLower: string, termoLimpoAlfanum: string): boolean {
+  if (valor === null || valor === undefined) {
+    return false;
+  }
+  if (typeof valor === 'string' || typeof valor === 'number' || typeof valor === 'boolean') {
+    const texto = String(valor).toLowerCase();
+    if (texto.includes(termoLower)) {
+      return true;
+    }
+    if (termoLimpoAlfanum.length >= 1) {
+      const textoAlfanum = texto.replace(/[^a-z0-9]/g, '');
+      if (textoAlfanum.includes(termoLimpoAlfanum)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  if (Array.isArray(valor)) {
+    return valor.some((item) => registroContemTermo(item, termoLower, termoLimpoAlfanum));
+  }
+  if (typeof valor === 'object') {
+    return Object.values(valor as Record<string, unknown>).some((prop) =>
+      registroContemTermo(prop, termoLower, termoLimpoAlfanum),
+    );
+  }
+  return false;
+}
+
 export const AppDataTable = <T extends GridValidRowModel>({
   fetchUrl,
   rows: externalRows,
@@ -139,10 +167,6 @@ export const AppDataTable = <T extends GridValidRowModel>({
         ...(extraParams || {}),
       };
 
-      if (termoAtual && termoAtual.trim()) {
-        params.termo = termoAtual.trim();
-      }
-
       const response = await api.get(fetchUrl, { params });
       const dados = response.data?.dados;
       if (onDataLoaded) {
@@ -188,26 +212,19 @@ export const AppDataTable = <T extends GridValidRowModel>({
     return externalRows || [];
   }, [fetchUrl, queryResponse, externalRows]);
 
+  // Pesquisa exclusivamente local nos registros já carregados, iniciando a partir de 1 caractere
   const rowsExibidas = useMemo(() => {
-    if (fetchUrl || onSearchChange) {
+    const termo = termoAtual.trim().toLowerCase();
+    if (termo.length < 1) {
       return rowsResolvidas;
     }
-    const termo = termoLocal.trim().toLowerCase();
-    if (!termo) {
-      return rowsResolvidas;
-    }
+    const termoLimpoAlfanum = termo.replace(/[^a-z0-9]/g, '');
     return rowsResolvidas.filter((row: any) => {
       return Object.values(row).some((val) => {
-        if (val === null || val === undefined) {
-          return false;
-        }
-        if (typeof val === 'object') {
-          return false;
-        }
-        return String(val).toLowerCase().includes(termo);
+        return registroContemTermo(val, termo, termoLimpoAlfanum);
       });
     });
-  }, [rowsResolvidas, termoLocal, onSearchChange, fetchUrl]);
+  }, [rowsResolvidas, termoAtual]);
 
   const totalLinhas = useMemo<number>(() => {
     if (fetchUrl) {

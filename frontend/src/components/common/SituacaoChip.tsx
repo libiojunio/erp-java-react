@@ -10,7 +10,7 @@ export interface SituacaoChipProps {
 
 export const SituacaoChip: React.FC<SituacaoChipProps> = ({
   situacao,
-  corInativo = 'default',
+  corInativo = 'error',
   fontWeight = 600,
 }) => {
   let cor: ChipProps['color'] = corInativo;

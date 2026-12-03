@@ -31,7 +31,7 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
   textoInativar,
   textoReativar,
   textoSalvar,
-  corBotaoInativar = 'warning',
+  corBotaoInativar = 'error',
   salvando,
   desabilitarSalvar,
   onAbrirDialogoSituacao,
@@ -53,7 +53,7 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
     return (
       <>
         <Button
-          variant="outlined"
+          variant="contained"
           color={corBotaoSituacao}
           startIcon={iconeSituacao}
           onClick={onAbrirDialogoSituacao}

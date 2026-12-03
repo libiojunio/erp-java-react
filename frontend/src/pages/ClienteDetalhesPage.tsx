@@ -485,7 +485,7 @@ export const ClienteDetalhesPage: React.FC = () => {
       textoInativar="Inativar cliente"
       textoReativar="Reativar cliente"
       textoSalvar="Salvar Cliente"
-      corBotaoInativar="warning"
+      corBotaoInativar="error"
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
@@ -581,7 +581,7 @@ export const ClienteDetalhesPage: React.FC = () => {
 
   let tituloDialogoSituacao = 'Reativar Cliente';
   let textoConfirmarDialogo = 'Confirmar Reativação';
-  let corConfirmarDialogo: 'warning' | 'success' = 'success';
+  let corConfirmarDialogo: 'error' | 'success' = 'success';
   let conteudoDialogoSituacao: React.ReactNode = (
     <Typography variant="body1">
       Deseja reativar o cliente <strong>{formData.nomeRazaoSocial}</strong>? Ele voltará a ficar disponível para novas operações.
@@ -591,7 +591,7 @@ export const ClienteDetalhesPage: React.FC = () => {
   if (situacaoCliente === SituacaoEnum.ATIVO) {
     tituloDialogoSituacao = 'Inativar Cliente';
     textoConfirmarDialogo = 'Confirmar Inativação';
-    corConfirmarDialogo = 'warning';
+    corConfirmarDialogo = 'error';
     conteudoDialogoSituacao = (
       <Typography variant="body1">
         Deseja inativar o cliente <strong>{formData.nomeRazaoSocial}</strong>?
@@ -755,7 +755,7 @@ export const ClienteDetalhesPage: React.FC = () => {
         subtitulo={subtituloPagina}
         situacao={situacaoCliente}
         exibirSituacao={!isNovo}
-        corInativo="default"
+        corInativo="error"
         onVoltar={() => navigate(-1)}
         acoes={botoesAcao}
       />
