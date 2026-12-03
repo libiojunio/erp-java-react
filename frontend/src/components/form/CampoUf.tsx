@@ -123,6 +123,7 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
         onOpen={carregarUfsSobDemanda}
         carregando={carregandoLista}
         textoCarregando="Carregando UFs..."
+        placeholderBusca="Buscar UF..."
         sx={sx}
       />
     );
@@ -146,6 +147,7 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
       onOpen={carregarUfsSobDemanda}
       carregando={carregandoLista}
       textoCarregando="Carregando UFs..."
+      placeholderBusca="Buscar UF..."
       sx={sx}
     />
   );

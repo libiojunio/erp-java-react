@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   FormControl,
   InputLabel,
@@ -9,18 +9,22 @@ import {
   OutlinedInput,
   Chip,
   Box,
-  CircularProgress,
-  Typography,
   FormHelperText,
   SelectChangeEvent,
   SxProps,
   Theme,
 } from '@mui/material';
+import CancelIcon from '@mui/icons-material/Cancel';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
 import {
   ALTURA_MAXIMA_MENU_SELECT,
+  CampoBuscaMenuSelect,
   criarMenuPropsSelect,
+  ItemCarregandoMenuSelect,
+  ItemSemResultadosMenuSelect,
+  normalizarTextoBusca,
   OpcaoCampoSelect,
+  opcaoCorrespondeBusca,
 } from './CampoSelect';
 import { Render } from '../common/Render';
 
@@ -37,6 +41,8 @@ export interface CampoSelectMultiploProps {
   error?: boolean;
   fullWidth?: boolean;
   alturaMaximaMenu?: number;
+  habilitarBusca?: boolean;
+  placeholderBusca?: string;
   onOpen?: () => void;
   carregando?: boolean;
   textoCarregando?: string;
@@ -56,11 +62,16 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   error = false,
   fullWidth = true,
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
+  habilitarBusca = true,
+  placeholderBusca = 'Buscar...',
   onOpen,
   carregando = false,
   textoCarregando = 'Carregando opções...',
   sx,
 }) => {
+  const [termoBusca, setTermoBusca] = useState<string>('');
+  const termoNormalizado = useMemo(() => normalizarTextoBusca(termoBusca), [termoBusca]);
+
   const valoresString = valor.map((v) => String(v));
 
   const obterDescricao = (chave: string): string => {
@@ -88,34 +99,94 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
     }
   };
 
+  const handleRemoverItem = (itemParaRemover: string) => {
+    if (!onChange || disabled) {
+      return;
+    }
+    const restantes = valoresString.filter((item) => item !== itemParaRemover);
+    onChange(restantes);
+  };
+
   const renderValoresSelecionados = (selected: string[]) => {
     if (!selected || selected.length === 0) {
       return null;
     }
     return (
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-        {selected.map((item) => (
-          <Chip
-            key={item}
-            label={obterDescricao(item)}
-            size="small"
-            sx={{ height: 20, fontSize: '0.75rem' }}
-          />
-        ))}
+        {selected.map((item) => {
+          let onDeleteChip: (() => void) | undefined = undefined;
+          if (!disabled) {
+            onDeleteChip = () => {
+              handleRemoverItem(item);
+            };
+          }
+
+          return (
+            <Chip
+              key={item}
+              label={obterDescricao(item)}
+              size="small"
+              onDelete={onDeleteChip}
+              deleteIcon={
+                <CancelIcon
+                  onMouseDown={(e) => {
+                    e.stopPropagation();
+                  }}
+                />
+              }
+              sx={{ height: 20, fontSize: '0.75rem' }}
+            />
+          );
+        })}
       </Box>
     );
   };
 
+  let itemBusca: React.ReactNode = null;
+  if (habilitarBusca && (opcoes.length > 0 || termoBusca.length > 0)) {
+    itemBusca = (
+      <CampoBuscaMenuSelect
+        valor={termoBusca}
+        onChange={setTermoBusca}
+        placeholder={placeholderBusca}
+      />
+    );
+  }
+
   let itemCarregando: React.ReactNode = null;
   if (carregando) {
-    itemCarregando = (
-      <MenuItem disabled value="__carregando__">
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}>
-          <CircularProgress size={16} />
-          <Typography variant="body2">{textoCarregando}</Typography>
-        </Box>
-      </MenuItem>
-    );
+    itemCarregando = <ItemCarregandoMenuSelect texto={textoCarregando} />;
+  }
+
+  let totalVisiveis = 0;
+  const itensOpcoes: React.ReactNode[] = [];
+
+  opcoes.forEach((opcao) => {
+    const chave = String(opcao.valor);
+    const selecionado = valoresString.includes(chave);
+    const corresponde = opcaoCorrespondeBusca(opcao, termoNormalizado);
+
+    if (corresponde) {
+      totalVisiveis += 1;
+      itensOpcoes.push(
+        <MenuItem key={chave} value={chave}>
+          <Checkbox checked={selecionado} size="small" />
+          <ListItemText primary={opcao.descricao} />
+        </MenuItem>,
+      );
+    } else if (selecionado) {
+      itensOpcoes.push(
+        <MenuItem key={chave} value={chave} sx={{ display: 'none' }}>
+          <Checkbox checked={selecionado} size="small" />
+          <ListItemText primary={opcao.descricao} />
+        </MenuItem>,
+      );
+    }
+  });
+
+  let itemVazio: React.ReactNode = null;
+  if (!carregando && totalVisiveis === 0) {
+    itemVazio = <ItemSemResultadosMenuSelect />;
   }
 
   return (
@@ -133,21 +204,17 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         value={valoresString}
         onChange={handleChange}
         onOpen={onOpen}
+        onClose={() => {
+          setTermoBusca('');
+        }}
         input={<OutlinedInput label={label} />}
         renderValue={renderValoresSelecionados}
         MenuProps={criarMenuPropsSelect(alturaMaximaMenu)}
       >
+        {itemBusca}
         {itemCarregando}
-        {opcoes.map((opcao) => {
-          const chave = String(opcao.valor);
-          const selecionado = valoresString.includes(chave);
-          return (
-            <MenuItem key={chave} value={chave}>
-              <Checkbox checked={selecionado} size="small" />
-              <ListItemText primary={opcao.descricao} />
-            </MenuItem>
-          );
-        })}
+        {itensOpcoes}
+        {itemVazio}
       </Select>
       <Render podeExibir={helperText}>
         <FormHelperText>{helperText}</FormHelperText>

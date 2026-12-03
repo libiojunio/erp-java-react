@@ -19,7 +19,7 @@ import {
   CampoTexto,
   CampoNumero,
   CampoSelectMultiplo,
-  CampoUf,
+  CampoUfCidade,
 } from '../components/form';
 import {
   LABEL_CIDADE_UF,
@@ -53,7 +53,7 @@ interface EmpresaFiltrosState {
   logradouro: string;
   numero: string;
   bairro: string;
-  cidade: string;
+  cidades: string[];
   complemento: string;
 }
 
@@ -69,7 +69,7 @@ const filtrosVazios: EmpresaFiltrosState = {
   logradouro: '',
   numero: '',
   bairro: '',
-  cidade: '',
+  cidades: [],
   complemento: '',
 };
 
@@ -111,8 +111,8 @@ function montarParametrosPesquisa(filtros: EmpresaFiltrosState): Record<string, 
   if (filtros.bairro.trim()) {
     params.bairro = filtros.bairro.trim();
   }
-  if (filtros.cidade.trim()) {
-    params.cidade = filtros.cidade.trim();
+  if (filtros.cidades.length > 0) {
+    params.cidades = filtros.cidades;
   }
   if (filtros.complemento.trim()) {
     params.complemento = filtros.complemento.trim();
@@ -285,7 +285,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
             />
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoSelectMultiplo
               size="small"
               label={LABEL_SITUACAO}
@@ -294,16 +294,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, situacoes: vals })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoUf
-              multiplo
-              size="small"
-              label="UF"
-              valor={filtrosForm.ufs}
-              onChange={(vals) => setFiltrosForm({ ...filtrosForm, ufs: vals })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
               size="small"
               label="CEP"
@@ -311,6 +302,20 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
               formatador={mascaraCep}
               maxLength={LIMITES_CAMPOS.CEP}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, cep: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <CampoUfCidade
+              multiplo
+              size="small"
+              labelUf="UF"
+              labelCidade="Cidade"
+              ufs={filtrosForm.ufs}
+              cidades={filtrosForm.cidades}
+              onChange={({ ufs, cidades }) => {
+                setFiltrosForm({ ...filtrosForm, ufs, cidades });
+              }}
             />
           </Grid>
 
@@ -324,7 +329,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
             />
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
               size="small"
               label="Número"
@@ -333,22 +338,13 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
               onChange={(val) => setFiltrosForm({ ...filtrosForm, numero: val })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
               size="small"
               label="Bairro"
               valor={filtrosForm.bairro}
               maxLength={LIMITES_CAMPOS.BAIRRO}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, bairro: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoTexto
-              size="small"
-              label="Cidade"
-              valor={filtrosForm.cidade}
-              maxLength={LIMITES_CAMPOS.CIDADE}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, cidade: val })}
             />
           </Grid>
 

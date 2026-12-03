@@ -61,6 +61,9 @@ public class ClienteFiltroForm extends PaginacaoFiltroForm {
     @Schema(description = "Cidade do endereço do cliente")
     private String cidade;
 
+    @Schema(description = "Lista de cidades do endereço do cliente")
+    private List<String> cidades;
+
     @Schema(description = "Lista de UFs do endereço do cliente")
     private List<String> ufs;
 

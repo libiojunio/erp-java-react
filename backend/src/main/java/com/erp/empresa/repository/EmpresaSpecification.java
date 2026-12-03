@@ -51,6 +51,13 @@ public final class EmpresaSpecification {
             adicionarLike(predicates, cb, root.get("bairro"), filtro.getBairro());
             adicionarLike(predicates, cb, root.get("cidade"), filtro.getCidade());
 
+            if (filtro.getCidades() != null && !filtro.getCidades().isEmpty()) {
+                List<String> cidadesValidas = normalizarListaLower(filtro.getCidades());
+                if (!cidadesValidas.isEmpty()) {
+                    predicates.add(cb.lower(root.get("cidade")).in(cidadesValidas));
+                }
+            }
+
             if (filtro.getUfs() != null && !filtro.getUfs().isEmpty()) {
                 List<String> ufsValidas = normalizarLista(filtro.getUfs());
                 if (!ufsValidas.isEmpty()) {
@@ -99,6 +106,13 @@ public final class EmpresaSpecification {
         return valores.stream()
                 .filter(EmpresaSpecification::temTexto)
                 .map(v -> v.trim().toUpperCase())
+                .collect(Collectors.toList());
+    }
+
+    private static List<String> normalizarListaLower(List<String> valores) {
+        return valores.stream()
+                .filter(EmpresaSpecification::temTexto)
+                .map(v -> v.trim().toLowerCase())
                 .collect(Collectors.toList());
     }
 }

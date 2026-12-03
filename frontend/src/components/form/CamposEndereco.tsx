@@ -2,7 +2,7 @@ import Grid from '@mui/material/Grid2';
 import { Render } from '../common/Render';
 import { CampoTexto } from './CampoTexto';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
-import { CampoUf } from './CampoUf';
+import { CampoUfCidade } from './CampoUfCidade';
 import { CampoCep, EnderecoViaCep } from './CampoCep';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
@@ -45,6 +45,14 @@ export const CamposEndereco = <T extends EnderecoDados>({
     });
   };
 
+  const handleUfCidadeChange = (valores: { uf: string; cidade: string }) => {
+    onChange({
+      ...endereco,
+      uf: valores.uf,
+      cidade: valores.cidade,
+    });
+  };
+
   const handleEnderecoViaCep = (dados: EnderecoViaCep) => {
     onChange({
       ...endereco,
@@ -56,27 +64,31 @@ export const CamposEndereco = <T extends EnderecoDados>({
   };
 
   let labelUf = 'Estado (UF)';
-  let ordemCidade = 3;
-  let ordemLogradouro = 4;
-  let ordemNumero = 5;
-  let ordemBairro = 6;
-  let ordemComplemento = 7;
-  let smComplemento = 4;
+  let smCep = 4;
+  let smNumeroBairro = 4;
+  let ordemCep = 1;
+  let ordemNumero = 2;
+  let ordemBairro = 3;
+  let ordemUfCidade = 4;
+  let ordemLogradouro = 5;
+  let ordemComplemento = 6;
 
   if (exibirTipo) {
     labelUf = 'UF';
+    smCep = 6;
+    smNumeroBairro = 6;
+    ordemCep = 2;
+    ordemUfCidade = 3;
     ordemLogradouro = 4;
     ordemNumero = 5;
     ordemBairro = 6;
-    ordemCidade = 7;
-    ordemComplemento = 8;
-    smComplemento = 12;
+    ordemComplemento = 7;
   }
 
   return (
     <Grid container spacing={2}>
       <Render podeExibir={exibirTipo}>
-        <Grid size={{ xs: 12, sm: 4 }} sx={{ order: 1 }}>
+        <Grid size={{ xs: 12, sm: 6 }} sx={{ order: 1 }}>
           <CampoSelect
             visualizando={visualizando}
             size={size}
@@ -89,7 +101,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         </Grid>
       </Render>
 
-      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: 2 }}>
+      <Grid size={{ xs: 12, sm: smCep }} sx={{ order: ordemCep }}>
         <CampoCep
           visualizando={visualizando}
           required={obrigatorio}
@@ -101,28 +113,17 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: 3 }}>
-        <CampoUf
+      <Grid size={{ xs: 12 }} sx={{ order: ordemUfCidade }}>
+        <CampoUfCidade
           visualizando={visualizando}
           required={obrigatorio}
           size={size}
-          label={labelUf}
-          valor={endereco.uf}
+          labelUf={labelUf}
+          labelCidade="Cidade"
+          uf={endereco.uf}
+          cidade={endereco.cidade}
           disabled={disabled}
-          onChange={(val) => atualizarCampo('uf', val)}
-        />
-      </Grid>
-
-      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: ordemCidade }}>
-        <CampoTexto
-          visualizando={visualizando}
-          required={obrigatorio}
-          size={size}
-          label="Cidade"
-          valor={endereco.cidade}
-          maxLength={LIMITES_CAMPOS.CIDADE}
-          disabled={disabled}
-          onChange={(val) => atualizarCampo('cidade', val)}
+          onChange={handleUfCidadeChange}
         />
       </Grid>
 
@@ -139,7 +140,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: ordemNumero }}>
+      <Grid size={{ xs: 12, sm: smNumeroBairro }} sx={{ order: ordemNumero }}>
         <CampoTexto
           visualizando={visualizando}
           required={obrigatorio}
@@ -152,7 +153,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: ordemBairro }}>
+      <Grid size={{ xs: 12, sm: smNumeroBairro }} sx={{ order: ordemBairro }}>
         <CampoTexto
           visualizando={visualizando}
           required={obrigatorio}
@@ -165,7 +166,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: smComplemento }} sx={{ order: ordemComplemento }}>
+      <Grid size={{ xs: 12 }} sx={{ order: ordemComplemento }}>
         <CampoTexto
           visualizando={visualizando}
           size={size}

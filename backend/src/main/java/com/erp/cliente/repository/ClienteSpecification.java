@@ -73,14 +73,18 @@ public final class ClienteSpecification {
             }
 
             boolean filtrarPorCidade = temTexto(filtro.getCidade());
+            List<String> cidadesValidas = normalizarListaLower(filtro.getCidades());
             List<String> ufsValidas = normalizarLista(filtro.getUfs());
-            if (filtrarPorCidade || !ufsValidas.isEmpty()) {
+            if (filtrarPorCidade || !cidadesValidas.isEmpty() || !ufsValidas.isEmpty()) {
                 if (query != null) {
                     query.distinct(true);
                 }
                 Join<Cliente, ClienteEndereco> enderecoJoin = root.join("enderecos", JoinType.LEFT);
                 if (filtrarPorCidade) {
                     adicionarLike(predicates, cb, enderecoJoin.get("cidade"), filtro.getCidade());
+                }
+                if (!cidadesValidas.isEmpty()) {
+                    predicates.add(cb.lower(enderecoJoin.get("cidade")).in(cidadesValidas));
                 }
                 if (!ufsValidas.isEmpty()) {
                     predicates.add(cb.upper(enderecoJoin.get("uf")).in(ufsValidas));
@@ -121,6 +125,16 @@ public final class ClienteSpecification {
         return valores.stream()
                 .filter(ClienteSpecification::temTexto)
                 .map(v -> v.trim().toUpperCase())
+                .collect(Collectors.toList());
+    }
+
+    private static List<String> normalizarListaLower(List<String> valores) {
+        if (valores == null) {
+            return new ArrayList<>();
+        }
+        return valores.stream()
+                .filter(ClienteSpecification::temTexto)
+                .map(v -> v.trim().toLowerCase())
                 .collect(Collectors.toList());
     }
 }

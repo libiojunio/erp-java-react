@@ -28,6 +28,9 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long>, JpaSpec
     @Query("UPDATE Empresa e SET e.arquivoId = NULL WHERE e.arquivoId = :arquivoId")
     void desvincularArquivo(@Param("arquivoId") Long arquivoId);
 
+    @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE UPPER(e.uf) = UPPER(:uf) AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+    List<String> buscarCidadesDistintasPorUf(@Param("uf") String uf);
+
     @Query("SELECT e FROM Empresa e WHERE " +
            "(:filtro IS NULL OR LOWER(e.razaoSocial) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
            " OR LOWER(e.nomeFantasia) LIKE LOWER(CONCAT('%', :filtro, '%')) " +

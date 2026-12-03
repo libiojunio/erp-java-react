@@ -55,6 +55,9 @@ public class EmpresaFiltroForm extends PaginacaoFiltroForm {
     @Schema(description = "Cidade")
     private String cidade;
 
+    @Schema(description = "Lista de cidades selecionadas")
+    private List<String> cidades;
+
     @Schema(description = "Lista de UFs selecionadas")
     private List<String> ufs;
 

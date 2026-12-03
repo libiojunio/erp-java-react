@@ -26,7 +26,7 @@ import {
   CampoData,
   CampoTelefone,
   CampoSelectMultiplo,
-  CampoUf,
+  CampoUfCidade,
 } from '../components/form';
 import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
 import { TipoEnderecoEnum } from '../enums/TipoEnderecoEnum';
@@ -69,7 +69,7 @@ interface ClienteFiltrosState {
   email: string;
   telefone: string;
   ufs: string[];
-  cidade: string;
+  cidades: string[];
 }
 
 const filtrosVazios: ClienteFiltrosState = {
@@ -84,7 +84,7 @@ const filtrosVazios: ClienteFiltrosState = {
   email: '',
   telefone: '',
   ufs: [],
-  cidade: '',
+  cidades: [],
 };
 
 function montarParametrosPesquisa(filtros: ClienteFiltrosState): Record<string, any> {
@@ -125,8 +125,8 @@ function montarParametrosPesquisa(filtros: ClienteFiltrosState): Record<string, 
   if (filtros.ufs.length > 0) {
     params.ufs = filtros.ufs;
   }
-  if (filtros.cidade.trim()) {
-    params.cidade = filtros.cidade.trim();
+  if (filtros.cidades.length > 0) {
+    params.cidades = filtros.cidades;
   }
 
   return params;
@@ -420,22 +420,17 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
             />
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoUf
+          <Grid size={{ xs: 12 }}>
+            <CampoUfCidade
               multiplo
               size="small"
-              label="UF (Endereço)"
-              valor={filtrosForm.ufs}
-              onChange={(vals) => setFiltrosForm({ ...filtrosForm, ufs: vals })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoTexto
-              size="small"
-              label="Cidade (Endereço)"
-              valor={filtrosForm.cidade}
-              maxLength={LIMITES_CAMPOS.CIDADE}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, cidade: val })}
+              labelUf="UF (Endereço)"
+              labelCidade="Cidade (Endereço)"
+              ufs={filtrosForm.ufs}
+              cidades={filtrosForm.cidades}
+              onChange={({ ufs, cidades }) => {
+                setFiltrosForm({ ...filtrosForm, ufs, cidades });
+              }}
             />
           </Grid>
         </Grid>

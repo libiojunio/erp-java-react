@@ -37,6 +37,9 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
     @Query("UPDATE Cliente c SET c.arquivoId = NULL WHERE c.arquivoId = :arquivoId")
     void desvincularArquivo(@Param("arquivoId") Long arquivoId);
 
+    @Query("SELECT DISTINCT e.cidade FROM ClienteEndereco e WHERE UPPER(e.uf) = UPPER(:uf) AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+    List<String> buscarCidadesDistintasPorUf(@Param("uf") String uf);
+
     @Query("SELECT c FROM Cliente c WHERE c.empresaId = :empresaId " +
            "AND (:situacao IS NULL OR c.situacao = :situacao) " +
            "AND (:termo IS NULL OR :termo = '' " +
