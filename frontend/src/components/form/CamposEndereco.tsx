@@ -57,27 +57,21 @@ export const CamposEndereco = <T extends EnderecoDados>({
   };
 
   let labelUf = 'Estado (UF)';
-  let smLogradouro = 6;
-  let smNumero = 2;
-  let smBairro = 4;
-  let smCidade = 4;
-  let ordemCidade = 4;
-  let ordemBairro = 5;
-  let ordemLogradouro = 6;
-  let ordemNumero = 7;
-  let ordemComplemento = 8;
+  let ordemCidade = 3;
+  let ordemLogradouro = 4;
+  let ordemNumero = 5;
+  let ordemBairro = 6;
+  let ordemComplemento = 7;
+  let smComplemento = 4;
 
   if (exibirTipo) {
     labelUf = 'UF';
-    smLogradouro = 8;
-    smNumero = 4;
-    smBairro = 3;
-    smCidade = 3;
     ordemLogradouro = 4;
     ordemNumero = 5;
-    ordemComplemento = 6;
-    ordemBairro = 7;
-    ordemCidade = 8;
+    ordemBairro = 6;
+    ordemCidade = 7;
+    ordemComplemento = 8;
+    smComplemento = 12;
   }
 
   return (
@@ -121,7 +115,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: smCidade }} sx={{ order: ordemCidade }}>
+      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: ordemCidade }}>
         <CampoTexto
           visualizando={visualizando}
           required={obrigatorio}
@@ -134,20 +128,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: smBairro }} sx={{ order: ordemBairro }}>
-        <CampoTexto
-          visualizando={visualizando}
-          required={obrigatorio}
-          size={size}
-          label="Bairro"
-          valor={endereco.bairro}
-          maxLength={LIMITES_CAMPOS.BAIRRO}
-          disabled={disabled}
-          onChange={(val) => atualizarCampo('bairro', val)}
-        />
-      </Grid>
-
-      <Grid size={{ xs: 12, sm: smLogradouro }} sx={{ order: ordemLogradouro }}>
+      <Grid size={{ xs: 12 }} sx={{ order: ordemLogradouro }}>
         <CampoTexto
           visualizando={visualizando}
           required={obrigatorio}
@@ -160,7 +141,7 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: smNumero }} sx={{ order: ordemNumero }}>
+      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: ordemNumero }}>
         <CampoTexto
           visualizando={visualizando}
           required={obrigatorio}
@@ -173,7 +154,20 @@ export const CamposEndereco = <T extends EnderecoDados>({
         />
       </Grid>
 
-      <Grid size={{ xs: 12, sm: 6 }} sx={{ order: ordemComplemento }}>
+      <Grid size={{ xs: 12, sm: 4 }} sx={{ order: ordemBairro }}>
+        <CampoTexto
+          visualizando={visualizando}
+          required={obrigatorio}
+          size={size}
+          label="Bairro"
+          valor={endereco.bairro}
+          maxLength={LIMITES_CAMPOS.BAIRRO}
+          disabled={disabled}
+          onChange={(val) => atualizarCampo('bairro', val)}
+        />
+      </Grid>
+
+      <Grid size={{ xs: 12, sm: smComplemento }} sx={{ order: ordemComplemento }}>
         <CampoTexto
           visualizando={visualizando}
           size={size}

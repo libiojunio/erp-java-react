@@ -501,7 +501,6 @@ export const ClienteDetalhesPage: React.FC = () => {
   let descricaoTipoPessoa = 'Pessoa Jurídica (PJ)';
   let labelDocumento = LABEL_CNPJ;
   let labelNomeRazaoSocial = 'Razão Social';
-  let tamanhoColunaNomeSm = 6;
   let formatadorDocumento = formatarCnpj;
   let limiteDocumento: number = LIMITES_CAMPOS.CNPJ;
 
@@ -509,7 +508,6 @@ export const ClienteDetalhesPage: React.FC = () => {
     descricaoTipoPessoa = 'Pessoa Física (PF)';
     labelDocumento = LABEL_CPF;
     labelNomeRazaoSocial = 'Nome Completo';
-    tamanhoColunaNomeSm = 12;
     formatadorDocumento = formatarCpf;
     limiteDocumento = LIMITES_CAMPOS.CPF;
   }
@@ -807,7 +805,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                 {campoSecundarioDocumento}
               </Grid>
 
-              <Grid size={{ xs: 12, sm: tamanhoColunaNomeSm }}>
+              <Grid size={{ xs: 12 }}>
                 <CampoTexto
                   visualizando={isVisualizacao}
                   required
@@ -820,7 +818,7 @@ export const ClienteDetalhesPage: React.FC = () => {
               </Grid>
 
               <Render podeExibir={isPessoaJuridica}>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={{ xs: 12 }}>
                   <CampoTexto
                     visualizando={isVisualizacao}
                     label={LABEL_NOME_FANTASIA}

@@ -367,7 +367,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             />
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 6 }}>
+          <Grid size={{ xs: 12 }}>
             <CampoTexto
               visualizando={isVisualizacao}
               required
@@ -379,7 +379,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
             />
           </Grid>
 
-          <Grid size={{ xs: 12, sm: 6 }}>
+          <Grid size={{ xs: 12 }}>
             <CampoTexto
               visualizando={isVisualizacao}
               label={LABEL_NOME_FANTASIA}
