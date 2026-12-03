@@ -28,8 +28,12 @@ export const IdChip: React.FC<IdChipProps> = ({
           fontWeight: 700,
           borderRadius: '16px',
           minWidth: 32,
-          height: 24,
+          height: 26,
           cursor: 'pointer',
+          '& .MuiChip-label': {
+            paddingLeft: '15px',
+            paddingRight: '15px',
+          },
           '&:hover': {
             bgcolor: '#bdbdbd',
           },
