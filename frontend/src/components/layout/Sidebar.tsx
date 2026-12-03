@@ -13,7 +13,7 @@ import {
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
 import BusinessIcon from '@mui/icons-material/Business';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 const drawerWidth = 240;
 
@@ -22,7 +22,6 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
-  const navigate = useNavigate();
   const location = useLocation();
 
   const menuItems = [
@@ -75,8 +74,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open }) => {
             return (
               <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
                 <ListItemButton
+                  component={RouterLink}
+                  to={item.path}
                   selected={isSelected}
-                  onClick={() => navigate(item.path)}
                   sx={{
                     borderRadius: 2,
                     '&.Mui-selected': {

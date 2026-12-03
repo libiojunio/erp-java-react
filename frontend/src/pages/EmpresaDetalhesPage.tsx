@@ -272,6 +272,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
+      toIrParaEdicao={`/empresas/editar/${id}`}
       onIrParaEdicao={() => navigate(`/empresas/editar/${id}`, { replace: true })}
       onCancelar={handleCancelar}
       onSalvar={() => salvarMutation.mutate()}
@@ -317,6 +318,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
         situacao={situacaoEmpresa}
         exibirSituacao={!isNovo}
         corInativo="error"
+        voltarPara="/empresas"
         onVoltar={() => navigate(-1)}
         acoes={botoesAcao}
       />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button, CircularProgress, ButtonProps } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
 import BlockIcon from '@mui/icons-material/Block';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import EditIcon from '@mui/icons-material/Edit';
@@ -18,6 +19,7 @@ export interface BotoesFormularioDetalhesProps {
   salvando: boolean;
   desabilitarSalvar: boolean;
   onAbrirDialogoSituacao: () => void;
+  toIrParaEdicao?: string;
   onIrParaEdicao: () => void;
   onCancelar: () => void;
   onSalvar: () => void;
@@ -35,6 +37,7 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
   salvando,
   desabilitarSalvar,
   onAbrirDialogoSituacao,
+  toIrParaEdicao,
   onIrParaEdicao,
   onCancelar,
   onSalvar,
@@ -50,6 +53,32 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
       labelSituacao = textoInativar;
     }
 
+    let botaoAlterar: React.ReactNode = (
+      <Button
+        variant="contained"
+        color="primary"
+        startIcon={<EditIcon />}
+        onClick={onIrParaEdicao}
+      >
+        {LABEL_ALTERAR}
+      </Button>
+    );
+
+    if (toIrParaEdicao) {
+      botaoAlterar = (
+        <Button
+          component={RouterLink}
+          to={toIrParaEdicao}
+          replace
+          variant="contained"
+          color="primary"
+          startIcon={<EditIcon />}
+        >
+          {LABEL_ALTERAR}
+        </Button>
+      );
+    }
+
     return (
       <>
         <Button
@@ -60,14 +89,7 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
         >
           {labelSituacao}
         </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<EditIcon />}
-          onClick={onIrParaEdicao}
-        >
-          {LABEL_ALTERAR}
-        </Button>
+        {botaoAlterar}
       </>
     );
   }

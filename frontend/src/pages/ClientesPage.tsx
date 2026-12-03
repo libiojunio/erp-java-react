@@ -8,7 +8,6 @@ import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { ClienteItem, ClienteDadosIniciais } from '../types';
@@ -136,7 +135,6 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
   iniciarPesquisando = false,
 }) => {
   const { empresaAtiva } = useAuth();
-  const navigate = useNavigate();
 
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
   const [filtroTermoLocal, setFiltroTermoLocal] = useState<string>(() => {
@@ -181,9 +179,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       renderCell: (params) => (
         <IdChip
           id={params.value}
-          onClick={() => {
-            navigate(`/clientes/visualizar/${params.row.id}`);
-          }}
+          to={`/clientes/visualizar/${params.row.id}`}
           tooltip="Clique para visualizar o cliente"
         />
       ),
@@ -306,9 +302,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
             <BotaoAcao
               texto="Novo Cliente"
               icone={<AddIcon />}
-              onClick={() => {
-                navigate('/clientes/novo');
-              }}
+              to="/clientes/novo"
             />
           </>
         }

@@ -12,6 +12,7 @@ export interface DetalhesHeaderProps {
   situacao?: string;
   exibirSituacao?: boolean;
   corInativo?: 'default' | 'error' | 'warning';
+  voltarPara?: string;
   onVoltar: () => void;
   acoes?: React.ReactNode;
 }
@@ -22,9 +23,20 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
   situacao,
   exibirSituacao = false,
   corInativo = 'error',
+  voltarPara,
   onVoltar,
   acoes,
 }) => {
+  const handleVoltarClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (voltarPara && window.history.length <= 1) {
+      return;
+    }
+    if (voltarPara) {
+      e.preventDefault();
+    }
+    onVoltar();
+  };
+
   return (
     <Paper sx={{ p: 2.5, mb: 3 }} elevation={1}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
@@ -32,7 +44,8 @@ export const DetalhesHeader: React.FC<DetalhesHeaderProps> = ({
           <BotaoTooltip
             titulo={LABEL_VOLTAR}
             icone={<ArrowBackIcon />}
-            onClick={onVoltar}
+            to={voltarPara}
+            onClick={handleVoltarClick}
             color="primary"
           />
           <Box>

@@ -5,7 +5,6 @@ import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { EmpresaItem, EmpresaDadosIniciais } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
@@ -124,8 +123,6 @@ function montarParametrosPesquisa(filtros: EmpresaFiltrosState): Record<string, 
 export const EmpresasPage: React.FC<EmpresasPageProps> = ({
   iniciarPesquisando = false,
 }) => {
-  const navigate = useNavigate();
-
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
   const [filtroTermoLocal, setFiltroTermoLocal] = useState<string>('');
   const [filtrosAbertos, setFiltrosAbertos] = useState<boolean>(false);
@@ -162,9 +159,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
       renderCell: (params) => (
         <IdChip
           id={params.value}
-          onClick={() => {
-            navigate(`/empresas/visualizar/${params.row.id}`);
-          }}
+          to={`/empresas/visualizar/${params.row.id}`}
           tooltip="Clique para visualizar a empresa"
         />
       ),
@@ -222,9 +217,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
             <BotaoAcao
               texto="Nova Empresa"
               icone={<AddIcon />}
-              onClick={() => {
-                navigate('/empresas/novo');
-              }}
+              to="/empresas/novo"
             />
           </>
         }
