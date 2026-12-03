@@ -25,7 +25,7 @@ export interface CardRetratilProps {
 /**
  * Card genérico e retrátil com botão de seta no canto superior direito.
  * Quando recolhido, permite clicar em qualquer ponto do card para expandir;
- * quando expandido, o recolhimento ocorre pelo botão de seta.
+ * quando expandido, permite clicar em qualquer ponto do cabeçalho (ou na seta) para recolher.
  */
 export const CardRetratil: React.FC<CardRetratilProps> = ({
   titulo,
@@ -61,6 +61,13 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
     }
   };
 
+  const handleClickCabecalho = (e: React.MouseEvent) => {
+    if (estaAberto) {
+      e.stopPropagation();
+      handleToggle();
+    }
+  };
+
   const handleClickSeta = (e: React.MouseEvent) => {
     e.stopPropagation();
     handleToggle();
@@ -80,7 +87,15 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
     cursorCard = 'default';
     userSelectCard = 'auto';
     if (acoes) {
-      acoesVisiveis = acoes;
+      acoesVisiveis = (
+        <Box
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+        >
+          {acoes}
+        </Box>
+      );
     }
   }
 
@@ -106,6 +121,7 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
       elevation={elevation}
     >
       <Box
+        onClick={handleClickCabecalho}
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -113,6 +129,8 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
           flexWrap: 'wrap',
           gap: 1,
           mb: margemCabecalho,
+          cursor: 'pointer',
+          userSelect: 'none',
         }}
       >
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
