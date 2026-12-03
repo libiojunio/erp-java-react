@@ -1,6 +1,22 @@
 import React from 'react';
-import { TextField, MenuItem, SxProps, Theme } from '@mui/material';
+import { TextField, MenuItem, MenuProps, SxProps, Theme } from '@mui/material';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
+
+export const ALTURA_MAXIMA_MENU_SELECT = 500;
+
+export function criarMenuPropsSelect(
+  alturaMaxima: number = ALTURA_MAXIMA_MENU_SELECT,
+): Partial<MenuProps> {
+  return {
+    slotProps: {
+      paper: {
+        sx: {
+          maxHeight: alturaMaxima,
+        },
+      },
+    },
+  };
+}
 
 export interface OpcaoCampoSelect {
   valor: string | number;
@@ -20,6 +36,7 @@ export interface CampoSelectProps {
   error?: boolean;
   fullWidth?: boolean;
   exibirDescricaoNaVisualizacao?: boolean;
+  alturaMaximaMenu?: number;
   sx?: SxProps<Theme>;
 }
 
@@ -36,6 +53,7 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   error = false,
   fullWidth = true,
   exibirDescricaoNaVisualizacao = false,
+  alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
   sx,
 }) => {
   if (visualizando) {
@@ -72,6 +90,11 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
       error={error}
       helperText={helperText}
       onChange={handleChange}
+      slotProps={{
+        select: {
+          MenuProps: criarMenuPropsSelect(alturaMaximaMenu),
+        },
+      }}
       sx={sx}
     >
       {opcoes.map((opcao) => (

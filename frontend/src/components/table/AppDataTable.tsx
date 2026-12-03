@@ -273,80 +273,78 @@ export const AppDataTable = <T extends GridValidRowModel>({
   }
 
   let conteudoTabela: React.ReactNode = (
-    <Paper sx={{ p: 4, textAlign: 'center' }} elevation={1}>
+    <Box sx={{ p: 4, textAlign: 'center' }}>
       <Typography variant="body1" color="text.secondary">
         Utilize o campo acima e clique no botão <strong>{LABEL_PESQUISAR}</strong> para carregar os registros.
       </Typography>
-    </Paper>
+    </Box>
   );
 
   if (pesquisaAtiva) {
     conteudoTabela = (
-      <Paper sx={{ width: '100%', minHeight }} elevation={1}>
-        <DataGrid
-          autoHeight
-          rows={rowsExibidas}
-          columns={columns}
-          loading={isLoadingTotal}
-          localeText={dataGridPtBR}
-          paginationMode={paginationMode}
-          rowCount={totalLinhas}
-          paginationModel={activePaginationModel}
-          onPaginationModelChange={(newModel) => {
-            handleActivePaginationChange(newModel, isLoadingTotal || rowsExibidas.length === 0);
-          }}
-          sx={{
-            minHeight,
-            border: 'none',
-            '& .MuiDataGrid-virtualScroller': {
-              overflowY: 'hidden',
-            },
-            '& .MuiTablePagination-toolbar': {
-              paddingLeft: 2,
-              paddingRight: 2,
-            },
-            '& .MuiTablePagination-spacer': {
-              flex: '1 1 auto',
-              order: 2,
-            },
-            '& .MuiTablePagination-selectLabel': {
-              order: 0,
-              margin: 0,
-              marginRight: 1,
-            },
-            '& .MuiTablePagination-input': {
-              order: 1,
-              marginRight: 2,
-            },
-            '& .MuiTablePagination-displayedRows': {
-              order: 3,
-              marginRight: '5px',
-            },
-            '& .MuiTablePagination-actions': {
-              order: 4,
-            },
-            ...sx,
-          }}
-          slotProps={{
-            pagination: {
-              labelRowsPerPage: 'Registros por página:',
-              ActionsComponent: CustomPaginationActions,
-            },
-          }}
-          initialState={{
-            sorting: { sortModel: [{ field: 'id', sort: 'desc' }] },
-          }}
-          pageSizeOptions={pageSizeOptions}
-          disableRowSelectionOnClick
-        />
-      </Paper>
+      <DataGrid
+        autoHeight
+        rows={rowsExibidas}
+        columns={columns}
+        loading={isLoadingTotal}
+        localeText={dataGridPtBR}
+        paginationMode={paginationMode}
+        rowCount={totalLinhas}
+        paginationModel={activePaginationModel}
+        onPaginationModelChange={(newModel) => {
+          handleActivePaginationChange(newModel, isLoadingTotal || rowsExibidas.length === 0);
+        }}
+        sx={{
+          minHeight,
+          border: 'none',
+          '& .MuiDataGrid-virtualScroller': {
+            overflowY: 'hidden',
+          },
+          '& .MuiTablePagination-toolbar': {
+            paddingLeft: 2,
+            paddingRight: 2,
+          },
+          '& .MuiTablePagination-spacer': {
+            flex: '1 1 auto',
+            order: 2,
+          },
+          '& .MuiTablePagination-selectLabel': {
+            order: 0,
+            margin: 0,
+            marginRight: 1,
+          },
+          '& .MuiTablePagination-input': {
+            order: 1,
+            marginRight: 2,
+          },
+          '& .MuiTablePagination-displayedRows': {
+            order: 3,
+            marginRight: '5px',
+          },
+          '& .MuiTablePagination-actions': {
+            order: 4,
+          },
+          ...sx,
+        }}
+        slotProps={{
+          pagination: {
+            labelRowsPerPage: 'Registros por página:',
+            ActionsComponent: CustomPaginationActions,
+          },
+        }}
+        initialState={{
+          sorting: { sortModel: [{ field: 'id', sort: 'desc' }] },
+        }}
+        pageSizeOptions={pageSizeOptions}
+        disableRowSelectionOnClick
+      />
     );
   }
 
   return (
-    <Box>
+    <Paper sx={{ width: '100%' }} elevation={1}>
       <Render podeExibir={showSearchBar}>
-        <Paper sx={{ p: 2, mb: 3 }} elevation={1}>
+        <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Grid container spacing={2} alignItems="center">
             <Grid size={{ xs: 12, sm: tamanhoCampoBuscaSm, md: tamanhoCampoBuscaSm }}>
               <TextField
@@ -389,11 +387,11 @@ export const AppDataTable = <T extends GridValidRowModel>({
               </Button>
             </Grid>
           </Grid>
-        </Paper>
+        </Box>
       </Render>
 
       {conteudoTabela}
-    </Box>
+    </Paper>
   );
 };
 

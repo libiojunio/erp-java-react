@@ -15,7 +15,11 @@ import {
   Theme,
 } from '@mui/material';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
-import { OpcaoCampoSelect } from './CampoSelect';
+import {
+  ALTURA_MAXIMA_MENU_SELECT,
+  criarMenuPropsSelect,
+  OpcaoCampoSelect,
+} from './CampoSelect';
 import { Render } from '../common/Render';
 
 export interface CampoSelectMultiploProps {
@@ -30,6 +34,7 @@ export interface CampoSelectMultiploProps {
   helperText?: React.ReactNode;
   error?: boolean;
   fullWidth?: boolean;
+  alturaMaximaMenu?: number;
   sx?: SxProps<Theme>;
 }
 
@@ -45,6 +50,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   helperText,
   error = false,
   fullWidth = true,
+  alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
   sx,
 }) => {
   const valoresString = valor.map((v) => String(v));
@@ -108,6 +114,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         onChange={handleChange}
         input={<OutlinedInput label={label} />}
         renderValue={renderValoresSelecionados}
+        MenuProps={criarMenuPropsSelect(alturaMaximaMenu)}
       >
         {opcoes.map((opcao) => {
           const chave = String(opcao.valor);

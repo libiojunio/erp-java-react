@@ -15,6 +15,7 @@ import { Empresa } from '../../types/auth';
 import { ApiResponse } from '../../types/comum';
 import { obterNomeExibicaoEmpresa } from '../../utils/formatadores';
 import { mascaraCnpj } from '../../utils/mascaras';
+import { criarMenuPropsSelect } from '../form/CampoSelect';
 
 export const ActiveCompanySelector: React.FC = () => {
   const { empresaAtiva, selecionarEmpresa } = useAuth();
@@ -120,6 +121,7 @@ export const ActiveCompanySelector: React.FC = () => {
         onOpen={carregarEmpresasSobDemanda}
         displayEmpty
         disableUnderline
+        MenuProps={criarMenuPropsSelect()}
         sx={{
           color: '#ffffff',
           fontWeight: 500,
