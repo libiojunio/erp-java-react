@@ -15,6 +15,7 @@ import DescriptionIcon from '@mui/icons-material/Description';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import FolderZipIcon from '@mui/icons-material/FolderZip';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import DownloadIcon from '@mui/icons-material/Download';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { api } from '../../services/api';
 import { ArquivoInfo } from '../../types/arquivo';
@@ -28,8 +29,22 @@ import {
   TAMANHO_MAXIMO_ARQUIVO_BACKEND_MB,
   TAMANHO_MAXIMO_ARQUIVO_PADRAO_MB,
 } from '../../constants/arquivos';
+import { LABEL_BAIXAR_ARQUIVO, LABEL_VISUALIZAR_ARQUIVO } from '../../constants/textos';
 
 export type { ArquivoInfo };
+
+export function baixarArquivoAnexo(arquivoId: number, nomeArquivo?: string): void {
+  const link = document.createElement('a');
+  link.href = `/api/arquivos/${arquivoId}/conteudo?download=true`;
+  link.download = nomeArquivo || '';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export function visualizarArquivoAnexo(arquivoId: number): void {
+  window.open(`/api/arquivos/${arquivoId}/conteudo?download=false`, '_blank', 'noopener,noreferrer');
+}
 
 interface FileUploadDropzoneProps {
   label?: string;
@@ -125,7 +140,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     if (arquivoInicial) {
       setArquivo(arquivoInicial);
       if (arquivoInicial.tipo.startsWith('image/')) {
-        setPreviewUrl(`/api/arquivos/${arquivoInicial.id}/conteudo`);
+        setPreviewUrl(`/api/arquivos/${arquivoInicial.id}/conteudo?download=false`);
       } else {
         setPreviewUrl(null);
       }
@@ -136,7 +151,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
             const dados: ArquivoInfo = res.data.dados;
             setArquivo(dados);
             if (dados.tipo && dados.tipo.startsWith('image/')) {
-              setPreviewUrl(`/api/arquivos/${dados.id}/conteudo`);
+              setPreviewUrl(`/api/arquivos/${dados.id}/conteudo?download=false`);
             } else {
               setPreviewUrl(null);
             }
@@ -251,10 +266,17 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     onArquivoAlterado(null);
   };
 
-  const handleAbrirConteudo = (e: React.MouseEvent) => {
+  const handleBaixarConteudo = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (arquivo?.id) {
-      window.open(`/api/arquivos/${arquivo.id}/conteudo`, '_blank');
+      baixarArquivoAnexo(arquivo.id, arquivo.nome);
+    }
+  };
+
+  const handleVisualizarConteudo = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (arquivo?.id) {
+      visualizarArquivoAnexo(arquivo.id);
     }
   };
 
@@ -351,13 +373,22 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
 
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Render podeExibir={arquivo.id}>
-            <BotaoTooltip
-              titulo="Visualizar arquivo em nova aba"
-              icone={<OpenInNewIcon fontSize="small" />}
-              size="small"
-              color="primary"
-              onClick={handleAbrirConteudo}
-            />
+            <>
+              <BotaoTooltip
+                titulo={LABEL_BAIXAR_ARQUIVO}
+                icone={<DownloadIcon fontSize="small" />}
+                size="small"
+                color="primary"
+                onClick={handleBaixarConteudo}
+              />
+              <BotaoTooltip
+                titulo={LABEL_VISUALIZAR_ARQUIVO}
+                icone={<OpenInNewIcon fontSize="small" />}
+                size="small"
+                color="primary"
+                onClick={handleVisualizarConteudo}
+              />
+            </>
           </Render>
           <Render podeExibir={!disabled}>
             <BotaoTooltip

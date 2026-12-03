@@ -10,6 +10,7 @@ import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.dto.EmpresaDadosIniciaisResponse;
 import com.erp.empresa.dto.EmpresaFiltroForm;
+import com.erp.empresa.dto.EmpresaListagemResponse;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.repository.EmpresaRepository;
@@ -42,14 +43,14 @@ public class EmpresaService {
     private final ArquivoService arquivoService;
 
     @Transactional(readOnly = true)
-    public Page<EmpresaResponse> listar(EmpresaFiltroForm form) {
+    public Page<EmpresaListagemResponse> listar(EmpresaFiltroForm form) {
         EmpresaFiltroForm filtro = form;
         if (filtro == null) {
             filtro = new EmpresaFiltroForm();
         }
         log.info("Listando empresas com formulário: {}", filtro);
         return empresaRepository.findAll(EmpresaSpecification.comFiltros(filtro), filtro.toPageable())
-                .map(this::carregarResponse);
+                .map(EmpresaListagemResponse::fromEntity);
     }
 
     @Transactional(readOnly = true)

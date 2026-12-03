@@ -39,7 +39,7 @@ public class ClienteService {
     private final ArquivoService arquivoService;
 
     @Transactional(readOnly = true)
-    public Page<ClienteResponse> listarPaginado(ClienteFiltroForm filtroForm, Pageable pageable) {
+    public Page<ClienteListagemResponse> listarPaginado(ClienteFiltroForm filtroForm, Pageable pageable) {
         Long empresaId = obterEmpresaAtivaId();
         Pageable resolvedPageable = pageable;
         ClienteFiltroForm filtro = filtroForm;
@@ -53,11 +53,11 @@ public class ClienteService {
         log.debug("Pesquisando clientes da empresa ID {} com filtros: {}", empresaId, filtro);
 
         return clienteRepository.findAll(ClienteSpecification.comFiltros(empresaId, filtro), resolvedPageable)
-                .map(this::carregarResponse);
+                .map(ClienteListagemResponse::fromEntity);
     }
 
     @Transactional(readOnly = true)
-    public Page<ClienteResponse> listarPaginado(String termo, String situacao, Pageable pageable) {
+    public Page<ClienteListagemResponse> listarPaginado(String termo, String situacao, Pageable pageable) {
         ClienteFiltroForm filtro = ClienteFiltroForm.builder()
                 .termo(termo)
                 .situacao(situacao)

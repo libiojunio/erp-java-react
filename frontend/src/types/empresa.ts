@@ -6,21 +6,9 @@ export interface EmpresaDadosIniciais {
 
 export interface EmpresaItem {
   id: number;
-  razaoSocial: string;
-  nomeFantasia?: string;
   cnpj: string;
-  inscricaoEstadual?: string;
-  cep?: string;
-  logradouro?: string;
-  numero?: string;
-  complemento?: string;
-  bairro?: string;
-  cidade?: string;
-  uf?: string;
+  razaoSocial: string;
   situacao: string;
-  versao?: number;
-  arquivoId?: number | null;
-  arquivo?: ArquivoInfo | null;
 }
 
 export interface EmpresaForm {

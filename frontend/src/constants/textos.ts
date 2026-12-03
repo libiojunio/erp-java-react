@@ -14,6 +14,7 @@ export const LABEL_CPF = 'CPF';
 
 export const DICA_CEP_VIACEP = 'Tab para buscar no ViaCEP';
 export const MENSAGEM_SEM_ANEXO = 'Nenhum anexo vinculado';
+export const LABEL_BAIXAR_ARQUIVO = 'Baixar arquivo';
 export const LABEL_VISUALIZAR_ARQUIVO = 'Visualizar arquivo';
 
 export const ROTULO_EMPRESA_ATIVA = 'Empresa Ativa: ';

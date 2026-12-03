@@ -27,11 +27,11 @@ public class ClienteController {
 
     @GetMapping
     @Operation(summary = "Lista clientes da empresa ativa com suporte a formulário de busca, filtro por situação e paginação")
-    public ResponseEntity<ApiResponse<Page<ClienteResponse>>> listarClientes(
+    public ResponseEntity<ApiResponse<Page<ClienteListagemResponse>>> listarClientes(
             @ParameterObject ClienteFiltroForm filtroForm,
             @PageableDefault(size = 10, sort = "id", direction = org.springframework.data.domain.Sort.Direction.DESC) Pageable pageable) {
 
-        Page<ClienteResponse> pagina = clienteService.listarPaginado(filtroForm, pageable);
+        Page<ClienteListagemResponse> pagina = clienteService.listarPaginado(filtroForm, pageable);
         return ResponseEntity.ok(ApiResponse.sucesso(pagina));
     }
 

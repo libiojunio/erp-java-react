@@ -21,14 +21,12 @@ import {
   CampoUfCidade,
 } from '../components/form';
 import {
-  LABEL_CIDADE_UF,
   LABEL_CNPJ,
   LABEL_NOME_FANTASIA,
   LABEL_SITUACAO,
   STORAGE_KEYS,
 } from '../constants/textos';
 import { formatarCnpj } from '../utils/documentos';
-import { formatarCidadeUf, valorOuTraco } from '../utils/formatadores';
 import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
 import {
   LIMITES_CAMPOS,
@@ -214,22 +212,6 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
       },
     },
     { field: 'razaoSocial', headerName: 'Razão Social', flex: 1, minWidth: 220 },
-    {
-      field: 'nomeFantasia',
-      headerName: LABEL_NOME_FANTASIA,
-      width: 180,
-      valueGetter: (v) => {
-        return valorOuTraco(v);
-      },
-    },
-    {
-      field: 'localizacao',
-      headerName: LABEL_CIDADE_UF,
-      width: 160,
-      valueGetter: (_, row) => {
-        return formatarCidadeUf(row.cidade, row.uf);
-      },
-    },
     {
       field: 'situacao',
       headerName: LABEL_SITUACAO,

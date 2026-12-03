@@ -28,22 +28,16 @@ import {
   CampoUfCidade,
 } from '../components/form';
 import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
-import { TipoEnderecoEnum } from '../enums/TipoEnderecoEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
-  LABEL_CIDADE_UF,
   LABEL_EMAIL,
   LABEL_NOME_FANTASIA,
   LABEL_SITUACAO,
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
 } from '../constants/textos';
-import { formatarDocumento, formatarTelefone } from '../utils/documentos';
-import {
-  formatarCidadeUf,
-  formatarEmpresaComCnpj,
-  valorOuTraco,
-} from '../utils/formatadores';
+import { formatarDocumento } from '../utils/documentos';
+import { formatarEmpresaComCnpj } from '../utils/formatadores';
 import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
 import {
   LIMITES_CAMPOS,
@@ -249,55 +243,13 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     {
       field: 'nomeRazaoSocial',
       headerName: 'Nome / Razão Social',
-      flex: 1.2,
-      minWidth: 200,
-    },
-    {
-      field: 'nomeFantasia',
-      headerName: LABEL_NOME_FANTASIA,
-      flex: 0.9,
-      minWidth: 150,
-      valueGetter: (v) => {
-        return valorOuTraco(v);
-      },
-    },
-    {
-      field: 'cidadeUf',
-      headerName: LABEL_CIDADE_UF,
-      width: 140,
-      valueGetter: (_, row) => {
-        const principal = row.enderecos?.find((e: any) => {
-          return e.tipo === TipoEnderecoEnum.PRINCIPAL;
-        }) || row.enderecos?.[0];
-        if (principal) {
-          return formatarCidadeUf(principal.cidade, principal.uf);
-        }
-        return valorOuTraco(null);
-      },
-    },
-    {
-      field: 'email',
-      headerName: LABEL_EMAIL,
-      width: 190,
-      valueGetter: (v) => {
-        return valorOuTraco(v);
-      },
-    },
-    {
-      field: 'telefone',
-      headerName: 'Telefone',
-      width: 140,
-      valueGetter: (v) => {
-        if (v) {
-          return formatarTelefone(v);
-        }
-        return valorOuTraco(null);
-      },
+      flex: 1,
+      minWidth: 220,
     },
     {
       field: 'situacao',
       headerName: LABEL_SITUACAO,
-      width: 105,
+      width: 110,
       renderCell: (params) => (
         <SituacaoChip situacao={params.value} corInativo="error" />
       ),

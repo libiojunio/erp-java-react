@@ -38,8 +38,10 @@ public class ArquivoController {
     }
 
     @GetMapping("/{id}/conteudo")
-    @Operation(summary = "Retorna o conteúdo binário do arquivo para visualização ou download")
-    public ResponseEntity<byte[]> obterConteudo(@PathVariable Long id) {
+    @Operation(summary = "Retorna o conteúdo binário do arquivo para download (ou inline para miniatura)")
+    public ResponseEntity<byte[]> obterConteudo(
+            @PathVariable Long id,
+            @RequestParam(name = "download", required = false, defaultValue = "true") Boolean download) {
         Arquivo arquivo = arquivoService.buscarPorId(id);
 
         MediaType mediaType;
@@ -49,7 +51,17 @@ public class ArquivoController {
             mediaType = MediaType.APPLICATION_OCTET_STREAM;
         }
 
-        String contentDisposition = "inline; filename=\"" + arquivo.getNome() + "\"";
+        String nomeSeguro = "arquivo";
+        if (arquivo.getNome() != null && !arquivo.getNome().isBlank()) {
+            nomeSeguro = arquivo.getNome().replace("\"", "");
+        }
+
+        String tipoDisposicao = "attachment";
+        if (Boolean.FALSE.equals(download)) {
+            tipoDisposicao = "inline";
+        }
+
+        String contentDisposition = tipoDisposicao + "; filename=\"" + nomeSeguro + "\"";
 
         return ResponseEntity.ok()
                 .contentType(mediaType)

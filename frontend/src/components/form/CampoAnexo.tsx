@@ -1,8 +1,19 @@
 import React from 'react';
 import { Box, Typography, Button } from '@mui/material';
+import DownloadIcon from '@mui/icons-material/Download';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
-import { FileUploadDropzone, ArquivoInfo } from '../common/FileUploadDropzone';
-import { LABEL_VISUALIZAR_ARQUIVO, MENSAGEM_SEM_ANEXO } from '../../constants/textos';
+import {
+  FileUploadDropzone,
+  ArquivoInfo,
+  baixarArquivoAnexo,
+  visualizarArquivoAnexo,
+} from '../common/FileUploadDropzone';
+import {
+  LABEL_BAIXAR_ARQUIVO,
+  LABEL_VISUALIZAR_ARQUIVO,
+  MENSAGEM_SEM_ANEXO,
+} from '../../constants/textos';
 
 export interface CampoAnexoProps {
   visualizando?: boolean;
@@ -36,14 +47,23 @@ export const CampoAnexo: React.FC<CampoAnexoProps> = ({
 
     if (arquivo) {
       preview = (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+          <Typography variant="body2" sx={{ fontWeight: 600, wordBreak: 'break-word' }}>
             {arquivo.nome} ({arquivo.extensao.toUpperCase()})
           </Typography>
           <Button
             size="small"
             variant="text"
-            onClick={() => window.open(`/api/arquivos/${arquivo.id}/conteudo`, '_blank')}
+            startIcon={<DownloadIcon fontSize="small" />}
+            onClick={() => baixarArquivoAnexo(arquivo.id, arquivo.nome)}
+          >
+            {LABEL_BAIXAR_ARQUIVO}
+          </Button>
+          <Button
+            size="small"
+            variant="text"
+            startIcon={<OpenInNewIcon fontSize="small" />}
+            onClick={() => visualizarArquivoAnexo(arquivo.id)}
           >
             {LABEL_VISUALIZAR_ARQUIVO}
           </Button>

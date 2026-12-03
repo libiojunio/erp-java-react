@@ -39,18 +39,7 @@ export interface ClienteItem {
   tipoPessoa: TipoPessoa;
   documento: string;
   nomeRazaoSocial: string;
-  nomeFantasia?: string;
-  inscricaoEstadual?: string;
-  dataNascimento?: string;
-  email?: string;
-  telefone?: string;
   situacao: string;
-  empresaId: number;
-  versao?: number;
-  enderecos?: EnderecoForm[];
-  contatos?: ContatoForm[];
-  arquivoId?: number | null;
-  arquivo?: ArquivoInfo | null;
 }
 
 export interface ClienteForm {

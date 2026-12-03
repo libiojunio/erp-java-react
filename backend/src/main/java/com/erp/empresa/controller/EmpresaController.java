@@ -4,6 +4,7 @@ import com.erp.comum.dto.ApiResponse;
 import com.erp.empresa.dto.AlterarSituacaoRequest;
 import com.erp.empresa.dto.EmpresaDadosIniciaisResponse;
 import com.erp.empresa.dto.EmpresaFiltroForm;
+import com.erp.empresa.dto.EmpresaListagemResponse;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.service.EmpresaService;
@@ -33,8 +34,8 @@ public class EmpresaController {
 
     @GetMapping
     @Operation(summary = "Lista todas as empresas cadastradas com suporte a formulário de busca e paginação")
-    public ResponseEntity<ApiResponse<Page<EmpresaResponse>>> listar(@ParameterObject EmpresaFiltroForm filtroForm) {
-        Page<EmpresaResponse> pageResult = empresaService.listar(filtroForm);
+    public ResponseEntity<ApiResponse<Page<EmpresaListagemResponse>>> listar(@ParameterObject EmpresaFiltroForm filtroForm) {
+        Page<EmpresaListagemResponse> pageResult = empresaService.listar(filtroForm);
         return ResponseEntity.ok(ApiResponse.sucesso(pageResult));
     }
 
