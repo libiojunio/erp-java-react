@@ -649,7 +649,6 @@ export const ClienteDetalhesPage: React.FC = () => {
                   obrigatorio
                   size="small"
                   tiposEndereco={dadosIniciais?.tiposEndereco || []}
-                  ufs={dadosIniciais?.ufs || []}
                   disabled={salvarMutation.isPending}
                   onChange={(enderecoAtualizado) => handleSubstituirEndereco(idx, enderecoAtualizado)}
                 />

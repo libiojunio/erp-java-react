@@ -26,6 +26,7 @@ import {
   CampoData,
   CampoTelefone,
   CampoSelectMultiplo,
+  CampoUf,
 } from '../components/form';
 import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
 import { TipoEnderecoEnum } from '../enums/TipoEnderecoEnum';
@@ -420,11 +421,11 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
           </Grid>
 
           <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoSelectMultiplo
+            <CampoUf
+              multiplo
               size="small"
               label="UF (Endereço)"
               valor={filtrosForm.ufs}
-              opcoes={dadosIniciais?.ufs || []}
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, ufs: vals })}
             />
           </Grid>

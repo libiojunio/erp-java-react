@@ -19,6 +19,7 @@ import {
   CampoTexto,
   CampoNumero,
   CampoSelectMultiplo,
+  CampoUf,
 } from '../components/form';
 import {
   LABEL_CIDADE_UF,
@@ -294,11 +295,11 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoSelectMultiplo
+            <CampoUf
+              multiplo
               size="small"
               label="UF"
               valor={filtrosForm.ufs}
-              opcoes={dadosIniciais?.ufs || []}
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, ufs: vals })}
             />
           </Grid>

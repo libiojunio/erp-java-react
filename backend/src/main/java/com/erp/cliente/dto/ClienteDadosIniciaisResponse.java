@@ -27,7 +27,4 @@ public class ClienteDadosIniciaisResponse {
 
     @Schema(description = "Lista de opções para os tipos de contato")
     private List<OpcaoSelectDto> tiposContato;
-
-    @Schema(description = "Lista de unidades federativas (UFs)")
-    private List<OpcaoSelectDto> ufs;
 }

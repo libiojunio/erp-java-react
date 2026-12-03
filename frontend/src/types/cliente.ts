@@ -32,7 +32,6 @@ export interface ClienteDadosIniciais {
   tiposPessoa: OpcaoSelect[];
   tiposEndereco: OpcaoSelect[];
   tiposContato: OpcaoSelect[];
-  ufs: OpcaoSelect[];
 }
 
 export interface ClienteItem {

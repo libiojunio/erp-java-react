@@ -2,7 +2,6 @@ package com.erp.empresa.service;
 
 import com.erp.arquivo.dto.ArquivoDto;
 import com.erp.arquivo.service.ArquivoService;
-import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
@@ -280,13 +279,8 @@ public class EmpresaService {
                 .map(s -> new OpcaoSelectDto(s.name(), s.getDescricao()))
                 .collect(Collectors.toList());
 
-        List<OpcaoSelectDto> ufs = Arrays.stream(UfEnum.values())
-                .map(u -> new OpcaoSelectDto(u.name(), u.name() + " - " + u.getDescricao()))
-                .collect(Collectors.toList());
-
         return EmpresaDadosIniciaisResponse.builder()
                 .situacoes(situacoes)
-                .ufs(ufs)
                 .build();
     }
 }

@@ -9,6 +9,8 @@ import {
   OutlinedInput,
   Chip,
   Box,
+  CircularProgress,
+  Typography,
   FormHelperText,
   SelectChangeEvent,
   SxProps,
@@ -35,6 +37,9 @@ export interface CampoSelectMultiploProps {
   error?: boolean;
   fullWidth?: boolean;
   alturaMaximaMenu?: number;
+  onOpen?: () => void;
+  carregando?: boolean;
+  textoCarregando?: string;
   sx?: SxProps<Theme>;
 }
 
@@ -51,6 +56,9 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   error = false,
   fullWidth = true,
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
+  onOpen,
+  carregando = false,
+  textoCarregando = 'Carregando opções...',
   sx,
 }) => {
   const valoresString = valor.map((v) => String(v));
@@ -98,6 +106,18 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
     );
   };
 
+  let itemCarregando: React.ReactNode = null;
+  if (carregando) {
+    itemCarregando = (
+      <MenuItem disabled value="__carregando__">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}>
+          <CircularProgress size={16} />
+          <Typography variant="body2">{textoCarregando}</Typography>
+        </Box>
+      </MenuItem>
+    );
+  }
+
   return (
     <FormControl
       fullWidth={fullWidth}
@@ -112,10 +132,12 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         multiple
         value={valoresString}
         onChange={handleChange}
+        onOpen={onOpen}
         input={<OutlinedInput label={label} />}
         renderValue={renderValoresSelecionados}
         MenuProps={criarMenuPropsSelect(alturaMaximaMenu)}
       >
+        {itemCarregando}
         {opcoes.map((opcao) => {
           const chave = String(opcao.valor);
           const selecionado = valoresString.includes(chave);

@@ -21,7 +21,7 @@ import {
   CampoAnexo,
   CamposEndereco,
 } from '../components/form';
-import { EmpresaForm, EmpresaDadosIniciais } from '../types/empresa';
+import { EmpresaForm } from '../types/empresa';
 import { SituacaoEnum } from '../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
@@ -74,14 +74,6 @@ export const EmpresaDetalhesPage: React.FC = () => {
     open: false,
     message: '',
     severity: SeveridadeAlertaEnum.SUCCESS,
-  });
-
-  const { data: dadosIniciais } = useQuery<EmpresaDadosIniciais>({
-    queryKey: ['empresas-dados-iniciais'],
-    queryFn: async () => {
-      const res = await api.get('/empresas/dadosIniciais');
-      return res.data?.dados;
-    },
   });
 
   const {
@@ -394,7 +386,6 @@ export const EmpresaDetalhesPage: React.FC = () => {
             <CamposEndereco
               visualizando={isVisualizacao}
               endereco={formData}
-              ufs={dadosIniciais?.ufs || []}
               disabled={salvarMutation.isPending}
               onChange={(enderecoAtualizado) => setFormData(enderecoAtualizado)}
             />

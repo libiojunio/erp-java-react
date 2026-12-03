@@ -1,0 +1,154 @@
+import React, { useState, useCallback, useMemo } from 'react';
+import { SxProps, Theme } from '@mui/material';
+import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
+import { CampoSelectMultiplo } from './CampoSelectMultiplo';
+import { listarUfs, obterUfsEmCache } from '../../services/ufService';
+
+interface CampoUfBaseProps {
+  visualizando?: boolean;
+  label?: string;
+  required?: boolean;
+  disabled?: boolean;
+  size?: 'small' | 'medium';
+  helperText?: React.ReactNode;
+  error?: boolean;
+  fullWidth?: boolean;
+  exibirDescricaoNaVisualizacao?: boolean;
+  alturaMaximaMenu?: number;
+  sx?: SxProps<Theme>;
+}
+
+export interface CampoUfSimplesProps extends CampoUfBaseProps {
+  multiplo?: false;
+  valor?: string | null;
+  onChange?: (novoValor: string) => void;
+}
+
+export interface CampoUfMultiploProps extends CampoUfBaseProps {
+  multiplo: true;
+  valor?: (string | number)[];
+  onChange?: (novosValores: string[]) => void;
+}
+
+export type CampoUfProps = CampoUfSimplesProps | CampoUfMultiploProps;
+
+/**
+ * Componente isolado para seleção de Unidade Federativa (UF), com carregamento
+ * sob demanda via serviço próprio (/api/ufs) e cache local após a primeira chamada.
+ */
+export const CampoUf: React.FC<CampoUfProps> = (props) => {
+  const {
+    visualizando = false,
+    label = 'UF',
+    required = false,
+    disabled = false,
+    size = 'medium',
+    helperText,
+    error = false,
+    fullWidth = true,
+    exibirDescricaoNaVisualizacao = false,
+    alturaMaximaMenu,
+    sx,
+  } = props;
+
+  const [ufsDisponiveis, setUfsDisponiveis] = useState<OpcaoCampoSelect[] | null>(() => {
+    return obterUfsEmCache();
+  });
+  const [carregandoLista, setCarregandoLista] = useState<boolean>(false);
+
+  const carregarUfsSobDemanda = useCallback(async () => {
+    if (ufsDisponiveis !== null || carregandoLista) {
+      return;
+    }
+
+    const emCache = obterUfsEmCache();
+    if (emCache) {
+      setUfsDisponiveis(emCache);
+      return;
+    }
+
+    setCarregandoLista(true);
+    try {
+      const lista = await listarUfs();
+      setUfsDisponiveis(lista);
+    } catch (err) {
+      console.error('Falha ao carregar lista de UFs sob demanda:', err);
+    } finally {
+      setCarregandoLista(false);
+    }
+  }, [ufsDisponiveis, carregandoLista]);
+
+  const opcoesParaExibir = useMemo<OpcaoCampoSelect[]>(() => {
+    if (ufsDisponiveis !== null) {
+      return ufsDisponiveis;
+    }
+
+    if (props.multiplo) {
+      if (Array.isArray(props.valor) && props.valor.length > 0) {
+        return props.valor.map((item) => ({
+          valor: String(item),
+          descricao: String(item),
+        }));
+      }
+      return [];
+    }
+
+    if (props.valor) {
+      return [
+        {
+          valor: String(props.valor),
+          descricao: String(props.valor),
+        },
+      ];
+    }
+
+    return [];
+  }, [ufsDisponiveis, props.multiplo, props.valor]);
+
+  if (props.multiplo) {
+    return (
+      <CampoSelectMultiplo
+        visualizando={visualizando}
+        label={label}
+        valor={props.valor}
+        opcoes={opcoesParaExibir}
+        onChange={props.onChange}
+        required={required}
+        disabled={disabled}
+        size={size}
+        helperText={helperText}
+        error={error}
+        fullWidth={fullWidth}
+        alturaMaximaMenu={alturaMaximaMenu}
+        onOpen={carregarUfsSobDemanda}
+        carregando={carregandoLista}
+        textoCarregando="Carregando UFs..."
+        sx={sx}
+      />
+    );
+  }
+
+  return (
+    <CampoSelect
+      visualizando={visualizando}
+      label={label}
+      valor={props.valor}
+      opcoes={opcoesParaExibir}
+      onChange={props.onChange}
+      required={required}
+      disabled={disabled}
+      size={size}
+      helperText={helperText}
+      error={error}
+      fullWidth={fullWidth}
+      exibirDescricaoNaVisualizacao={exibirDescricaoNaVisualizacao}
+      alturaMaximaMenu={alturaMaximaMenu}
+      onOpen={carregarUfsSobDemanda}
+      carregando={carregandoLista}
+      textoCarregando="Carregando UFs..."
+      sx={sx}
+    />
+  );
+};
+
+export default CampoUf;

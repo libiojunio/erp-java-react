@@ -18,7 +18,4 @@ public class EmpresaDadosIniciaisResponse {
 
     @Schema(description = "Lista de opções para a situação da empresa")
     private List<OpcaoSelectDto> situacoes;
-
-    @Schema(description = "Lista de unidades federativas (UFs)")
-    private List<OpcaoSelectDto> ufs;
 }

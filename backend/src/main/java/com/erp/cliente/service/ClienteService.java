@@ -12,7 +12,6 @@ import com.erp.cliente.domain.enums.TipoPessoaEnum;
 import com.erp.cliente.dto.*;
 import com.erp.cliente.repository.ClienteRepository;
 import com.erp.cliente.repository.ClienteSpecification;
-import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
@@ -351,16 +350,11 @@ public class ClienteService {
                 .map(c -> new OpcaoSelectDto(c.name(), c.getDescricao()))
                 .collect(Collectors.toList());
 
-        List<OpcaoSelectDto> ufs = Arrays.stream(UfEnum.values())
-                .map(u -> new OpcaoSelectDto(u.name(), u.name() + " - " + u.getDescricao()))
-                .collect(Collectors.toList());
-
         return ClienteDadosIniciaisResponse.builder()
                 .situacoes(situacoes)
                 .tiposPessoa(tiposPessoa)
                 .tiposEndereco(tiposEndereco)
                 .tiposContato(tiposContato)
-                .ufs(ufs)
                 .build();
     }
 }

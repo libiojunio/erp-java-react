@@ -1,5 +1,14 @@
 import React from 'react';
-import { TextField, MenuItem, MenuProps, SxProps, Theme } from '@mui/material';
+import {
+  TextField,
+  MenuItem,
+  MenuProps,
+  Box,
+  CircularProgress,
+  Typography,
+  SxProps,
+  Theme,
+} from '@mui/material';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
 
 export const ALTURA_MAXIMA_MENU_SELECT = 500;
@@ -37,6 +46,9 @@ export interface CampoSelectProps {
   fullWidth?: boolean;
   exibirDescricaoNaVisualizacao?: boolean;
   alturaMaximaMenu?: number;
+  onOpen?: () => void;
+  carregando?: boolean;
+  textoCarregando?: string;
   sx?: SxProps<Theme>;
 }
 
@@ -54,6 +66,9 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   fullWidth = true,
   exibirDescricaoNaVisualizacao = false,
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
+  onOpen,
+  carregando = false,
+  textoCarregando = 'Carregando opções...',
   sx,
 }) => {
   if (visualizando) {
@@ -78,6 +93,18 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
     }
   };
 
+  let itemCarregando: React.ReactNode = null;
+  if (carregando) {
+    itemCarregando = (
+      <MenuItem disabled value="__carregando__">
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}>
+          <CircularProgress size={16} />
+          <Typography variant="body2">{textoCarregando}</Typography>
+        </Box>
+      </MenuItem>
+    );
+  }
+
   return (
     <TextField
       select
@@ -92,11 +119,13 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
       onChange={handleChange}
       slotProps={{
         select: {
+          onOpen,
           MenuProps: criarMenuPropsSelect(alturaMaximaMenu),
         },
       }}
       sx={sx}
     >
+      {itemCarregando}
       {opcoes.map((opcao) => (
         <MenuItem key={opcao.valor} value={opcao.valor}>
           {opcao.descricao}

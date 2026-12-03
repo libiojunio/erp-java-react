@@ -2,6 +2,7 @@ import Grid from '@mui/material/Grid2';
 import { Render } from '../common/Render';
 import { CampoTexto } from './CampoTexto';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
+import { CampoUf } from './CampoUf';
 import { CampoCep, EnderecoViaCep } from './CampoCep';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
@@ -20,7 +21,6 @@ export interface CamposEnderecoProps<T extends EnderecoDados> {
   visualizando?: boolean;
   endereco: T;
   onChange: (enderecoAtualizado: T) => void;
-  ufs: OpcaoCampoSelect[];
   exibirTipo?: boolean;
   tiposEndereco?: OpcaoCampoSelect[];
   obrigatorio?: boolean;
@@ -32,7 +32,6 @@ export const CamposEndereco = <T extends EnderecoDados>({
   visualizando = false,
   endereco,
   onChange,
-  ufs,
   exibirTipo = false,
   tiposEndereco = [],
   obrigatorio = false,
@@ -103,13 +102,12 @@ export const CamposEndereco = <T extends EnderecoDados>({
       </Grid>
 
       <Grid size={{ xs: 12, sm: 4 }} sx={{ order: 3 }}>
-        <CampoSelect
+        <CampoUf
           visualizando={visualizando}
           required={obrigatorio}
           size={size}
           label={labelUf}
           valor={endereco.uf}
-          opcoes={ufs}
           disabled={disabled}
           onChange={(val) => atualizarCampo('uf', val)}
         />

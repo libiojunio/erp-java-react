@@ -2,7 +2,6 @@ import { ArquivoInfo } from './arquivo';
 
 export interface EmpresaDadosIniciais {
   situacoes: { valor: string; descricao: string }[];
-  ufs: { valor: string; descricao: string }[];
 }
 
 export interface EmpresaItem {
