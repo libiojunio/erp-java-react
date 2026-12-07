@@ -176,4 +176,18 @@ class ClienteServiceTest {
         verify(clienteRepository, times(1)).delete(cliente);
         verify(arquivoService, times(1)).deletar(99L);
     }
+
+    @Test
+    @DisplayName("Deve falhar quando telefone informado tiver menos de 10 dígitos")
+    void deveFalharQuandoTelefoneTiverMenosDeDezDigitos() {
+        ClienteRequest request = ClienteRequest.builder()
+                .tipoPessoa("PJ")
+                .documento("12345678000195")
+                .nomeRazaoSocial("CLIENTE TELEFONE CURTO")
+                .telefone("(11) 9999-12")
+                .build();
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
+        assertTrue(ex.getMessage().contains("pelo menos 10 dígitos"));
+    }
 }

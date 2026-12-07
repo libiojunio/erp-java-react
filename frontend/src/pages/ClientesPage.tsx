@@ -395,6 +395,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
           <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTelefone
               size="small"
+              minDigitos={0}
               valor={filtrosForm.telefone}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, telefone: val })}
             />

@@ -62,6 +62,7 @@ import {
   LIMITES_CAMPOS,
   limparCnpjAlfanumerico,
   mascaraEmail,
+  telefoneValido,
 } from '../utils/mascaras';
 import { clonarObjeto, obterMensagemErroApi } from '../utils/formatadores';
 
@@ -343,8 +344,12 @@ export const ClienteDetalhesPage: React.FC = () => {
       }
     }
 
+    if (!telefoneValido(formData.telefone)) {
+      return false;
+    }
+
     for (const cto of formData.contatos) {
-      if (!cto.nome.trim()) {
+      if (!cto.nome.trim() || !telefoneValido(cto.telefone)) {
         return false;
       }
     }

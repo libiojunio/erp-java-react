@@ -330,6 +330,24 @@ public class ClienteService {
                 throw new BusinessException("É obrigatório informar ao menos um endereço com o tipo 'PRINCIPAL'.");
             }
         }
+
+        validarTelefone(request.getTelefone(), "Telefone principal");
+
+        if (request.getContatos() != null) {
+            for (ClienteContatoDto contato : request.getContatos()) {
+                validarTelefone(contato.getTelefone(), "Telefone do contato");
+            }
+        }
+    }
+
+    private void validarTelefone(String telefone, String rotuloCampo) {
+        if (telefone == null || telefone.isBlank()) {
+            return;
+        }
+        String digitos = telefone.replaceAll("\\D", "");
+        if (!digitos.isEmpty() && digitos.length() < 10) {
+            throw new BusinessException(rotuloCampo + " deve conter pelo menos 10 dígitos.");
+        }
     }
 
     private Long obterEmpresaAtivaId() {

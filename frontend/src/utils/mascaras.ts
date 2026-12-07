@@ -5,6 +5,7 @@ export const LIMITES_CAMPOS = {
   CPF: 14,
   CNPJ: 18,
   TELEFONE: 15,
+  TELEFONE_MIN_DIGITOS: 10,
   CELULAR: 15,
   EMAIL: 100,
   INSCRICAO_ESTADUAL: 30,
@@ -126,6 +127,23 @@ export function mascaraCelular(valor?: string | null): string {
     .replace(/^(\d{2})(\d)/, '($1) $2')
     .replace(/(\d{5})(\d)/, '$1-$2')
     .slice(0, LIMITES_CAMPOS.CELULAR);
+}
+
+/**
+ * Valida se o telefone está vazio ou possui a quantidade mínima de dígitos exigida (padrão: 10).
+ */
+export function telefoneValido(
+  valor?: string | null,
+  minDigitos: number = LIMITES_CAMPOS.TELEFONE_MIN_DIGITOS
+): boolean {
+  if (minDigitos <= 0) {
+    return true;
+  }
+  const digits = limparDigitos(valor);
+  if (digits.length === 0) {
+    return true;
+  }
+  return digits.length >= minDigitos;
 }
 
 /**
