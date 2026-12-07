@@ -63,12 +63,22 @@ function lerEstadoSalvo<TFiltros>(
     if (typeof parsed.filtroTermoLocal === 'string') {
       termoLocal = parsed.filtroTermoLocal;
     }
+    let filtrosAbertos = true;
+    if (parsed.filtrosAbertos !== undefined) {
+      filtrosAbertos = Boolean(parsed.filtrosAbertos);
+    }
+
+    let pesquisaAtiva = true;
+    if (parsed.pesquisaAtiva !== undefined) {
+      pesquisaAtiva = Boolean(parsed.pesquisaAtiva);
+    }
+
     return {
       filtrosForm: { ...filtrosVazios, ...(parsed.filtrosForm || {}) },
       filtrosAplicados: parsed.filtrosAplicados || {},
       filtroTermoLocal: termoLocal,
-      filtrosAbertos: Boolean(parsed.filtrosAbertos),
-      pesquisaAtiva: Boolean(parsed.pesquisaAtiva),
+      filtrosAbertos,
+      pesquisaAtiva,
     };
   } catch {
     return null;
@@ -80,8 +90,8 @@ function criarEstadoInicialVazio<TFiltros>(filtrosVazios: TFiltros): EstadoPesqu
     filtrosForm: filtrosVazios,
     filtrosAplicados: {},
     filtroTermoLocal: '',
-    filtrosAbertos: false,
-    pesquisaAtiva: false,
+    filtrosAbertos: true,
+    pesquisaAtiva: true,
   };
 }
 

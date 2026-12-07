@@ -19,19 +19,14 @@ import { Alerta } from '../components/common/Alerta';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
 import { SituacaoChip } from '../components/common/SituacaoChip';
+import { TextoExpansivel } from '../components/common/TextoExpansivel';
 import {
   CampoTexto,
-  CampoNumero,
-  CampoData,
-  CampoTelefone,
   CampoSelectMultiplo,
-  CampoUfCidade,
 } from '../components/form';
 import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
-  LABEL_EMAIL,
-  LABEL_NOME_FANTASIA,
   LABEL_SITUACAO,
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
@@ -42,9 +37,7 @@ import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
 import {
   LIMITES_CAMPOS,
   limparCnpjAlfanumerico,
-  limparDigitos,
   mascaraDocumento,
-  mascaraEmail,
 } from '../utils/mascaras';
 
 interface ClientesPageProps {
@@ -52,40 +45,27 @@ interface ClientesPageProps {
 }
 
 interface ClienteFiltrosState {
-  id: string;
+  nomeRazaoSocial: string;
+  nome: string;
   tiposPessoa: string[];
   documento: string;
-  nomeRazaoSocial: string;
-  nomeFantasia: string;
-  inscricaoEstadual: string;
-  dataNascimento: string;
-  situacoes: string[];
-  email: string;
-  telefone: string;
-  ufs: string[];
-  cidades: string[];
 }
 
 const filtrosVazios: ClienteFiltrosState = {
-  id: '',
+  nomeRazaoSocial: '',
+  nome: '',
   tiposPessoa: [],
   documento: '',
-  nomeRazaoSocial: '',
-  nomeFantasia: '',
-  inscricaoEstadual: '',
-  dataNascimento: '',
-  situacoes: [],
-  email: '',
-  telefone: '',
-  ufs: [],
-  cidades: [],
 };
 
 function montarParametrosPesquisa(filtros: ClienteFiltrosState): Record<string, any> {
   const params: Record<string, any> = {};
 
-  if (filtros.id.trim()) {
-    params.id = Number(filtros.id.trim());
+  if (filtros.nomeRazaoSocial.trim()) {
+    params.nomeRazaoSocial = filtros.nomeRazaoSocial.trim();
+  }
+  if (filtros.nome.trim()) {
+    params.nome = filtros.nome.trim();
   }
   if (filtros.tiposPessoa.length > 0) {
     params.tiposPessoa = filtros.tiposPessoa;
@@ -94,43 +74,14 @@ function montarParametrosPesquisa(filtros: ClienteFiltrosState): Record<string, 
   if (docLimpo) {
     params.documento = docLimpo;
   }
-  if (filtros.nomeRazaoSocial.trim()) {
-    params.nomeRazaoSocial = filtros.nomeRazaoSocial.trim();
-  }
-  if (filtros.nomeFantasia.trim()) {
-    params.nomeFantasia = filtros.nomeFantasia.trim();
-  }
-  if (filtros.inscricaoEstadual.trim()) {
-    params.inscricaoEstadual = filtros.inscricaoEstadual.trim();
-  }
-  if (filtros.dataNascimento.trim()) {
-    params.dataNascimento = filtros.dataNascimento.trim();
-  }
-  if (filtros.situacoes.length > 0) {
-    params.situacoes = filtros.situacoes;
-  }
-  if (filtros.email.trim()) {
-    params.email = filtros.email.trim();
-  }
-  const telLimpo = limparDigitos(filtros.telefone);
-  if (telLimpo) {
-    params.telefone = telLimpo;
-  }
-  if (filtros.ufs.length > 0) {
-    params.ufs = filtros.ufs;
-  }
-  if (filtros.cidades.length > 0) {
-    params.cidades = filtros.cidades;
-  }
 
   return params;
 }
 
 export const ClientesPage: React.FC<ClientesPageProps> = ({
-  iniciarPesquisando = false,
+  iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
-
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -185,7 +136,6 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       ...prev,
       filtrosAplicados: montarParametrosPesquisa(prev.filtrosForm),
       pesquisaAtiva: true,
-      filtrosAbertos: false,
     }));
   };
 
@@ -194,6 +144,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       ...prev,
       filtrosForm: filtrosVazios,
       filtrosAplicados: {},
+      pesquisaAtiva: true,
     }));
   };
 
@@ -245,6 +196,9 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       headerName: 'Nome / Razão Social',
       flex: 1,
       minWidth: 220,
+      renderCell: (params) => (
+        <TextoExpansivel texto={params.value} />
+      ),
     },
     {
       field: 'situacao',
@@ -305,16 +259,26 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
         onLimpar={handleLimparFiltros}
       >
         <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoNumero
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <CampoTexto
               size="small"
-              label="ID"
-              min={1}
-              valor={filtrosForm.id}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, id: val })}
+              label="Razão Social"
+              valor={filtrosForm.nomeRazaoSocial}
+              maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, nomeRazaoSocial: val })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <CampoTexto
+              size="small"
+              label="Nome"
+              valor={filtrosForm.nome}
+              maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, nome: val })}
+            />
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoSelectMultiplo
               size="small"
               label="Tipo de Pessoa"
@@ -323,7 +287,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, tiposPessoa: vals })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
               size="small"
               label="CPF / CNPJ"
@@ -331,87 +295,6 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
               formatador={(v) => mascaraDocumento(v)}
               maxLength={LIMITES_CAMPOS.CNPJ}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, documento: val })}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <CampoTexto
-              size="small"
-              label="Nome / Razão Social"
-              valor={filtrosForm.nomeRazaoSocial}
-              maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, nomeRazaoSocial: val })}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <CampoTexto
-              size="small"
-              label={LABEL_NOME_FANTASIA}
-              valor={filtrosForm.nomeFantasia}
-              maxLength={LIMITES_CAMPOS.NOME_FANTASIA}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, nomeFantasia: val })}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoTexto
-              size="small"
-              label="Inscrição Estadual"
-              valor={filtrosForm.inscricaoEstadual}
-              maxLength={LIMITES_CAMPOS.INSCRICAO_ESTADUAL}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, inscricaoEstadual: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoData
-              size="small"
-              label="Data de Nascimento"
-              valor={filtrosForm.dataNascimento}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, dataNascimento: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoSelectMultiplo
-              size="small"
-              label={LABEL_SITUACAO}
-              valor={filtrosForm.situacoes}
-              opcoes={dadosIniciais?.situacoes || []}
-              onChange={(vals) => setFiltrosForm({ ...filtrosForm, situacoes: vals })}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoTexto
-              size="small"
-              type="email"
-              label={LABEL_EMAIL}
-              valor={filtrosForm.email}
-              formatador={mascaraEmail}
-              maxLength={LIMITES_CAMPOS.EMAIL}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, email: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoTelefone
-              size="small"
-              minDigitos={0}
-              valor={filtrosForm.telefone}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, telefone: val })}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <CampoUfCidade
-              multiplo
-              size="small"
-              labelUf="UF (Endereço)"
-              labelCidade="Cidade (Endereço)"
-              ufs={filtrosForm.ufs}
-              cidades={filtrosForm.cidades}
-              onChange={({ ufs, cidades }) => {
-                setFiltrosForm({ ...filtrosForm, ufs, cidades });
-              }}
             />
           </Grid>
         </Grid>

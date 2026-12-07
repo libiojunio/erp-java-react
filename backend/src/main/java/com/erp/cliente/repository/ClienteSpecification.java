@@ -50,6 +50,16 @@ public final class ClienteSpecification {
             }
 
             adicionarLike(predicates, cb, root.get("nomeRazaoSocial"), filtro.getNomeRazaoSocial());
+            if (temTexto(filtro.getNome())) {
+                String patternNome = "%" + filtro.getNome().trim().toLowerCase() + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("nomeRazaoSocial")), patternNome),
+                        cb.and(
+                                cb.isNotNull(root.get("nomeFantasia")),
+                                cb.like(cb.lower(root.get("nomeFantasia")), patternNome)
+                        )
+                ));
+            }
             adicionarLike(predicates, cb, root.get("nomeFantasia"), filtro.getNomeFantasia());
             adicionarLike(predicates, cb, root.get("inscricaoEstadual"), filtro.getInscricaoEstadual());
 

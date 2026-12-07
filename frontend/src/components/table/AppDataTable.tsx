@@ -310,6 +310,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
     conteudoTabela = (
       <DataGrid
         autoHeight
+        getRowHeight={() => 'auto'}
         rows={rowsExibidas}
         columns={columnsPadronizadas}
         loading={isLoadingTotal}
@@ -323,6 +324,17 @@ export const AppDataTable = <T extends GridValidRowModel>({
         sx={{
           minHeight: { xs: 420, sm: minHeight },
           border: 'none',
+          '& .MuiDataGrid-cell': {
+            display: 'flex',
+            alignItems: 'center',
+            py: 1.25,
+          },
+          '& .MuiDataGrid-cell--textCenter': {
+            justifyContent: 'center',
+          },
+          '& .MuiDataGrid-cell--textRight': {
+            justifyContent: 'flex-end',
+          },
           '& .MuiDataGrid-virtualScroller': {
             overflowY: 'hidden',
           },

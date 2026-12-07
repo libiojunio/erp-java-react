@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Box,
-  Chip,
-} from '@mui/material';
+import { Box, Chip } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -13,27 +10,24 @@ import { api } from '../services/api';
 import { VeiculoItem, VeiculoDadosIniciais } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
 import { IdChip } from '../components/table/IdChip';
+import { ChipDrawer } from '../components/table/ChipDrawer';
 import { PageHeader } from '../components/layout/PageHeader';
 import { CardFiltros } from '../components/layout/CardFiltros';
 import { Alerta } from '../components/common/Alerta';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
-import { SituacaoChip } from '../components/common/SituacaoChip';
+import { DrawerClientes } from '../components/common/DrawerClientes';
+import { TextoExpansivel } from '../components/common/TextoExpansivel';
 import {
   CampoTexto,
-  CampoNumero,
   CampoSelectMultiplo,
-  CampoMarcaModelo,
-  CampoAno,
-  CampoCor,
-  CampoCliente,
 } from '../components/form';
 import { TipoPlacaEnum } from '../enums/TipoPlacaEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
-  LABEL_SITUACAO,
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
+  TEXTO_PADRAO_VAZIO,
 } from '../constants/textos';
 import { formatarEmpresaComCnpj } from '../utils/formatadores';
 import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
@@ -44,75 +38,35 @@ interface VeiculosPageProps {
 }
 
 interface VeiculoFiltrosState {
-  id: string;
-  placa: string;
-  placaAnterior: string;
   tipos: string[];
-  marcaIds: string[];
-  modeloIds: string[];
-  anosFabricacao: string[];
-  corIds: string[];
-  situacoes: string[];
-  clienteId: string;
+  placa: string;
 }
 
 const filtrosVazios: VeiculoFiltrosState = {
-  id: '',
-  placa: '',
-  placaAnterior: '',
   tipos: [],
-  marcaIds: [],
-  modeloIds: [],
-  anosFabricacao: [],
-  corIds: [],
-  situacoes: [],
-  clienteId: '',
+  placa: '',
 };
 
 function montarParametrosPesquisa(filtros: VeiculoFiltrosState): Record<string, any> {
   const params: Record<string, any> = {};
 
-  if (filtros.id.trim()) {
-    params.id = Number(filtros.id.trim());
+  if (filtros.tipos.length > 0) {
+    params.tipos = filtros.tipos;
   }
   const placaLimpa = mascaraPlaca(filtros.placa);
   if (placaLimpa) {
     params.placa = placaLimpa;
-  }
-  const placaAntLimpa = mascaraPlaca(filtros.placaAnterior);
-  if (placaAntLimpa) {
-    params.placaAnterior = placaAntLimpa;
-  }
-  if (filtros.tipos.length > 0) {
-    params.tipos = filtros.tipos;
-  }
-  if (filtros.marcaIds.length > 0) {
-    params.marcaIds = filtros.marcaIds.map((m) => Number(m));
-  }
-  if (filtros.modeloIds.length > 0) {
-    params.modeloIds = filtros.modeloIds.map((m) => Number(m));
-  }
-  if (filtros.anosFabricacao.length > 0) {
-    params.anosFabricacao = filtros.anosFabricacao.map((a) => Number(a));
-  }
-  if (filtros.corIds.length > 0) {
-    params.corIds = filtros.corIds.map((c) => Number(c));
-  }
-  if (filtros.situacoes.length > 0) {
-    params.situacoes = filtros.situacoes;
-  }
-  if (filtros.clienteId.trim()) {
-    params.clienteId = Number(filtros.clienteId.trim());
   }
 
   return params;
 }
 
 export const VeiculosPage: React.FC<VeiculosPageProps> = ({
-  iniciarPesquisando = false,
+  iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
+  const [veiculoDrawer, setVeiculoDrawer] = useState<VeiculoItem | null>(null);
 
   const {
     estado,
@@ -166,7 +120,6 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
       ...prev,
       filtrosAplicados: montarParametrosPesquisa(prev.filtrosForm),
       pesquisaAtiva: true,
-      filtrosAbertos: false,
     }));
   };
 
@@ -175,7 +128,7 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
       ...prev,
       filtrosForm: filtrosVazios,
       filtrosAplicados: {},
-      pesquisaAtiva: false,
+      pesquisaAtiva: true,
     }));
   };
 
@@ -193,11 +146,6 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
           tooltip="Clique para visualizar o veículo"
         />
       ),
-    },
-    {
-      field: 'placa',
-      headerName: 'Placa',
-      width: 115,
     },
     {
       field: 'tipo',
@@ -219,6 +167,11 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
         );
       },
     },
+    {
+      field: 'placa',
+      headerName: 'Placa',
+      width: 115,
+    },
     { field: 'marcaNome', headerName: 'Marca', width: 140 },
     { field: 'modeloNome', headerName: 'Modelo', width: 150 },
     {
@@ -230,18 +183,25 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
     },
     { field: 'corNome', headerName: 'Cor', width: 110 },
     {
-      field: 'clientesResumo',
-      headerName: 'Clientes Vinculados',
+      field: 'clientes',
+      headerName: 'Cliente',
       flex: 1,
       minWidth: 200,
-    },
-    {
-      field: 'situacao',
-      headerName: LABEL_SITUACAO,
-      width: 110,
-      renderCell: (params) => (
-        <SituacaoChip situacao={params.value} corInativo="error" />
-      ),
+      renderCell: (params) => {
+        const lista = params.row.clientes || [];
+        if (lista.length === 0) {
+          return TEXTO_PADRAO_VAZIO;
+        }
+        if (lista.length === 1) {
+          return <TextoExpansivel texto={lista[0].nomeRazaoSocial} />;
+        }
+        return (
+          <ChipDrawer
+            label="Ver clientes"
+            onClick={() => setVeiculoDrawer(params.row)}
+          />
+        );
+      },
     },
   ];
 
@@ -258,6 +218,11 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
   }
 
   const textoEmpresaAtiva = formatarEmpresaComCnpj(empresaAtiva);
+
+  let subtituloDrawer: string | undefined = undefined;
+  if (veiculoDrawer) {
+    subtituloDrawer = `Veículo placa ${veiculoDrawer.placa}`;
+  }
 
   return (
     <Box>
@@ -294,36 +259,7 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
         onLimpar={handleLimparFiltros}
       >
         <Grid container spacing={2}>
-          <Grid size={{ xs: 12, sm: 3 }}>
-            <CampoNumero
-              size="small"
-              label="ID"
-              min={1}
-              valor={filtrosForm.id}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, id: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 3 }}>
-            <CampoTexto
-              size="small"
-              label="Placa"
-              valor={filtrosForm.placa}
-              formatador={mascaraPlaca}
-              maxLength={LIMITES_CAMPOS.PLACA}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, placa: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 3 }}>
-            <CampoTexto
-              size="small"
-              label="Placa Anterior"
-              valor={filtrosForm.placaAnterior}
-              formatador={mascaraPlaca}
-              maxLength={LIMITES_CAMPOS.PLACA}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, placaAnterior: val })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 3 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <CampoSelectMultiplo
               size="small"
               label="Tipo de Placa"
@@ -332,54 +268,14 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, tipos: vals })}
             />
           </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <CampoMarcaModelo
-              multiplo
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <CampoTexto
               size="small"
-              marcaIds={filtrosForm.marcaIds}
-              modeloIds={filtrosForm.modeloIds}
-              onChange={({ marcaIds, modeloIds }) => {
-                setFiltrosForm({ ...filtrosForm, marcaIds, modeloIds });
-              }}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoAno
-              multiplo
-              size="small"
-              label="Ano de Fabricação"
-              anoInicio={1990}
-              anoFim={2026}
-              valor={filtrosForm.anosFabricacao}
-              onChange={(vals) => setFiltrosForm({ ...filtrosForm, anosFabricacao: vals })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoCor
-              multiplo
-              size="small"
-              valor={filtrosForm.corIds}
-              onChange={(vals) => setFiltrosForm({ ...filtrosForm, corIds: vals })}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoSelectMultiplo
-              size="small"
-              label={LABEL_SITUACAO}
-              valor={filtrosForm.situacoes}
-              opcoes={dadosIniciais?.situacoes || []}
-              onChange={(vals) => setFiltrosForm({ ...filtrosForm, situacoes: vals })}
-            />
-          </Grid>
-
-          <Grid size={{ xs: 12 }}>
-            <CampoCliente
-              size="small"
-              label="Cliente Vinculado"
-              valor={filtrosForm.clienteId}
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, clienteId: val })}
+              label="Placa"
+              valor={filtrosForm.placa}
+              formatador={mascaraPlaca}
+              maxLength={LIMITES_CAMPOS.PLACA}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, placa: val })}
             />
           </Grid>
         </Grid>
@@ -396,6 +292,14 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
         onPesquisar={handleAplicarFiltros}
         iniciarPesquisando={iniciarPesquisando || pesquisaAtiva}
         reloadTrigger={recarregarChave}
+      />
+
+      <DrawerClientes
+        open={Boolean(veiculoDrawer)}
+        onClose={() => setVeiculoDrawer(null)}
+        titulo="Clientes Vinculados"
+        subtitulo={subtituloDrawer}
+        clientes={veiculoDrawer?.clientes || []}
       />
     </Box>
   );

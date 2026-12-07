@@ -20,6 +20,7 @@ export interface VeiculoItem {
   corNome: string;
   quantidadeClientes: number;
   clientesResumo: string;
+  clientes?: ClienteVinculadoVeiculo[];
   situacao: string;
 }
 

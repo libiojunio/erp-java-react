@@ -57,15 +57,6 @@ public class ClienteService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ClienteListagemResponse> listarPaginado(String termo, String situacao, Pageable pageable) {
-        ClienteFiltroForm filtro = ClienteFiltroForm.builder()
-                .termo(termo)
-                .situacao(situacao)
-                .build();
-        return listarPaginado(filtro, pageable);
-    }
-
-    @Transactional(readOnly = true)
     public List<ClienteListagemResponse> buscarPorNome(String termo, Integer limite) {
         if (termo == null || termo.trim().length() < 3) {
             return List.of();

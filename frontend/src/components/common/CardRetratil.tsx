@@ -126,18 +126,17 @@ export const CardRetratil: React.FC<CardRetratilProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          flexWrap: 'wrap',
           gap: 1,
           mb: margemCabecalho,
           cursor: 'pointer',
           userSelect: 'none',
         }}
       >
-        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, minWidth: 0, flex: 1, wordBreak: 'break-word' }}>
           {titulo}
         </Typography>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
           {acoesVisiveis}
           <Tooltip title={tituloBotao}>
             <IconButton

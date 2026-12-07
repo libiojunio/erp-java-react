@@ -36,6 +36,9 @@ public class ClienteFiltroForm extends PaginacaoFiltroForm {
     @Schema(description = "Nome completo ou Razão Social")
     private String nomeRazaoSocial;
 
+    @Schema(description = "Nome (pesquisa em Nome / Razão Social e Nome Fantasia)")
+    private String nome;
+
     @Schema(description = "Nome Fantasia")
     private String nomeFantasia;
 

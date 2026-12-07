@@ -55,17 +55,6 @@ public class EmpresaService {
     }
 
     @Transactional(readOnly = true)
-    public Page<EmpresaResponse> listar(String filtro, String situacao, Pageable pageable) {
-        log.info("Listando empresas com filtro: '{}', situacao: '{}'", filtro, situacao);
-        SituacaoEmpresaEnum situacaoEnum = null;
-        if (situacao != null && !situacao.trim().isEmpty() && !"TODOS".equalsIgnoreCase(situacao.trim())) {
-            situacaoEnum = SituacaoEmpresaEnum.fromValor(situacao);
-        }
-        return empresaRepository.buscarComFiltros(filtro, situacaoEnum, pageable)
-                .map(this::carregarResponse);
-    }
-
-    @Transactional(readOnly = true)
     public List<EmpresaResponse> listarTodas() {
         return empresaRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "id")).stream()
                 .map(this::carregarResponse)

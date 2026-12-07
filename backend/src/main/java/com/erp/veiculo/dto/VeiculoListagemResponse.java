@@ -7,6 +7,9 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -26,6 +29,10 @@ public class VeiculoListagemResponse {
     private String corNome;
     private Integer quantidadeClientes;
     private String clientesResumo;
+
+    @Builder.Default
+    private List<VeiculoClienteResponse> clientes = new ArrayList<>();
+
     private String situacao;
 
     public static VeiculoListagemResponse fromEntity(Veiculo veiculo) {
@@ -48,20 +55,21 @@ public class VeiculoListagemResponse {
             corNome = veiculo.getCor().getNome();
         }
 
-        int qtdClientes = 0;
-        String resumoClientes = "";
+        List<VeiculoClienteResponse> listaClientes = new ArrayList<>();
         if (veiculo.getClientes() != null) {
-            qtdClientes = veiculo.getClientes().size();
-            resumoClientes = veiculo.getClientes().stream()
-                    .map(vc -> {
-                        if (vc != null && vc.getCliente() != null) {
-                            return vc.getCliente().getNomeRazaoSocial();
-                        }
-                        return null;
-                    })
+            listaClientes = veiculo.getClientes().stream()
+                    .map(VeiculoClienteResponse::fromEntity)
                     .filter(Objects::nonNull)
-                    .collect(Collectors.joining(", "));
+                    .sorted(Comparator.comparing(
+                            VeiculoClienteResponse::getNomeRazaoSocial,
+                            Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+                    .collect(Collectors.toList());
         }
+
+        String resumoClientes = listaClientes.stream()
+                .map(VeiculoClienteResponse::getNomeRazaoSocial)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining(", "));
 
         return VeiculoListagemResponse.builder()
                 .id(veiculo.getId())
@@ -72,8 +80,9 @@ public class VeiculoListagemResponse {
                 .modeloNome(modeloNome)
                 .anoFabricacao(veiculo.getAnoFabricacao())
                 .corNome(corNome)
-                .quantidadeClientes(qtdClientes)
+                .quantidadeClientes(listaClientes.size())
                 .clientesResumo(resumoClientes)
+                .clientes(listaClientes)
                 .situacao(EnumPersistivelUtils.extrairCodigo(veiculo.getSituacao()))
                 .build();
     }
