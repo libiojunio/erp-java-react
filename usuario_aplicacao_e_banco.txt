@@ -1,0 +1,17 @@
+E-mail: admin@erp.com
+Senha: admin123
+
+Usuario banco de dados docker.
+
+Connection Name: ERP Local (ou qualquer nome de sua preferência)
+Connection Type: Basic
+Details:
+Hostname: localhost
+Port: 1521
+Type: Service Name
+Service Name: FREEPDB1
+User Info:
+Authentication Type: Default
+Role: Default
+Username: erp_user
+Password: erp_password123

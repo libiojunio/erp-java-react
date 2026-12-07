@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { SxProps, Theme } from '@mui/material';
 import { CampoTexto } from './CampoTexto';
 
@@ -70,9 +70,52 @@ export const CampoData: React.FC<CampoDataProps> = ({
   fullWidth = true,
   sx,
 }) => {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   let tipoCampo = 'date';
   if (habilitarHora) {
     tipoCampo = 'datetime-local';
+  }
+
+  const handleAbrirSeletorData = () => {
+    if (disabled || visualizando) {
+      return;
+    }
+    const input = inputRef.current;
+    if (!input) {
+      return;
+    }
+    input.focus();
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+      } catch {
+        // Fallback silencioso caso o navegador já tenha aberto o seletor nativo
+      }
+    }
+  };
+
+  let cursorCampo: 'pointer' | 'default' = 'pointer';
+  if (disabled) {
+    cursorCampo = 'default';
+  }
+
+  const estiloCursor = {
+    '& .MuiInputBase-root': {
+      cursor: cursorCampo,
+    },
+    '& input': {
+      cursor: cursorCampo,
+    },
+  };
+
+  let sxFinal: SxProps<Theme> = estiloCursor;
+  if (sx) {
+    if (Array.isArray(sx)) {
+      sxFinal = [estiloCursor, ...sx];
+    } else {
+      sxFinal = [estiloCursor, sx as Exclude<SxProps<Theme>, readonly unknown[]>];
+    }
   }
 
   const valorVisualizacao = formatarDataParaVisualizacao(valor, habilitarHora);
@@ -92,8 +135,16 @@ export const CampoData: React.FC<CampoDataProps> = ({
       helperText={helperText}
       error={error}
       fullWidth={fullWidth}
-      slotProps={{ inputLabel: { shrink: true } }}
-      sx={sx}
+      slotProps={{
+        inputLabel: { shrink: true },
+        input: {
+          onClick: handleAbrirSeletorData,
+        },
+        htmlInput: {
+          ref: inputRef,
+        },
+      }}
+      sx={sxFinal}
     />
   );
 };
