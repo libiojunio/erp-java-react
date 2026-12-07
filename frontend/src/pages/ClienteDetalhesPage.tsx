@@ -314,12 +314,12 @@ export const ClienteDetalhesPage: React.FC = () => {
     }
     if (formData.tipoPessoa === TipoPessoaEnum.PF) {
       const docLimpo = limparDigitos(formData.documento);
-      if (docLimpo.length !== 11 || !validarCpf(docLimpo)) {
+      if (docLimpo.length > 0 && (docLimpo.length !== 11 || !validarCpf(docLimpo))) {
         return false;
       }
     } else {
       const cnpjLimpo = limparCnpjAlfanumerico(formData.documento);
-      if (cnpjLimpo.length !== 14 || !validarCnpj(cnpjLimpo)) {
+      if (cnpjLimpo.length > 0 && (cnpjLimpo.length !== 14 || !validarCnpj(cnpjLimpo))) {
         return false;
       }
     }
@@ -334,7 +334,6 @@ export const ClienteDetalhesPage: React.FC = () => {
         if (
           !end.cep.trim() ||
           !end.logradouro.trim() ||
-          !end.numero.trim() ||
           !end.bairro.trim() ||
           !end.cidade.trim() ||
           !end.uf.trim()
@@ -366,7 +365,7 @@ export const ClienteDetalhesPage: React.FC = () => {
 
       const payload = {
         tipoPessoa: formData.tipoPessoa,
-        documento: documentoLimpo,
+        documento: documentoLimpo || null,
         nomeRazaoSocial: formData.nomeRazaoSocial.trim(),
         nomeFantasia: formData.nomeFantasia.trim() || null,
         inscricaoEstadual: formData.inscricaoEstadual.trim() || null,
@@ -802,7 +801,6 @@ export const ClienteDetalhesPage: React.FC = () => {
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CampoTexto
                   visualizando={isVisualizacao}
-                  required
                   label={labelDocumento}
                   valor={formData.documento}
                   formatador={formatadorDocumento}

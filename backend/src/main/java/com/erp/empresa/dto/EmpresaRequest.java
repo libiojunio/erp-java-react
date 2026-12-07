@@ -23,7 +23,6 @@ public class EmpresaRequest {
     @Schema(example = "Bebidas & Cia")
     private String nomeFantasia;
 
-    @NotBlank(message = "O CNPJ é obrigatório")
     @Schema(example = "12.345.678/0001-95 ou apenas números")
     private String cnpj;
 

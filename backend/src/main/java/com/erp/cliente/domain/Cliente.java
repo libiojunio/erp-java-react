@@ -31,7 +31,7 @@ public class Cliente extends AuditableEntity {
     @Column(name = "tipo_pessoa", nullable = false, columnDefinition = "NUMBER(3)")
     private TipoPessoaEnum tipoPessoa; // 1=PF, 2=PJ
 
-    @Column(nullable = false, length = 14)
+    @Column(length = 14)
     private String documento;
 
     @Column(name = "nome_razao_social", nullable = false, length = 255)

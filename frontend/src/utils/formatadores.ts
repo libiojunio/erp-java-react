@@ -50,6 +50,9 @@ export function formatarEmpresaComCnpj(
   }
   const nome = obterNomeExibicaoEmpresa(empresa);
   const cnpjFormatado = formatarCnpj(empresa.cnpj || '');
+  if (!cnpjFormatado) {
+    return nome;
+  }
   return `${nome} (CNPJ: ${cnpjFormatado})`;
 }
 

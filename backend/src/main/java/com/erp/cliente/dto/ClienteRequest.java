@@ -22,7 +22,6 @@ public class ClienteRequest {
     @Pattern(regexp = "^(PF|PJ|1|2)$", message = "Tipo de pessoa deve ser PF (1) ou PJ (2)")
     private String tipoPessoa;
 
-    @NotBlank(message = "O documento (CPF ou CNPJ) é obrigatório")
     private String documento;
 
     @NotBlank(message = "O nome ou razão social é obrigatório")

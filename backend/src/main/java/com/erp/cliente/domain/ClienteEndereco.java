@@ -36,7 +36,7 @@ public class ClienteEndereco extends AuditableEntity {
     @Column(nullable = false, length = 255)
     private String logradouro;
 
-    @Column(nullable = false, length = 50)
+    @Column(length = 50)
     private String numero;
 
     @Column(length = 100)

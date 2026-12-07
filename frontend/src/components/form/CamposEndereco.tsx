@@ -143,7 +143,6 @@ export const CamposEndereco = <T extends EnderecoDados>({
       <Grid size={{ xs: 12, sm: smNumeroBairro }} sx={{ order: ordemNumero }}>
         <CampoTexto
           visualizando={visualizando}
-          required={obrigatorio}
           size={size}
           label="Número"
           valor={endereco.numero}

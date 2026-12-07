@@ -130,4 +130,29 @@ class EmpresaServiceTest {
         verify(empresaRepository, times(1)).delete(emp);
         verify(arquivoService, times(1)).deletar(50L);
     }
+
+    @Test
+    @DisplayName("Deve cadastrar empresa sem CNPJ quando opcional")
+    void deveCadastrarEmpresaSemCnpj() {
+        EmpresaRequest request = EmpresaRequest.builder()
+                .razaoSocial("EMPRESA SEM CNPJ LTDA")
+                .cnpj("")
+                .build();
+
+        Empresa empresaSalva = Empresa.builder()
+                .id(2L)
+                .razaoSocial("EMPRESA SEM CNPJ LTDA")
+                .cnpj(null)
+                .situacao(SituacaoEmpresaEnum.ATIVO)
+                .build();
+
+        when(empresaRepository.save(any(Empresa.class))).thenReturn(empresaSalva);
+
+        EmpresaResponse response = empresaService.criar(request);
+
+        assertNotNull(response);
+        assertEquals("EMPRESA SEM CNPJ LTDA", response.getRazaoSocial());
+        assertNull(response.getCnpj());
+        verify(empresaRepository, never()).existsByCnpj(anyString());
+    }
 }

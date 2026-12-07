@@ -190,4 +190,38 @@ class ClienteServiceTest {
         BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
         assertTrue(ex.getMessage().contains("pelo menos 10 dígitos"));
     }
+
+    @Test
+    @DisplayName("Deve cadastrar cliente PF sem CPF e sem número no endereço quando opcionais")
+    void deveCadastrarClienteSemDocumentoENumero() {
+        ClienteRequest request = ClienteRequest.builder()
+                .tipoPessoa("PF")
+                .documento(null)
+                .nomeRazaoSocial("CLIENTE SEM DOCUMENTO")
+                .enderecos(List.of(
+                        ClienteEnderecoDto.builder()
+                                .tipo("PRINCIPAL")
+                                .cep("01310100")
+                                .logradouro("Av Paulista")
+                                .numero(null)
+                                .bairro("Bela Vista")
+                                .cidade("São Paulo")
+                                .uf("SP")
+                                .build()
+                ))
+                .build();
+
+        when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
+            Cliente c = invocation.getArgument(0);
+            c.setId(20L);
+            return c;
+        });
+
+        ClienteResponse response = clienteService.criar(request);
+
+        assertNotNull(response);
+        assertEquals(20L, response.getId());
+        assertNull(response.getDocumento());
+        verify(clienteRepository, never()).existsByEmpresaIdAndDocumento(any(), any());
+    }
 }

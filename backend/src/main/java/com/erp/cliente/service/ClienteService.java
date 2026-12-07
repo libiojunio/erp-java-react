@@ -89,6 +89,10 @@ public class ClienteService {
 
         TipoPessoaEnum tipoPessoaEnum = TipoPessoaEnum.fromValor(request.getTipoPessoa());
         String docLimpo = normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
+        String docPersistir = null;
+        if (!docLimpo.isEmpty()) {
+            docPersistir = docLimpo;
+        }
 
         String nomeFantasia = null;
         if (request.getNomeFantasia() != null) {
@@ -113,7 +117,7 @@ public class ClienteService {
         Cliente cliente = Cliente.builder()
                 .empresaId(empresaId)
                 .tipoPessoa(tipoPessoaEnum)
-                .documento(docLimpo)
+                .documento(docPersistir)
                 .nomeRazaoSocial(request.getNomeRazaoSocial().trim())
                 .nomeFantasia(nomeFantasia)
                 .inscricaoEstadual(inscricaoEstadual)
@@ -157,9 +161,13 @@ public class ClienteService {
 
         TipoPessoaEnum tipoPessoaEnum = TipoPessoaEnum.fromValor(request.getTipoPessoa());
         String docLimpo = normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
+        String docPersistir = null;
+        if (!docLimpo.isEmpty()) {
+            docPersistir = docLimpo;
+        }
 
         cliente.setTipoPessoa(tipoPessoaEnum);
-        cliente.setDocumento(docLimpo);
+        cliente.setDocumento(docPersistir);
         cliente.setNomeRazaoSocial(request.getNomeRazaoSocial().trim());
 
         if (request.getNomeFantasia() != null) {
@@ -298,26 +306,28 @@ public class ClienteService {
         String docLimpo = normalizarDocumento(request.getDocumento(), tipo);
 
         if (TipoPessoaEnum.PF.equals(tipo)) {
-            if (docLimpo.length() != 11 || !CpfValidator.isValid(docLimpo)) {
+            if (!docLimpo.isEmpty() && (docLimpo.length() != 11 || !CpfValidator.isValid(docLimpo))) {
                 throw new BusinessException("CPF informado é inválido: " + request.getDocumento());
             }
             if (request.getDataNascimento() != null && request.getDataNascimento().isAfter(LocalDate.now())) {
                 throw new BusinessException("Data de nascimento não pode ser no futuro");
             }
         } else if (TipoPessoaEnum.PJ.equals(tipo)) {
-            if (docLimpo.length() != 14 || !CnpjValidator.isValid(docLimpo)) {
+            if (!docLimpo.isEmpty() && (docLimpo.length() != 14 || !CnpjValidator.isValid(docLimpo))) {
                 throw new BusinessException("CNPJ informado é inválido: " + request.getDocumento());
             }
         }
 
-        // Unicidade na empresa
-        if (clienteId == null) {
-            if (clienteRepository.existsByEmpresaIdAndDocumento(empresaId, docLimpo)) {
-                throw new BusinessException("Já existe um cliente cadastrado com este documento (" + request.getDocumento() + ") nesta empresa.");
-            }
-        } else {
-            if (clienteRepository.existsByEmpresaIdAndDocumentoAndIdNot(empresaId, docLimpo, clienteId)) {
-                throw new BusinessException("Já existe outro cliente cadastrado com este documento (" + request.getDocumento() + ") nesta empresa.");
+        // Unicidade na empresa (apenas quando documento foi informado)
+        if (!docLimpo.isEmpty()) {
+            if (clienteId == null) {
+                if (clienteRepository.existsByEmpresaIdAndDocumento(empresaId, docLimpo)) {
+                    throw new BusinessException("Já existe um cliente cadastrado com este documento (" + request.getDocumento() + ") nesta empresa.");
+                }
+            } else {
+                if (clienteRepository.existsByEmpresaIdAndDocumentoAndIdNot(empresaId, docLimpo, clienteId)) {
+                    throw new BusinessException("Já existe outro cliente cadastrado com este documento (" + request.getDocumento() + ") nesta empresa.");
+                }
             }
         }
 

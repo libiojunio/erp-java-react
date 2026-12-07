@@ -154,7 +154,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
     mutationFn: async () => {
       const payload = {
         ...formData,
-        cnpj: limparCnpjAlfanumerico(formData.cnpj),
+        cnpj: limparCnpjAlfanumerico(formData.cnpj) || null,
         cep: limparDigitos(formData.cep),
       };
 
@@ -244,7 +244,10 @@ export const EmpresaDetalhesPage: React.FC = () => {
     helperCnpj = 'CNPJ inválido';
   }
 
-  let desabilitarSalvar = salvarMutation.isPending || !formData.razaoSocial.trim() || !formData.cnpj.trim() || cnpjInvalido;
+  const cnpjLimpo = limparCnpjAlfanumerico(formData.cnpj);
+  const cnpjPreenchidoInvalido = cnpjLimpo.length > 0 && (cnpjLimpo.length !== 14 || !validarCnpj(cnpjLimpo));
+
+  let desabilitarSalvar = salvarMutation.isPending || !formData.razaoSocial.trim() || cnpjPreenchidoInvalido;
   if (isEdicao && !isModified) {
     desabilitarSalvar = true;
   }
@@ -338,7 +341,6 @@ export const EmpresaDetalhesPage: React.FC = () => {
           <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
               visualizando={isVisualizacao}
-              required
               label={LABEL_CNPJ}
               placeholder="00.000.000/0000-00"
               valor={formData.cnpj}

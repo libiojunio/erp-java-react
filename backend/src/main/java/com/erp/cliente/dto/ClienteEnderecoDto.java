@@ -27,7 +27,6 @@ public class ClienteEnderecoDto {
     @NotBlank(message = "O logradouro é obrigatório")
     private String logradouro;
 
-    @NotBlank(message = "O número é obrigatório")
     private String numero;
 
     private String complemento;
@@ -71,12 +70,17 @@ public class ClienteEnderecoDto {
 
         UfEnum ufEnum = UfEnum.fromValor(this.uf);
 
+        String numeroNormalizado = null;
+        if (this.numero != null && !this.numero.trim().isEmpty()) {
+            numeroNormalizado = this.numero.trim();
+        }
+
         return ClienteEndereco.builder()
                 .id(this.id)
                 .tipo(tipoEnum)
                 .cep(cepLimpo)
                 .logradouro(this.logradouro)
-                .numero(this.numero)
+                .numero(numeroNormalizado)
                 .complemento(this.complemento)
                 .bairro(this.bairro)
                 .cidade(this.cidade)

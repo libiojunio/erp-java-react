@@ -25,7 +25,7 @@ public class Empresa extends AuditableEntity {
     @Column(name = "nome_fantasia")
     private String nomeFantasia;
 
-    @Column(name = "cnpj", nullable = false, unique = true, length = 14)
+    @Column(name = "cnpj", unique = true, length = 14)
     private String cnpj;
 
     @Column(name = "inscricao_estadual", length = 30)

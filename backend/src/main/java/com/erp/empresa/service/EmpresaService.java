@@ -82,13 +82,16 @@ public class EmpresaService {
     @Transactional
     public EmpresaResponse criar(EmpresaRequest request) {
         String cnpjLimpo = normalizarCnpj(request.getCnpj());
+        String cnpjPersistir = null;
 
-        if (!CnpjValidator.isValido(cnpjLimpo)) {
-            throw new BusinessException("O CNPJ informado é inválido");
-        }
-
-        if (empresaRepository.existsByCnpj(cnpjLimpo)) {
-            throw new BusinessException("Já existe uma empresa cadastrada com o CNPJ informado");
+        if (!cnpjLimpo.isEmpty()) {
+            if (!CnpjValidator.isValido(cnpjLimpo)) {
+                throw new BusinessException("O CNPJ informado é inválido");
+            }
+            if (empresaRepository.existsByCnpj(cnpjLimpo)) {
+                throw new BusinessException("Já existe uma empresa cadastrada com o CNPJ informado");
+            }
+            cnpjPersistir = cnpjLimpo;
         }
 
         String nomeFantasia = null;
@@ -106,7 +109,7 @@ public class EmpresaService {
         Empresa empresa = Empresa.builder()
                 .razaoSocial(request.getRazaoSocial().trim())
                 .nomeFantasia(nomeFantasia)
-                .cnpj(cnpjLimpo)
+                .cnpj(cnpjPersistir)
                 .inscricaoEstadual(request.getInscricaoEstadual())
                 .cep(cep)
                 .logradouro(request.getLogradouro())
@@ -138,13 +141,16 @@ public class EmpresaService {
         }
 
         String cnpjLimpo = normalizarCnpj(request.getCnpj());
+        String cnpjPersistir = null;
 
-        if (!CnpjValidator.isValido(cnpjLimpo)) {
-            throw new BusinessException("O CNPJ informado é inválido");
-        }
-
-        if (empresaRepository.existsByCnpjAndIdNot(cnpjLimpo, id)) {
-            throw new BusinessException("Outra empresa já está cadastrada com este CNPJ");
+        if (!cnpjLimpo.isEmpty()) {
+            if (!CnpjValidator.isValido(cnpjLimpo)) {
+                throw new BusinessException("O CNPJ informado é inválido");
+            }
+            if (empresaRepository.existsByCnpjAndIdNot(cnpjLimpo, id)) {
+                throw new BusinessException("Outra empresa já está cadastrada com este CNPJ");
+            }
+            cnpjPersistir = cnpjLimpo;
         }
 
         empresa.setRazaoSocial(request.getRazaoSocial().trim());
@@ -155,7 +161,7 @@ public class EmpresaService {
             empresa.setNomeFantasia(null);
         }
 
-        empresa.setCnpj(cnpjLimpo);
+        empresa.setCnpj(cnpjPersistir);
         empresa.setInscricaoEstadual(request.getInscricaoEstadual());
 
         if (request.getCep() != null) {

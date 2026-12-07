@@ -83,18 +83,26 @@ export const ActiveCompanySelector: React.FC = () => {
     valorSelecionado = empresaAtiva.id;
   }
 
-  let itensSelect: React.ReactNode = listaParaExibir.map((emp) => (
-    <MenuItem key={emp.id} value={emp.id}>
-      <Box>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          {obterNomeExibicaoEmpresa(emp)}
-        </Typography>
+  let itensSelect: React.ReactNode = listaParaExibir.map((emp) => {
+    let subtituloCnpj: React.ReactNode = null;
+    if (emp.cnpj) {
+      subtituloCnpj = (
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           CNPJ: {mascaraCnpj(emp.cnpj)}
         </Typography>
-      </Box>
-    </MenuItem>
-  ));
+      );
+    }
+    return (
+      <MenuItem key={emp.id} value={emp.id}>
+        <Box>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {obterNomeExibicaoEmpresa(emp)}
+          </Typography>
+          {subtituloCnpj}
+        </Box>
+      </MenuItem>
+    );
+  });
 
   if (carregandoLista) {
     itensSelect = (
