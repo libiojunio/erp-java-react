@@ -19,7 +19,8 @@ import { Render } from '../common/Render';
 import { PaginationModel } from '../../types/comum';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import { api } from '../../services/api';
-import { LABEL_PESQUISAR } from '../../constants/textos';
+import { LABEL_PESQUISAR, TEXTO_PADRAO_VAZIO } from '../../constants/textos';
+import { valorOuPadrao } from '../../utils/formatadores';
 
 export interface AppDataTableProps<T extends GridValidRowModel = any> {
   fetchUrl?: string;
@@ -45,6 +46,7 @@ export interface AppDataTableProps<T extends GridValidRowModel = any> {
   onPesquisar?: (termo?: string) => void;
 
   iniciarPesquisando?: boolean;
+  textoPadraoVazio?: string;
 
   reloadTrigger?: any;
   onDataLoaded?: (data: any) => void;
@@ -99,6 +101,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
   extraParams,
   onPesquisar,
   iniciarPesquisando = true,
+  textoPadraoVazio = TEXTO_PADRAO_VAZIO,
   reloadTrigger,
   onDataLoaded,
 }: AppDataTableProps<T>) => {
@@ -265,6 +268,26 @@ export const AppDataTable = <T extends GridValidRowModel>({
     return rowsExibidas.length;
   }, [fetchUrl, queryResponse, rowsResolvidas.length, externalRowCount, rowsExibidas.length]);
 
+  const columnsPadronizadas = useMemo<GridColDef<T>[]>(() => {
+    return columns.map((col) => {
+      if (col.renderCell) {
+        return col;
+      }
+
+      const formatterOriginal = col.valueFormatter;
+      return {
+        ...col,
+        valueFormatter: (value, row, column, apiRef) => {
+          if (formatterOriginal) {
+            const formatado = formatterOriginal(value, row, column, apiRef);
+            return valorOuPadrao(formatado as string | number | null | undefined, textoPadraoVazio);
+          }
+          return valorOuPadrao(value as string | number | null | undefined, textoPadraoVazio);
+        },
+      };
+    });
+  }, [columns, textoPadraoVazio]);
+
   let isLoadingTotal = Boolean(externalLoading);
   if (fetchUrl) {
     isLoadingTotal = Boolean(queryLoading || queryFetching);
@@ -288,7 +311,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
       <DataGrid
         autoHeight
         rows={rowsExibidas}
-        columns={columns}
+        columns={columnsPadronizadas}
         loading={isLoadingTotal}
         localeText={dataGridPtBR}
         paginationMode={paginationMode}

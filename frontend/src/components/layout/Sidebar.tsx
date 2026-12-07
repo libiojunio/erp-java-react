@@ -13,6 +13,7 @@ import {
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
 import BusinessIcon from '@mui/icons-material/Business';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 const drawerWidth = 240;
@@ -30,6 +31,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
     { text: 'Clientes', icon: <PeopleIcon />, path: '/clientes' },
     { text: 'Empresas', icon: <BusinessIcon />, path: '/empresas' },
+    { text: 'Veículos', icon: <DirectionsCarIcon />, path: '/veiculos' },
   ];
 
   let larguraDrawer = 0;

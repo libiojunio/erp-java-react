@@ -66,6 +66,26 @@ public class ClienteService {
     }
 
     @Transactional(readOnly = true)
+    public List<ClienteListagemResponse> buscarPorNome(String termo, Integer limite) {
+        if (termo == null || termo.trim().length() < 3) {
+            return List.of();
+        }
+        int limiteEfetivo = 50;
+        if (limite != null && limite > 0 && limite < 50) {
+            limiteEfetivo = limite;
+        }
+        Long empresaId = obterEmpresaAtivaId();
+        return clienteRepository.buscarAtivosPorNome(
+                        empresaId,
+                        SituacaoClienteEnum.ATIVO,
+                        termo.trim(),
+                        org.springframework.data.domain.PageRequest.of(0, limiteEfetivo))
+                .stream()
+                .map(ClienteListagemResponse::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public List<ClienteResponse> listarTodos() {
         Long empresaId = obterEmpresaAtivaId();
         return clienteRepository.findByEmpresaIdOrderByIdDesc(empresaId).stream()

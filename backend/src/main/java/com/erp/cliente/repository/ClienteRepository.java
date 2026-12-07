@@ -46,6 +46,17 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
     List<String> buscarTodasCidadesDistintas();
 
     @Query("SELECT c FROM Cliente c WHERE c.empresaId = :empresaId " +
+           "AND c.situacao = :situacao " +
+           "AND (LOWER(c.nomeRazaoSocial) LIKE LOWER(CONCAT('%', :termo, '%')) " +
+           "     OR (c.nomeFantasia IS NOT NULL AND LOWER(c.nomeFantasia) LIKE LOWER(CONCAT('%', :termo, '%')))) " +
+           "ORDER BY c.nomeRazaoSocial ASC")
+    List<Cliente> buscarAtivosPorNome(
+            @Param("empresaId") Long empresaId,
+            @Param("situacao") SituacaoClienteEnum situacao,
+            @Param("termo") String termo,
+            Pageable pageable);
+
+    @Query("SELECT c FROM Cliente c WHERE c.empresaId = :empresaId " +
            "AND (:situacao IS NULL OR c.situacao = :situacao) " +
            "AND (:termo IS NULL OR :termo = '' " +
            "     OR LOWER(c.nomeRazaoSocial) LIKE LOWER(CONCAT('%', :termo, '%')) " +

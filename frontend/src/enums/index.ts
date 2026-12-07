@@ -10,3 +10,4 @@ export * from './TipoEnderecoEnum';
 export * from './TipoContatoEnum';
 export * from './PerfilEnum';
 export * from './SeveridadeAlertaEnum';
+export * from './TipoPlacaEnum';

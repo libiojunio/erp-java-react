@@ -18,6 +18,7 @@ interface CampoCidadeBaseProps {
   helperText?: React.ReactNode;
   error?: boolean;
   fullWidth?: boolean;
+  focarBuscaAoAbrir?: boolean;
   alturaMaximaMenu?: number;
   sx?: SxProps<Theme>;
 }
@@ -51,6 +52,7 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
     helperText,
     error = false,
     fullWidth = true,
+    focarBuscaAoAbrir = true,
     alturaMaximaMenu,
     sx,
   } = props;
@@ -130,6 +132,7 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
         helperText={helperText}
         error={error}
         fullWidth={fullWidth}
+        focarBuscaAoAbrir={focarBuscaAoAbrir}
         alturaMaximaMenu={alturaMaximaMenu}
         onOpen={carregarCidadesSobDemanda}
         carregando={carregandoLista}

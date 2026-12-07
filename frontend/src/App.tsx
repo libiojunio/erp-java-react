@@ -8,6 +8,8 @@ import { ClientesPage } from './pages/ClientesPage';
 import { ClienteDetalhesPage } from './pages/ClienteDetalhesPage';
 import { EmpresasPage } from './pages/EmpresasPage';
 import { EmpresaDetalhesPage } from './pages/EmpresaDetalhesPage';
+import { VeiculosPage } from './pages/VeiculosPage';
+import { VeiculoDetalhesPage } from './pages/VeiculoDetalhesPage';
 import { PerfilEnum } from './enums/PerfilEnum';
 
 export const App: React.FC = () => {
@@ -29,6 +31,12 @@ export const App: React.FC = () => {
         <Route path="clientes/novo" element={<ClienteDetalhesPage />} />
         <Route path="clientes/visualizar/:id" element={<ClienteDetalhesPage />} />
         <Route path="clientes/editar/:id" element={<ClienteDetalhesPage />} />
+
+        {/* Rotas de Veículos */}
+        <Route path="veiculos" element={<VeiculosPage />} />
+        <Route path="veiculos/novo" element={<VeiculoDetalhesPage />} />
+        <Route path="veiculos/visualizar/:id" element={<VeiculoDetalhesPage />} />
+        <Route path="veiculos/editar/:id" element={<VeiculoDetalhesPage />} />
 
         {/* Rotas de Empresas (Restritas a Administradores) */}
         <Route

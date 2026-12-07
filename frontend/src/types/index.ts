@@ -3,3 +3,4 @@ export * from './auth';
 export * from './arquivo';
 export * from './cliente';
 export * from './empresa';
+export * from './veiculo';

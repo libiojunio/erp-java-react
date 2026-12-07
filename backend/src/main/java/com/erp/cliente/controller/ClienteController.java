@@ -43,6 +43,15 @@ public class ClienteController {
         return ResponseEntity.ok(ApiResponse.sucesso(dadosIniciais));
     }
 
+    @GetMapping("/buscar")
+    @Operation(summary = "Busca clientes ativos por nome (mínimo 3 caracteres, máximo 50 registros)")
+    public ResponseEntity<ApiResponse<List<ClienteListagemResponse>>> buscarPorNome(
+            @RequestParam(required = false) String termo,
+            @RequestParam(required = false, defaultValue = "50") Integer limite) {
+        List<ClienteListagemResponse> clientes = clienteService.buscarPorNome(termo, limite);
+        return ResponseEntity.ok(ApiResponse.sucesso(clientes));
+    }
+
     @GetMapping("/todos")
     @Operation(summary = "Lista todos os clientes da empresa ativa sem paginação")
     public ResponseEntity<ApiResponse<List<ClienteResponse>>> listarTodos() {

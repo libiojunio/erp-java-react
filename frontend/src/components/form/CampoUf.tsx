@@ -14,6 +14,7 @@ interface CampoUfBaseProps {
   error?: boolean;
   fullWidth?: boolean;
   exibirDescricaoNaVisualizacao?: boolean;
+  focarBuscaAoAbrir?: boolean;
   alturaMaximaMenu?: number;
   sx?: SxProps<Theme>;
 }
@@ -47,6 +48,7 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
     error = false,
     fullWidth = true,
     exibirDescricaoNaVisualizacao = true,
+    focarBuscaAoAbrir = true,
     alturaMaximaMenu,
     sx,
   } = props;
@@ -132,6 +134,7 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
         helperText={helperText}
         error={error}
         fullWidth={fullWidth}
+        focarBuscaAoAbrir={focarBuscaAoAbrir}
         alturaMaximaMenu={alturaMaximaMenu}
         onOpen={carregarUfsSobDemanda}
         carregando={carregandoLista}

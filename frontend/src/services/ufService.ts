@@ -83,3 +83,52 @@ export async function listarUfs(): Promise<OpcaoCampoSelect[]> {
 
   return requisicaoEmAndamento;
 }
+
+/**
+ * Cria um gerenciador de cache permanente (memória + localStorage) para listas auxiliares estáticas.
+ */
+export function criarBuscadorListaCachePermanente(endpoint: string, chaveStorage: string) {
+  let cacheMemoria: OpcaoCampoSelect[] | null = null;
+  let promessaEmAndamento: Promise<OpcaoCampoSelect[]> | null = null;
+
+  const obterEmCache = (): OpcaoCampoSelect[] | null => {
+    if (cacheMemoria !== null) {
+      return cacheMemoria;
+    }
+    const doStorage = lerOpcoesLocalStorage(chaveStorage);
+    if (doStorage) {
+      cacheMemoria = doStorage;
+      return doStorage;
+    }
+    return null;
+  };
+
+  const listar = async (): Promise<OpcaoCampoSelect[]> => {
+    const emCache = obterEmCache();
+    if (emCache !== null) {
+      return emCache;
+    }
+    if (promessaEmAndamento !== null) {
+      return promessaEmAndamento;
+    }
+
+    promessaEmAndamento = api
+      .get<ApiResponse<OpcaoCampoSelect[]>>(endpoint)
+      .then((response) => {
+        const dados = response.data?.dados;
+        if (Array.isArray(dados) && dados.length > 0) {
+          cacheMemoria = dados;
+          salvarOpcoesLocalStorage(chaveStorage, dados);
+          return dados;
+        }
+        return [];
+      })
+      .finally(() => {
+        promessaEmAndamento = null;
+      });
+
+    return promessaEmAndamento;
+  };
+
+  return { obterEmCache, listar };
+}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import {
   FormControl,
   InputLabel,
@@ -43,6 +43,7 @@ export interface CampoSelectMultiploProps {
   fullWidth?: boolean;
   alturaMaximaMenu?: number;
   habilitarBusca?: boolean;
+  focarBuscaAoAbrir?: boolean;
   placeholderBusca?: string;
   limiteOpcoesVisiveis?: number;
   onOpen?: () => void;
@@ -65,6 +66,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   fullWidth = true,
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
   habilitarBusca = true,
+  focarBuscaAoAbrir = true,
   placeholderBusca = 'Buscar...',
   limiteOpcoesVisiveis = 150,
   onOpen,
@@ -74,6 +76,13 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
   const termoNormalizado = useMemo(() => normalizarTextoBusca(termoBusca), [termoBusca]);
+  const buscaInputRef = useRef<HTMLInputElement | null>(null);
+
+  const focarBusca = useCallback(() => {
+    if (focarBuscaAoAbrir && buscaInputRef.current) {
+      buscaInputRef.current.focus({ preventScroll: true });
+    }
+  }, [focarBuscaAoAbrir]);
 
   const valoresString = valor.map((v) => String(v));
 
@@ -152,6 +161,8 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         valor={termoBusca}
         onChange={setTermoBusca}
         placeholder={placeholderBusca}
+        focarAoAbrir={focarBuscaAoAbrir}
+        inputRef={buscaInputRef}
       />
     );
   }
@@ -233,7 +244,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         }}
         input={<OutlinedInput label={label} />}
         renderValue={renderValoresSelecionados}
-        MenuProps={criarMenuPropsSelect(alturaMaximaMenu)}
+        MenuProps={criarMenuPropsSelect(alturaMaximaMenu, focarBusca)}
       >
         {itemBusca}
         {itemCarregando}

@@ -7,6 +7,7 @@ export const LIMITES_CAMPOS = {
   TELEFONE: 15,
   TELEFONE_MIN_DIGITOS: 10,
   CELULAR: 15,
+  PLACA: 7,
   EMAIL: 100,
   INSCRICAO_ESTADUAL: 30,
   RAZAO_SOCIAL: 255,
@@ -144,6 +145,31 @@ export function telefoneValido(
     return true;
   }
   return digits.length >= minDigitos;
+}
+
+/**
+ * Máscara para placa de veículo sem hífen e em maiúsculas (máximo 7 caracteres alfanuméricos).
+ */
+export function mascaraPlaca(valor?: string | null): string {
+  return limparAlfanumerico(valor).slice(0, LIMITES_CAMPOS.PLACA);
+}
+
+/**
+ * Identifica se a placa segue o padrão ANTIGO (ABC1234) ou MERCOSUL (ABC1D23).
+ */
+export function identificarTipoPlaca(placa?: string | null): 'ANTIGO' | 'MERCOSUL' | '' {
+  const limpa = mascaraPlaca(placa);
+  if (/^[A-Z]{3}[0-9]{4}$/.test(limpa)) {
+    return 'ANTIGO';
+  }
+  if (/^[A-Z]{3}[0-9][A-Z][0-9]{2}$/.test(limpa)) {
+    return 'MERCOSUL';
+  }
+  return '';
+}
+
+export function placaValida(placa?: string | null): boolean {
+  return identificarTipoPlaca(placa) !== '';
 }
 
 /**

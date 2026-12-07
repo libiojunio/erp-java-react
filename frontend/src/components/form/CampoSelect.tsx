@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   TextField,
   MenuItem,
@@ -20,11 +20,19 @@ export const ALTURA_MAXIMA_MENU_SELECT = 500;
 
 export function criarMenuPropsSelect(
   alturaMaxima: number = ALTURA_MAXIMA_MENU_SELECT,
+  onMenuEntered?: () => void,
 ): Partial<MenuProps> {
   return {
     autoFocus: false,
     MenuListProps: {
       autoFocusItem: false,
+    },
+    TransitionProps: {
+      onEntered: () => {
+        if (onMenuEntered) {
+          onMenuEntered();
+        }
+      },
     },
     slotProps: {
       paper: {
@@ -60,13 +68,44 @@ export interface CampoBuscaMenuSelectProps {
   valor: string;
   onChange: (novoValor: string) => void;
   placeholder?: string;
+  focarAoAbrir?: boolean;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 export const CampoBuscaMenuSelect: React.FC<CampoBuscaMenuSelectProps> = ({
   valor,
   onChange,
   placeholder = 'Buscar...',
+  focarAoAbrir = true,
+  inputRef,
 }) => {
+  const internalRef = useRef<HTMLInputElement | null>(null);
+  const effectiveRef = inputRef || internalRef;
+
+  const focarInput = useCallback(() => {
+    if (!focarAoAbrir || !effectiveRef.current) {
+      return;
+    }
+    effectiveRef.current.focus({ preventScroll: true });
+  }, [focarAoAbrir, effectiveRef]);
+
+  useEffect(() => {
+    if (!focarAoAbrir) {
+      return;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      focarInput();
+    });
+    const timerId = window.setTimeout(() => {
+      focarInput();
+    }, 50);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [focarAoAbrir, focarInput]);
+
   let botaoLimpar: React.ReactNode = null;
   if (valor) {
     botaoLimpar = (
@@ -77,6 +116,7 @@ export const CampoBuscaMenuSelect: React.FC<CampoBuscaMenuSelectProps> = ({
           onClick={(e) => {
             e.stopPropagation();
             onChange('');
+            focarInput();
           }}
         >
           <ClearIcon fontSize="small" />
@@ -104,9 +144,10 @@ export const CampoBuscaMenuSelect: React.FC<CampoBuscaMenuSelectProps> = ({
       }}
     >
       <TextField
+        inputRef={effectiveRef}
         size="small"
         fullWidth
-        autoFocus
+        autoFocus={focarAoAbrir}
         placeholder={placeholder}
         value={valor}
         onChange={(e) => {
@@ -158,6 +199,7 @@ export const ItemLimiteResultadosMenuSelect: React.FC<{
 export interface OpcaoCampoSelect {
   valor: string | number;
   descricao: string;
+  disabled?: boolean;
 }
 
 export interface CampoSelectProps {
@@ -176,6 +218,12 @@ export interface CampoSelectProps {
   exibirDescricaoNaVisualizacao?: boolean;
   alturaMaximaMenu?: number;
   habilitarBusca?: boolean;
+  focarBuscaAoAbrir?: boolean;
+  sempreExibirBusca?: boolean;
+  filtrarLocalmente?: boolean;
+  termoMinimoBusca?: number;
+  textoInstrucaoBusca?: string;
+  onTermoBuscaChange?: (novoTermo: string) => void;
   placeholderBusca?: string;
   limiteOpcoesVisiveis?: number;
   onOpen?: () => void;
@@ -199,6 +247,12 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   exibirDescricaoNaVisualizacao = false,
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
   habilitarBusca = true,
+  focarBuscaAoAbrir = true,
+  sempreExibirBusca = false,
+  filtrarLocalmente = true,
+  termoMinimoBusca = 0,
+  textoInstrucaoBusca,
+  onTermoBuscaChange,
   placeholderBusca = 'Buscar...',
   limiteOpcoesVisiveis = 150,
   onOpen,
@@ -208,6 +262,20 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   sx,
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
+  const buscaInputRef = useRef<HTMLInputElement | null>(null);
+
+  const focarBusca = useCallback(() => {
+    if (focarBuscaAoAbrir && buscaInputRef.current) {
+      buscaInputRef.current.focus({ preventScroll: true });
+    }
+  }, [focarBuscaAoAbrir]);
+
+  const atualizarTermoBusca = (novoTermo: string) => {
+    setTermoBusca(novoTermo);
+    if (onTermoBuscaChange) {
+      onTermoBuscaChange(novoTermo);
+    }
+  };
 
   const termoNormalizado = useMemo(() => normalizarTextoBusca(termoBusca), [termoBusca]);
 
@@ -234,12 +302,14 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   };
 
   let itemBusca: React.ReactNode = null;
-  if (habilitarBusca && (opcoes.length > 0 || termoBusca.length > 0)) {
+  if (habilitarBusca && (sempreExibirBusca || Boolean(onTermoBuscaChange) || opcoes.length > 0 || termoBusca.length > 0)) {
     itemBusca = (
       <CampoBuscaMenuSelect
         valor={termoBusca}
-        onChange={setTermoBusca}
+        onChange={atualizarTermoBusca}
         placeholder={placeholderBusca}
+        focarAoAbrir={focarBuscaAoAbrir}
+        inputRef={buscaInputRef}
       />
     );
   }
@@ -249,20 +319,25 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
     itemCarregando = <ItemCarregandoMenuSelect texto={textoCarregando} />;
   }
 
+  const aguardandoTermoMinimo = termoMinimoBusca > 0 && termoBusca.trim().length < termoMinimoBusca;
+
   let totalCorrespondentes = 0;
   let visiveisRenderizados = 0;
   const itensOpcoes: React.ReactNode[] = [];
 
   opcoes.forEach((opcao) => {
-    const corresponde = opcaoCorrespondeBusca(opcao, termoNormalizado);
+    let corresponde = true;
+    if (filtrarLocalmente) {
+      corresponde = opcaoCorrespondeBusca(opcao, termoNormalizado);
+    }
     const estaSelecionada = String(opcao.valor) === String(valorInput) && valorInput !== '';
 
-    if (corresponde) {
+    if (corresponde && !aguardandoTermoMinimo) {
       totalCorrespondentes += 1;
       if (visiveisRenderizados < limiteOpcoesVisiveis) {
         visiveisRenderizados += 1;
         itensOpcoes.push(
-          <MenuItem key={opcao.valor} value={opcao.valor}>
+          <MenuItem key={opcao.valor} value={opcao.valor} disabled={Boolean(opcao.disabled)}>
             {opcao.descricao}
           </MenuItem>,
         );
@@ -282,8 +357,23 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
     }
   });
 
+  let itemInstrucaoMinimo: React.ReactNode = null;
+  if (!carregando && aguardandoTermoMinimo) {
+    let msgInstrucao = `Digite pelo menos ${termoMinimoBusca} caracteres para buscar...`;
+    if (textoInstrucaoBusca) {
+      msgInstrucao = textoInstrucaoBusca;
+    }
+    itemInstrucaoMinimo = (
+      <MenuItem disabled value="__instrucao_minimo__">
+        <Typography variant="body2" color="text.secondary">
+          {msgInstrucao}
+        </Typography>
+      </MenuItem>
+    );
+  }
+
   let itemVazio: React.ReactNode = null;
-  if (!carregando && totalCorrespondentes === 0) {
+  if (!carregando && !aguardandoTermoMinimo && totalCorrespondentes === 0) {
     itemVazio = <ItemSemResultadosMenuSelect />;
   }
 
@@ -364,15 +454,16 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
         select: {
           onOpen,
           onClose: () => {
-            setTermoBusca('');
+            atualizarTermoBusca('');
           },
-          MenuProps: criarMenuPropsSelect(alturaMaximaMenu),
+          MenuProps: criarMenuPropsSelect(alturaMaximaMenu, focarBusca),
         },
       }}
       sx={sxSelect}
     >
       {itemBusca}
       {itemCarregando}
+      {itemInstrucaoMinimo}
       {itensOpcoes}
       {itemLimite}
       {itemVazio}
