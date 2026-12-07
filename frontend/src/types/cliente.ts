@@ -23,6 +23,8 @@ export interface ContatoForm {
 }
 
 export interface OpcaoSelect {
+  id?: number;
+  codigo?: string;
   valor: string;
   descricao: string;
 }

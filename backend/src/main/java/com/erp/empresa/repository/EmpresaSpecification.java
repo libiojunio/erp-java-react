@@ -1,7 +1,10 @@
 package com.erp.empresa.repository;
 
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
+import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.validation.CnpjValidator;
 import com.erp.empresa.domain.Empresa;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.dto.EmpresaFiltroForm;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -59,20 +62,23 @@ public final class EmpresaSpecification {
             }
 
             if (filtro.getUfs() != null && !filtro.getUfs().isEmpty()) {
-                List<String> ufsValidas = normalizarLista(filtro.getUfs());
+                List<UfEnum> ufsValidas = EnumPersistivelUtils.fromValores(UfEnum.class, filtro.getUfs());
                 if (!ufsValidas.isEmpty()) {
-                    predicates.add(cb.upper(root.get("uf")).in(ufsValidas));
+                    predicates.add(root.get("uf").in(ufsValidas));
                 }
             }
 
-            List<String> situacoesFiltro = new ArrayList<>();
+            List<SituacaoEmpresaEnum> situacoesFiltro = new ArrayList<>();
             if (filtro.getSituacoes() != null && !filtro.getSituacoes().isEmpty()) {
-                situacoesFiltro.addAll(normalizarLista(filtro.getSituacoes()));
+                situacoesFiltro.addAll(EnumPersistivelUtils.fromValores(SituacaoEmpresaEnum.class, filtro.getSituacoes()));
             } else if (temTexto(filtro.getSituacao()) && !"TODOS".equalsIgnoreCase(filtro.getSituacao().trim())) {
-                situacoesFiltro.add(filtro.getSituacao().trim().toUpperCase());
+                SituacaoEmpresaEnum situacaoEnum = SituacaoEmpresaEnum.fromValor(filtro.getSituacao());
+                if (situacaoEnum != null) {
+                    situacoesFiltro.add(situacaoEnum);
+                }
             }
             if (!situacoesFiltro.isEmpty()) {
-                predicates.add(cb.upper(root.get("situacao")).in(situacoesFiltro));
+                predicates.add(root.get("situacao").in(situacoesFiltro));
             }
 
             if (temTexto(filtro.getFiltro())) {
@@ -100,13 +106,6 @@ public final class EmpresaSpecification {
 
     private static boolean temTexto(String valor) {
         return valor != null && !valor.trim().isEmpty();
-    }
-
-    private static List<String> normalizarLista(List<String> valores) {
-        return valores.stream()
-                .filter(EmpresaSpecification::temTexto)
-                .map(v -> v.trim().toUpperCase())
-                .collect(Collectors.toList());
     }
 
     private static List<String> normalizarListaLower(List<String> valores) {

@@ -3,10 +3,12 @@ package com.erp.seguranca.service;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.empresa.domain.Empresa;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.seguranca.domain.Perfil;
 import com.erp.seguranca.domain.Usuario;
 import com.erp.seguranca.domain.UsuarioEmpresa;
+import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import com.erp.seguranca.dto.*;
 import com.erp.seguranca.jwt.JwtService;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
@@ -38,7 +40,7 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Credenciais de acesso inválidas"));
 
-        if (!"ATIVO".equalsIgnoreCase(usuario.getSituacao())) {
+        if (!SituacaoUsuarioEnum.ATIVO.equals(usuario.getSituacao())) {
             throw new BusinessException("Usuário inativo ou bloqueado no sistema");
         }
 
@@ -92,7 +94,7 @@ public class AuthService {
                 .orElseThrow(() -> new BusinessException("Você não possui permissão para acessar esta empresa"));
 
         Empresa novaEmpresaAtiva = vinculo.getEmpresa();
-        if (!"ATIVO".equalsIgnoreCase(novaEmpresaAtiva.getSituacao())) {
+        if (!SituacaoEmpresaEnum.ATIVO.equals(novaEmpresaAtiva.getSituacao())) {
             throw new BusinessException("A empresa selecionada encontra-se inativa no sistema");
         }
 
@@ -157,7 +159,7 @@ public class AuthService {
         Usuario usuario = getUsuarioLogado();
         List<UsuarioEmpresa> vinculos = usuarioEmpresaRepository.findByUsuarioId(usuario.getId());
         return vinculos.stream()
-                .filter(v -> v.getEmpresa() != null && "ATIVO".equalsIgnoreCase(v.getEmpresa().getSituacao()))
+                .filter(v -> v.getEmpresa() != null && SituacaoEmpresaEnum.ATIVO.equals(v.getEmpresa().getSituacao()))
                 .map(v -> EmpresaResumoDto.fromEntity(v.getEmpresa()))
                 .collect(Collectors.toList());
     }

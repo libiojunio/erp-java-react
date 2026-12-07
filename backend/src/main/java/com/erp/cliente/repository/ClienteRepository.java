@@ -1,6 +1,8 @@
 package com.erp.cliente.repository;
 
 import com.erp.cliente.domain.Cliente;
+import com.erp.cliente.domain.enums.SituacaoClienteEnum;
+import com.erp.comum.domain.enums.UfEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -37,8 +39,8 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
     @Query("UPDATE Cliente c SET c.arquivoId = NULL WHERE c.arquivoId = :arquivoId")
     void desvincularArquivo(@Param("arquivoId") Long arquivoId);
 
-    @Query("SELECT DISTINCT e.cidade FROM ClienteEndereco e WHERE UPPER(e.uf) = UPPER(:uf) AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
-    List<String> buscarCidadesDistintasPorUf(@Param("uf") String uf);
+    @Query("SELECT DISTINCT e.cidade FROM ClienteEndereco e WHERE e.uf = :uf AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+    List<String> buscarCidadesDistintasPorUf(@Param("uf") UfEnum uf);
 
     @Query("SELECT DISTINCT e.cidade FROM ClienteEndereco e WHERE e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
     List<String> buscarTodasCidadesDistintas();
@@ -54,6 +56,6 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
             @Param("empresaId") Long empresaId,
             @Param("termo") String termo,
             @Param("termoLimpo") String termoLimpo,
-            @Param("situacao") String situacao,
+            @Param("situacao") SituacaoClienteEnum situacao,
             Pageable pageable);
 }

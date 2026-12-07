@@ -13,7 +13,7 @@ public class UfService {
 
     public List<OpcaoSelectDto> listarUfs() {
         return Arrays.stream(UfEnum.values())
-                .map(u -> new OpcaoSelectDto(u.name(), u.name() + " - " + u.getDescricao()))
+                .map(u -> OpcaoSelectDto.de(u, u.getCodigo() + " - " + u.getDescricao()))
                 .collect(Collectors.toList());
     }
 }

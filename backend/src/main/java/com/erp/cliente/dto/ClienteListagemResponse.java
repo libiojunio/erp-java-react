@@ -1,6 +1,7 @@
 package com.erp.cliente.dto;
 
 import com.erp.cliente.domain.Cliente;
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -24,10 +25,10 @@ public class ClienteListagemResponse {
         }
         return ClienteListagemResponse.builder()
                 .id(cliente.getId())
-                .tipoPessoa(cliente.getTipoPessoa())
+                .tipoPessoa(EnumPersistivelUtils.extrairCodigo(cliente.getTipoPessoa()))
                 .documento(cliente.getDocumento())
                 .nomeRazaoSocial(cliente.getNomeRazaoSocial())
-                .situacao(cliente.getSituacao())
+                .situacao(EnumPersistivelUtils.extrairCodigo(cliente.getSituacao()))
                 .build();
     }
 }

@@ -2,7 +2,11 @@ package com.erp.cliente.repository;
 
 import com.erp.cliente.domain.Cliente;
 import com.erp.cliente.domain.ClienteEndereco;
+import com.erp.cliente.domain.enums.SituacaoClienteEnum;
+import com.erp.cliente.domain.enums.TipoPessoaEnum;
 import com.erp.cliente.dto.ClienteFiltroForm;
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
+import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.validation.CnpjValidator;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -32,9 +36,9 @@ public final class ClienteSpecification {
             }
 
             if (filtro.getTiposPessoa() != null && !filtro.getTiposPessoa().isEmpty()) {
-                List<String> tipos = normalizarLista(filtro.getTiposPessoa());
+                List<TipoPessoaEnum> tipos = EnumPersistivelUtils.fromValores(TipoPessoaEnum.class, filtro.getTiposPessoa());
                 if (!tipos.isEmpty()) {
-                    predicates.add(cb.upper(root.get("tipoPessoa")).in(tipos));
+                    predicates.add(root.get("tipoPessoa").in(tipos));
                 }
             }
 
@@ -62,19 +66,22 @@ public final class ClienteSpecification {
                 }
             }
 
-            List<String> situacoesFiltro = new ArrayList<>();
+            List<SituacaoClienteEnum> situacoesFiltro = new ArrayList<>();
             if (filtro.getSituacoes() != null && !filtro.getSituacoes().isEmpty()) {
-                situacoesFiltro.addAll(normalizarLista(filtro.getSituacoes()));
+                situacoesFiltro.addAll(EnumPersistivelUtils.fromValores(SituacaoClienteEnum.class, filtro.getSituacoes()));
             } else if (temTexto(filtro.getSituacao()) && !"TODOS".equalsIgnoreCase(filtro.getSituacao().trim())) {
-                situacoesFiltro.add(filtro.getSituacao().trim().toUpperCase());
+                SituacaoClienteEnum situacaoEnum = SituacaoClienteEnum.fromValor(filtro.getSituacao());
+                if (situacaoEnum != null) {
+                    situacoesFiltro.add(situacaoEnum);
+                }
             }
             if (!situacoesFiltro.isEmpty()) {
-                predicates.add(cb.upper(root.get("situacao")).in(situacoesFiltro));
+                predicates.add(root.get("situacao").in(situacoesFiltro));
             }
 
             boolean filtrarPorCidade = temTexto(filtro.getCidade());
             List<String> cidadesValidas = normalizarListaLower(filtro.getCidades());
-            List<String> ufsValidas = normalizarLista(filtro.getUfs());
+            List<UfEnum> ufsValidas = EnumPersistivelUtils.fromValores(UfEnum.class, filtro.getUfs());
             if (filtrarPorCidade || !cidadesValidas.isEmpty() || !ufsValidas.isEmpty()) {
                 if (query != null) {
                     query.distinct(true);
@@ -87,7 +94,7 @@ public final class ClienteSpecification {
                     predicates.add(cb.lower(enderecoJoin.get("cidade")).in(cidadesValidas));
                 }
                 if (!ufsValidas.isEmpty()) {
-                    predicates.add(cb.upper(enderecoJoin.get("uf")).in(ufsValidas));
+                    predicates.add(enderecoJoin.get("uf").in(ufsValidas));
                 }
             }
 
@@ -116,16 +123,6 @@ public final class ClienteSpecification {
 
     private static boolean temTexto(String valor) {
         return valor != null && !valor.trim().isEmpty();
-    }
-
-    private static List<String> normalizarLista(List<String> valores) {
-        if (valores == null) {
-            return new ArrayList<>();
-        }
-        return valores.stream()
-                .filter(ClienteSpecification::temTexto)
-                .map(v -> v.trim().toUpperCase())
-                .collect(Collectors.toList());
     }
 
     private static List<String> normalizarListaLower(List<String> valores) {

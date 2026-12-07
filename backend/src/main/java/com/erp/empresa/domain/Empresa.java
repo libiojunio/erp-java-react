@@ -1,6 +1,8 @@
 package com.erp.empresa.domain;
 
 import com.erp.comum.audit.AuditableEntity;
+import com.erp.comum.domain.enums.UfEnum;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -47,12 +49,14 @@ public class Empresa extends AuditableEntity {
     @Column(length = 100)
     private String cidade;
 
-    @Column(length = 2)
-    private String uf;
+    @Convert(converter = UfEnum.JpaConverter.class)
+    @Column(columnDefinition = "NUMBER(3)")
+    private UfEnum uf;
 
-    @Column(nullable = false, length = 20)
+    @Convert(converter = SituacaoEmpresaEnum.JpaConverter.class)
+    @Column(nullable = false, columnDefinition = "NUMBER(3)")
     @Builder.Default
-    private String situacao = "ATIVO";
+    private SituacaoEmpresaEnum situacao = SituacaoEmpresaEnum.ATIVO;
 
     @Column(name = "arquivo_id")
     private Long arquivoId;

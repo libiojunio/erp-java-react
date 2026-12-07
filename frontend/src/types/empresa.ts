@@ -1,7 +1,8 @@
 import { ArquivoInfo } from './arquivo';
+import { OpcaoSelect } from './cliente';
 
 export interface EmpresaDadosIniciais {
-  situacoes: { valor: string; descricao: string }[];
+  situacoes: OpcaoSelect[];
 }
 
 export interface EmpresaItem {

@@ -1,5 +1,6 @@
 package com.erp.cliente.controller;
 
+import com.erp.cliente.domain.enums.SituacaoClienteEnum;
 import com.erp.cliente.dto.*;
 import com.erp.cliente.service.ClienteService;
 import com.erp.comum.dto.ApiResponse;
@@ -80,7 +81,7 @@ public class ClienteController {
             @Valid @RequestBody AlterarSituacaoClienteRequest request) {
         ClienteResponse atualizado = clienteService.alterarSituacao(id, request.getSituacao());
         String msg;
-        if ("ATIVO".equalsIgnoreCase(request.getSituacao())) {
+        if (SituacaoClienteEnum.ATIVO.equals(SituacaoClienteEnum.fromValor(request.getSituacao()))) {
             msg = "Cliente reativado com sucesso!";
         } else {
             msg = "Cliente inativado com sucesso!";

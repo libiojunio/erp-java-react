@@ -1,6 +1,7 @@
 package com.erp.empresa.dto;
 
 import com.erp.arquivo.dto.ArquivoDto;
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
 import com.erp.empresa.domain.Empresa;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -56,8 +57,8 @@ public class EmpresaResponse {
                 .complemento(empresa.getComplemento())
                 .bairro(empresa.getBairro())
                 .cidade(empresa.getCidade())
-                .uf(empresa.getUf())
-                .situacao(empresa.getSituacao())
+                .uf(EnumPersistivelUtils.extrairCodigo(empresa.getUf()))
+                .situacao(EnumPersistivelUtils.extrairCodigo(empresa.getSituacao()))
                 .arquivoId(empresa.getArquivoId())
                 .arquivo(arquivoDto)
                 .criadoEm(empresa.getCriadoEm())

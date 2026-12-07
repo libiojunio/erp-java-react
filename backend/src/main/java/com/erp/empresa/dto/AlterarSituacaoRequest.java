@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class AlterarSituacaoRequest {
 
     @NotBlank(message = "A situação é obrigatória")
-    @Pattern(regexp = "^(ATIVO|INATIVO)$", message = "A situação deve ser ATIVO ou INATIVO")
-    @Schema(example = "INATIVO", allowableValues = {"ATIVO", "INATIVO"})
+    @Pattern(regexp = "^(ATIVO|INATIVO|1|2)$", message = "A situação deve ser ATIVO (1) ou INATIVO (2)")
+    @Schema(example = "INATIVO", allowableValues = {"ATIVO", "INATIVO", "1", "2"})
     private String situacao;
 }

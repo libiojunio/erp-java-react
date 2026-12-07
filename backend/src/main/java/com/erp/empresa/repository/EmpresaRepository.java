@@ -1,6 +1,8 @@
 package com.erp.empresa.repository;
 
+import com.erp.comum.domain.enums.UfEnum;
 import com.erp.empresa.domain.Empresa;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,7 +20,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long>, JpaSpec
 
     Optional<Empresa> findByCnpj(String cnpj);
 
-    List<Empresa> findBySituacao(String situacao);
+    List<Empresa> findBySituacao(SituacaoEmpresaEnum situacao);
 
     boolean existsByCnpj(String cnpj);
 
@@ -28,8 +30,8 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long>, JpaSpec
     @Query("UPDATE Empresa e SET e.arquivoId = NULL WHERE e.arquivoId = :arquivoId")
     void desvincularArquivo(@Param("arquivoId") Long arquivoId);
 
-    @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE UPPER(e.uf) = UPPER(:uf) AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
-    List<String> buscarCidadesDistintasPorUf(@Param("uf") String uf);
+    @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.uf = :uf AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+    List<String> buscarCidadesDistintasPorUf(@Param("uf") UfEnum uf);
 
     @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
     List<String> buscarTodasCidadesDistintas();
@@ -42,7 +44,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long>, JpaSpec
            "ORDER BY e.id DESC")
     Page<Empresa> buscarComFiltros(
             @Param("filtro") String filtro,
-            @Param("situacao") String situacao,
+            @Param("situacao") SituacaoEmpresaEnum situacao,
             Pageable pageable
     );
 }

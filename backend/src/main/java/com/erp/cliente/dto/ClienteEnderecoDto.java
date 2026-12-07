@@ -1,8 +1,10 @@
 package com.erp.cliente.dto;
 
 import com.erp.cliente.domain.ClienteEndereco;
+import com.erp.cliente.domain.enums.TipoEnderecoEnum;
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
+import com.erp.comum.domain.enums.UfEnum;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -37,7 +39,6 @@ public class ClienteEnderecoDto {
     private String cidade;
 
     @NotBlank(message = "A UF é obrigatória")
-    @Size(min = 2, max = 2, message = "UF deve ter 2 caracteres")
     private String uf;
 
     public static ClienteEnderecoDto fromEntity(ClienteEndereco endereco) {
@@ -46,21 +47,21 @@ public class ClienteEnderecoDto {
         }
         return ClienteEnderecoDto.builder()
                 .id(endereco.getId())
-                .tipo(endereco.getTipo())
+                .tipo(EnumPersistivelUtils.extrairCodigo(endereco.getTipo()))
                 .cep(endereco.getCep())
                 .logradouro(endereco.getLogradouro())
                 .numero(endereco.getNumero())
                 .complemento(endereco.getComplemento())
                 .bairro(endereco.getBairro())
                 .cidade(endereco.getCidade())
-                .uf(endereco.getUf())
+                .uf(EnumPersistivelUtils.extrairCodigo(endereco.getUf()))
                 .build();
     }
 
     public ClienteEndereco toEntity() {
-        String tipoFormatado = "PRINCIPAL";
-        if (this.tipo != null) {
-            tipoFormatado = this.tipo.toUpperCase();
+        TipoEnderecoEnum tipoEnum = TipoEnderecoEnum.PRINCIPAL;
+        if (this.tipo != null && !this.tipo.trim().isEmpty()) {
+            tipoEnum = TipoEnderecoEnum.fromValor(this.tipo);
         }
 
         String cepLimpo = "";
@@ -68,21 +69,18 @@ public class ClienteEnderecoDto {
             cepLimpo = this.cep.replaceAll("\\D", "");
         }
 
-        String ufFormatada = "";
-        if (this.uf != null) {
-            ufFormatada = this.uf.toUpperCase();
-        }
+        UfEnum ufEnum = UfEnum.fromValor(this.uf);
 
         return ClienteEndereco.builder()
                 .id(this.id)
-                .tipo(tipoFormatado)
+                .tipo(tipoEnum)
                 .cep(cepLimpo)
                 .logradouro(this.logradouro)
                 .numero(this.numero)
                 .complemento(this.complemento)
                 .bairro(this.bairro)
                 .cidade(this.cidade)
-                .uf(ufFormatada)
+                .uf(ufEnum)
                 .build();
     }
 }

@@ -2,6 +2,7 @@ package com.erp.cliente.dto;
 
 import com.erp.arquivo.dto.ArquivoDto;
 import com.erp.cliente.domain.Cliente;
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -70,7 +71,7 @@ public class ClienteResponse {
         return ClienteResponse.builder()
                 .id(cliente.getId())
                 .empresaId(cliente.getEmpresaId())
-                .tipoPessoa(cliente.getTipoPessoa())
+                .tipoPessoa(EnumPersistivelUtils.extrairCodigo(cliente.getTipoPessoa()))
                 .documento(cliente.getDocumento())
                 .nomeRazaoSocial(cliente.getNomeRazaoSocial())
                 .nomeFantasia(cliente.getNomeFantasia())
@@ -78,7 +79,7 @@ public class ClienteResponse {
                 .dataNascimento(cliente.getDataNascimento())
                 .email(cliente.getEmail())
                 .telefone(cliente.getTelefone())
-                .situacao(cliente.getSituacao())
+                .situacao(EnumPersistivelUtils.extrairCodigo(cliente.getSituacao()))
                 .arquivoId(cliente.getArquivoId())
                 .arquivo(arquivoDto)
                 .criadoEm(cliente.getCriadoEm())

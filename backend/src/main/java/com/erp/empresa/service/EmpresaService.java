@@ -2,6 +2,7 @@ package com.erp.empresa.service;
 
 import com.erp.arquivo.dto.ArquivoDto;
 import com.erp.arquivo.service.ArquivoService;
+import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
@@ -56,7 +57,11 @@ public class EmpresaService {
     @Transactional(readOnly = true)
     public Page<EmpresaResponse> listar(String filtro, String situacao, Pageable pageable) {
         log.info("Listando empresas com filtro: '{}', situacao: '{}'", filtro, situacao);
-        return empresaRepository.buscarComFiltros(filtro, situacao, pageable)
+        SituacaoEmpresaEnum situacaoEnum = null;
+        if (situacao != null && !situacao.trim().isEmpty() && !"TODOS".equalsIgnoreCase(situacao.trim())) {
+            situacaoEnum = SituacaoEmpresaEnum.fromValor(situacao);
+        }
+        return empresaRepository.buscarComFiltros(filtro, situacaoEnum, pageable)
                 .map(this::carregarResponse);
     }
 
@@ -96,10 +101,7 @@ public class EmpresaService {
             cep = request.getCep().replaceAll("\\D", "");
         }
 
-        String uf = null;
-        if (request.getUf() != null) {
-            uf = request.getUf().toUpperCase();
-        }
+        UfEnum ufEnum = UfEnum.fromValor(request.getUf());
 
         Empresa empresa = Empresa.builder()
                 .razaoSocial(request.getRazaoSocial().trim())
@@ -112,9 +114,9 @@ public class EmpresaService {
                 .complemento(request.getComplemento())
                 .bairro(request.getBairro())
                 .cidade(request.getCidade())
-                .uf(uf)
+                .uf(ufEnum)
                 .arquivoId(request.getArquivoId())
-                .situacao("ATIVO")
+                .situacao(SituacaoEmpresaEnum.ATIVO)
                 .build();
 
         empresa = empresaRepository.save(empresa);
@@ -167,12 +169,7 @@ public class EmpresaService {
         empresa.setComplemento(request.getComplemento());
         empresa.setBairro(request.getBairro());
         empresa.setCidade(request.getCidade());
-
-        if (request.getUf() != null) {
-            empresa.setUf(request.getUf().toUpperCase());
-        } else {
-            empresa.setUf(null);
-        }
+        empresa.setUf(UfEnum.fromValor(request.getUf()));
 
         Long arquivoAntigoId = empresa.getArquivoId();
         empresa.setArquivoId(request.getArquivoId());
@@ -202,14 +199,15 @@ public class EmpresaService {
 
     @Transactional
     public EmpresaResponse alterarSituacao(Long id, String novaSituacao) {
-        if (!"ATIVO".equalsIgnoreCase(novaSituacao) && !"INATIVO".equalsIgnoreCase(novaSituacao)) {
-            throw new BusinessException("A situação deve ser ATIVO ou INATIVO");
+        SituacaoEmpresaEnum situacaoEnum = SituacaoEmpresaEnum.fromValor(novaSituacao);
+        if (situacaoEnum == null) {
+            throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
         }
 
         Empresa empresa = empresaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
 
-        empresa.setSituacao(novaSituacao.toUpperCase());
+        empresa.setSituacao(situacaoEnum);
         empresa = empresaRepository.save(empresa);
         log.info("Situação da empresa ID {} alterada para: {}", empresa.getId(), empresa.getSituacao());
 
@@ -277,7 +275,7 @@ public class EmpresaService {
     @Transactional(readOnly = true)
     public EmpresaDadosIniciaisResponse obterDadosIniciais() {
         List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoEmpresaEnum.values())
-                .map(s -> new OpcaoSelectDto(s.name(), s.getDescricao()))
+                .map(OpcaoSelectDto::de)
                 .collect(Collectors.toList());
 
         return EmpresaDadosIniciaisResponse.builder()

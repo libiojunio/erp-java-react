@@ -3,7 +3,6 @@ package com.erp.comum.service;
 import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
-import com.erp.comum.exception.BusinessException;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
@@ -56,18 +55,18 @@ public class CidadeService {
 
     @Transactional(readOnly = true)
     public List<OpcaoSelectDto> listarCidades(String uf, List<String> ufs) {
-        Set<String> ufsSolicitadas = coletarUfsValidas(uf, ufs);
+        Set<UfEnum> ufsSolicitadas = coletarUfsValidas(uf, ufs);
         if (ufsSolicitadas.isEmpty()) {
             return obterTodasCidades();
         }
 
         if (ufsSolicitadas.size() == 1) {
-            String ufUnica = ufsSolicitadas.iterator().next();
+            UfEnum ufUnica = ufsSolicitadas.iterator().next();
             return obterCidadesPorUf(ufUnica);
         }
 
         Set<String> nomesOrdenados = criarTreeSetPtBr();
-        for (String ufItem : ufsSolicitadas) {
+        for (UfEnum ufItem : ufsSolicitadas) {
             List<OpcaoSelectDto> opcoesUf = obterCidadesPorUf(ufItem);
             for (OpcaoSelectDto opcao : opcoesUf) {
                 nomesOrdenados.add(opcao.getDescricao());
@@ -92,19 +91,20 @@ public class CidadeService {
         return buscarFallbackBancoDados(null);
     }
 
-    private List<OpcaoSelectDto> obterCidadesPorUf(String ufNormalizada) {
-        List<OpcaoSelectDto> emCache = cachePorUf.get(ufNormalizada);
+    private List<OpcaoSelectDto> obterCidadesPorUf(UfEnum ufEnum) {
+        String codigoUf = ufEnum.getCodigo();
+        List<OpcaoSelectDto> emCache = cachePorUf.get(codigoUf);
         if (emCache != null && !emCache.isEmpty()) {
             return emCache;
         }
 
-        List<OpcaoSelectDto> viaIbge = buscarMunicipiosIbgePorUrl(URL_IBGE_MUNICIPIOS_POR_UF, ufNormalizada);
+        List<OpcaoSelectDto> viaIbge = buscarMunicipiosIbgePorUrl(URL_IBGE_MUNICIPIOS_POR_UF, codigoUf);
         if (!viaIbge.isEmpty()) {
-            cachePorUf.put(ufNormalizada, viaIbge);
+            cachePorUf.put(codigoUf, viaIbge);
             return viaIbge;
         }
 
-        return buscarFallbackBancoDados(ufNormalizada);
+        return buscarFallbackBancoDados(ufEnum);
     }
 
     private List<OpcaoSelectDto> buscarMunicipiosIbgePorUrl(String url, String uf) {
@@ -138,7 +138,7 @@ public class CidadeService {
         }
     }
 
-    private List<OpcaoSelectDto> buscarFallbackBancoDados(String uf) {
+    private List<OpcaoSelectDto> buscarFallbackBancoDados(UfEnum uf) {
         Set<String> nomes = criarTreeSetPtBr();
 
         List<String> deEmpresas;
@@ -177,7 +177,7 @@ public class CidadeService {
                 .collect(Collectors.toList());
     }
 
-    private Set<String> coletarUfsValidas(String uf, List<String> ufs) {
+    private Set<UfEnum> coletarUfsValidas(String uf, List<String> ufs) {
         List<String> candidatas = new ArrayList<>();
         if (uf != null && !uf.trim().isEmpty()) {
             candidatas.add(uf);
@@ -186,18 +186,12 @@ public class CidadeService {
             candidatas.addAll(ufs);
         }
 
-        Set<String> validas = new LinkedHashSet<>();
+        Set<UfEnum> validas = new LinkedHashSet<>();
         for (String item : candidatas) {
             if (item == null || item.trim().isEmpty()) {
                 continue;
             }
-            String ufUpper = item.trim().toUpperCase();
-            try {
-                UfEnum.valueOf(ufUpper);
-                validas.add(ufUpper);
-            } catch (IllegalArgumentException ex) {
-                throw new BusinessException("UF inválida: " + ufUpper);
-            }
+            validas.add(UfEnum.fromValor(item));
         }
         return validas;
     }

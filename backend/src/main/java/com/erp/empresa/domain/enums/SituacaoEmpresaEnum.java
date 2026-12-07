@@ -1,14 +1,31 @@
 package com.erp.empresa.domain.enums;
 
+import com.erp.comum.domain.enums.AbstractEnumIntegerConverter;
+import com.erp.comum.domain.enums.EnumPersistivel;
+import com.erp.comum.domain.enums.EnumPersistivelUtils;
+import jakarta.persistence.Converter;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
-public enum SituacaoEmpresaEnum {
+public enum SituacaoEmpresaEnum implements EnumPersistivel {
 
-    ATIVO("Ativo"),
-    INATIVO("Inativo");
+    ATIVO(1, "ATIVO", "Ativo"),
+    INATIVO(2, "INATIVO", "Inativo");
 
+    private final Integer id;
+    private final String codigo;
     private final String descricao;
+
+    public static SituacaoEmpresaEnum fromValor(String valor) {
+        return EnumPersistivelUtils.fromValor(SituacaoEmpresaEnum.class, valor);
+    }
+
+    @Converter(autoApply = true)
+    public static class JpaConverter extends AbstractEnumIntegerConverter<SituacaoEmpresaEnum> {
+        public JpaConverter() {
+            super(SituacaoEmpresaEnum.class);
+        }
+    }
 }

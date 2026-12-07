@@ -1,6 +1,8 @@
 package com.erp.cliente;
 
 import com.erp.cliente.domain.Cliente;
+import com.erp.cliente.domain.enums.SituacaoClienteEnum;
+import com.erp.cliente.domain.enums.TipoPessoaEnum;
 import com.erp.cliente.dto.ClienteEnderecoDto;
 import com.erp.cliente.dto.ClienteRequest;
 import com.erp.cliente.dto.ClienteResponse;
@@ -140,10 +142,10 @@ class ClienteServiceTest {
         Cliente cliente = Cliente.builder()
                 .id(1L)
                 .empresaId(1L)
-                .tipoPessoa("PJ")
+                .tipoPessoa(TipoPessoaEnum.PJ)
                 .documento("12345678000195")
                 .nomeRazaoSocial("CLIENTE COM DETALHES")
-                .situacao("ATIVO")
+                .situacao(SituacaoClienteEnum.ATIVO)
                 .build();
 
         when(clienteRepository.findWithDetailsByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(cliente));
@@ -161,7 +163,7 @@ class ClienteServiceTest {
         Cliente cliente = Cliente.builder()
                 .id(1L)
                 .empresaId(1L)
-                .tipoPessoa("PJ")
+                .tipoPessoa(TipoPessoaEnum.PJ)
                 .documento("12345678000195")
                 .nomeRazaoSocial("CLIENTE COM ARQUIVO")
                 .arquivoId(99L)

@@ -1,6 +1,8 @@
 package com.erp.cliente.domain;
 
+import com.erp.cliente.domain.enums.TipoEnderecoEnum;
 import com.erp.comum.audit.AuditableEntity;
+import com.erp.comum.domain.enums.UfEnum;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
@@ -23,9 +25,10 @@ public class ClienteEndereco extends AuditableEntity {
     @JsonBackReference
     private Cliente cliente;
 
-    @Column(nullable = false, length = 20)
+    @Convert(converter = TipoEnderecoEnum.JpaConverter.class)
+    @Column(nullable = false, columnDefinition = "NUMBER(3)")
     @Builder.Default
-    private String tipo = "PRINCIPAL"; // 'PRINCIPAL', 'COBRANCA', 'ENTREGA'
+    private TipoEnderecoEnum tipo = TipoEnderecoEnum.PRINCIPAL; // 1=PRINCIPAL, 2=ENTREGA, 3=COBRANCA, 4=OUTRO
 
     @Column(nullable = false, length = 8)
     private String cep;
@@ -45,6 +48,7 @@ public class ClienteEndereco extends AuditableEntity {
     @Column(nullable = false, length = 100)
     private String cidade;
 
-    @Column(nullable = false, length = 2)
-    private String uf;
+    @Convert(converter = UfEnum.JpaConverter.class)
+    @Column(nullable = false, columnDefinition = "NUMBER(3)")
+    private UfEnum uf;
 }

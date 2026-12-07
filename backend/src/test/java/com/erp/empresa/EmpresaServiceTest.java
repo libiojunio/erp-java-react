@@ -2,6 +2,7 @@ package com.erp.empresa;
 
 import com.erp.comum.exception.BusinessException;
 import com.erp.empresa.domain.Empresa;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.repository.EmpresaRepository;
@@ -50,7 +51,7 @@ class EmpresaServiceTest {
                 .razaoSocial("NOVA EMPRESA TESTE LTDA")
                 .nomeFantasia("Empresa Teste")
                 .cnpj("12345678000195")
-                .situacao("ATIVO")
+                .situacao(SituacaoEmpresaEnum.ATIVO)
                 .build();
     }
 
@@ -109,7 +110,7 @@ class EmpresaServiceTest {
         EmpresaResponse response = empresaService.alterarSituacao(1L, "INATIVO");
 
         assertNotNull(response);
-        assertEquals("INATIVO", empresa.getSituacao());
+        assertEquals(SituacaoEmpresaEnum.INATIVO, empresa.getSituacao());
         verify(empresaRepository, times(1)).save(empresa);
     }
 

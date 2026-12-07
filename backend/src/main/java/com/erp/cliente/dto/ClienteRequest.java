@@ -19,7 +19,7 @@ import java.util.List;
 public class ClienteRequest {
 
     @NotBlank(message = "O tipo de pessoa (PF ou PJ) é obrigatório")
-    @Pattern(regexp = "^(PF|PJ)$", message = "Tipo de pessoa deve ser PF ou PJ")
+    @Pattern(regexp = "^(PF|PJ|1|2)$", message = "Tipo de pessoa deve ser PF (1) ou PJ (2)")
     private String tipoPessoa;
 
     @NotBlank(message = "O documento (CPF ou CNPJ) é obrigatório")

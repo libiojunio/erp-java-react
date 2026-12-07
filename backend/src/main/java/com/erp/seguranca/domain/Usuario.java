@@ -1,6 +1,7 @@
 package com.erp.seguranca.domain;
 
 import com.erp.comum.audit.AuditableEntity;
+import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
@@ -32,9 +33,10 @@ public class Usuario extends AuditableEntity implements UserDetails {
     @Column(nullable = false, length = 255)
     private String senha;
 
-    @Column(nullable = false, length = 20)
+    @Convert(converter = SituacaoUsuarioEnum.JpaConverter.class)
+    @Column(nullable = false, columnDefinition = "NUMBER(3)")
     @Builder.Default
-    private String situacao = "ATIVO";
+    private SituacaoUsuarioEnum situacao = SituacaoUsuarioEnum.ATIVO;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -73,7 +75,7 @@ public class Usuario extends AuditableEntity implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return !"BLOQUEADO".equalsIgnoreCase(this.situacao);
+        return !SituacaoUsuarioEnum.BLOQUEADO.equals(this.situacao);
     }
 
     @Override
@@ -83,6 +85,6 @@ public class Usuario extends AuditableEntity implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return "ATIVO".equalsIgnoreCase(this.situacao);
+        return SituacaoUsuarioEnum.ATIVO.equals(this.situacao);
     }
 }

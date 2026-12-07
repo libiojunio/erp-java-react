@@ -2,10 +2,12 @@ package com.erp.seguranca;
 
 import com.erp.comum.exception.BusinessException;
 import com.erp.empresa.domain.Empresa;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.seguranca.domain.Perfil;
 import com.erp.seguranca.domain.Usuario;
 import com.erp.seguranca.domain.UsuarioEmpresa;
+import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import com.erp.seguranca.dto.LoginRequest;
 import com.erp.seguranca.dto.LoginResponse;
 import com.erp.seguranca.jwt.JwtService;
@@ -66,7 +68,7 @@ class AuthServiceTest {
                 .nome("Administrador Master")
                 .email("admin@erp.com")
                 .senha("hash_senha")
-                .situacao("ATIVO")
+                .situacao(SituacaoUsuarioEnum.ATIVO)
                 .perfis(Set.of(perfil))
                 .build();
 
@@ -75,7 +77,7 @@ class AuthServiceTest {
                 .razaoSocial("EMPRESA MATRIZ EXEMPLO LTDA")
                 .nomeFantasia("Matriz ERP")
                 .cnpj("12345678000195")
-                .situacao("ATIVO")
+                .situacao(SituacaoEmpresaEnum.ATIVO)
                 .build();
 
         usuarioEmpresa = UsuarioEmpresa.builder()

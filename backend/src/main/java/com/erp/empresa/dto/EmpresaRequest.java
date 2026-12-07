@@ -55,7 +55,7 @@ public class EmpresaRequest {
     @Schema(example = "São Paulo")
     private String cidade;
 
-    @Size(min = 2, max = 2, message = "A UF deve conter exatamente 2 caracteres")
+    @Size(max = 10, message = "A UF informada é inválida")
     @Schema(example = "SP")
     private String uf;
 

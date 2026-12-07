@@ -87,7 +87,8 @@ public class ClienteService {
         Long empresaId = obterEmpresaAtivaId();
         validarDadosCliente(request, null, empresaId);
 
-        String docLimpo = normalizarDocumento(request.getDocumento(), request.getTipoPessoa());
+        TipoPessoaEnum tipoPessoaEnum = TipoPessoaEnum.fromValor(request.getTipoPessoa());
+        String docLimpo = normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
 
         String nomeFantasia = null;
         if (request.getNomeFantasia() != null) {
@@ -111,7 +112,7 @@ public class ClienteService {
 
         Cliente cliente = Cliente.builder()
                 .empresaId(empresaId)
-                .tipoPessoa(request.getTipoPessoa().toUpperCase())
+                .tipoPessoa(tipoPessoaEnum)
                 .documento(docLimpo)
                 .nomeRazaoSocial(request.getNomeRazaoSocial().trim())
                 .nomeFantasia(nomeFantasia)
@@ -120,7 +121,7 @@ public class ClienteService {
                 .email(email)
                 .telefone(telefone)
                 .arquivoId(request.getArquivoId())
-                .situacao("ATIVO")
+                .situacao(SituacaoClienteEnum.ATIVO)
                 .build();
 
         if (request.getEnderecos() != null) {
@@ -154,9 +155,10 @@ public class ClienteService {
             throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
         }
 
-        String docLimpo = normalizarDocumento(request.getDocumento(), request.getTipoPessoa());
+        TipoPessoaEnum tipoPessoaEnum = TipoPessoaEnum.fromValor(request.getTipoPessoa());
+        String docLimpo = normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
 
-        cliente.setTipoPessoa(request.getTipoPessoa().toUpperCase());
+        cliente.setTipoPessoa(tipoPessoaEnum);
         cliente.setDocumento(docLimpo);
         cliente.setNomeRazaoSocial(request.getNomeRazaoSocial().trim());
 
@@ -231,11 +233,16 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse alterarSituacao(Long id, String novaSituacao) {
+        SituacaoClienteEnum situacaoEnum = SituacaoClienteEnum.fromValor(novaSituacao);
+        if (situacaoEnum == null) {
+            throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
+        }
+
         Long empresaId = obterEmpresaAtivaId();
         Cliente cliente = clienteRepository.findByIdAndEmpresaId(id, empresaId)
                 .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
 
-        cliente.setSituacao(novaSituacao.toUpperCase().trim());
+        cliente.setSituacao(situacaoEnum);
         Cliente salvo = clienteRepository.save(cliente);
         log.info("Situação do cliente ID={} alterada para: {}", id, salvo.getSituacao());
         return carregarResponse(salvo);
@@ -273,33 +280,34 @@ public class ClienteService {
         return ClienteResponse.fromEntity(cliente, arquivoDto);
     }
 
-    private String normalizarDocumento(String documento, String tipoPessoa) {
+    private String normalizarDocumento(String documento, TipoPessoaEnum tipoPessoa) {
         if (documento == null) {
             return "";
         }
-        if ("PJ".equalsIgnoreCase(tipoPessoa)) {
+        if (TipoPessoaEnum.PJ.equals(tipoPessoa)) {
             return CnpjValidator.normalizar(documento);
         }
         return documento.replaceAll("\\D", "");
     }
 
     private void validarDadosCliente(ClienteRequest request, Long clienteId, Long empresaId) {
-        String tipo = request.getTipoPessoa();
+        TipoPessoaEnum tipo = TipoPessoaEnum.fromValor(request.getTipoPessoa());
+        if (tipo == null) {
+            throw new BusinessException("Tipo de pessoa deve ser PF (1) ou PJ (2)");
+        }
         String docLimpo = normalizarDocumento(request.getDocumento(), tipo);
 
-        if ("PF".equalsIgnoreCase(tipo)) {
+        if (TipoPessoaEnum.PF.equals(tipo)) {
             if (docLimpo.length() != 11 || !CpfValidator.isValid(docLimpo)) {
                 throw new BusinessException("CPF informado é inválido: " + request.getDocumento());
             }
             if (request.getDataNascimento() != null && request.getDataNascimento().isAfter(LocalDate.now())) {
                 throw new BusinessException("Data de nascimento não pode ser no futuro");
             }
-        } else if ("PJ".equalsIgnoreCase(tipo)) {
+        } else if (TipoPessoaEnum.PJ.equals(tipo)) {
             if (docLimpo.length() != 14 || !CnpjValidator.isValid(docLimpo)) {
                 throw new BusinessException("CNPJ informado é inválido: " + request.getDocumento());
             }
-        } else {
-            throw new BusinessException("Tipo de pessoa deve ser PF ou PJ");
         }
 
         // Unicidade na empresa
@@ -316,7 +324,7 @@ public class ClienteService {
         // Regra de múltiplos endereços: se houver endereços, pelo menos um deve ser PRINCIPAL
         if (request.getEnderecos() != null && !request.getEnderecos().isEmpty()) {
             long principais = request.getEnderecos().stream()
-                    .filter(e -> "PRINCIPAL".equalsIgnoreCase(e.getTipo()))
+                    .filter(e -> TipoEnderecoEnum.PRINCIPAL.equals(TipoEnderecoEnum.fromValor(e.getTipo())))
                     .count();
             if (principais == 0) {
                 throw new BusinessException("É obrigatório informar ao menos um endereço com o tipo 'PRINCIPAL'.");
@@ -335,19 +343,19 @@ public class ClienteService {
     @Transactional(readOnly = true)
     public ClienteDadosIniciaisResponse obterDadosIniciais() {
         List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoClienteEnum.values())
-                .map(s -> new OpcaoSelectDto(s.name(), s.getDescricao()))
+                .map(OpcaoSelectDto::de)
                 .collect(Collectors.toList());
 
         List<OpcaoSelectDto> tiposPessoa = Arrays.stream(TipoPessoaEnum.values())
-                .map(t -> new OpcaoSelectDto(t.name(), t.getDescricao()))
+                .map(OpcaoSelectDto::de)
                 .collect(Collectors.toList());
 
         List<OpcaoSelectDto> tiposEndereco = Arrays.stream(TipoEnderecoEnum.values())
-                .map(e -> new OpcaoSelectDto(e.name(), e.getDescricao()))
+                .map(OpcaoSelectDto::de)
                 .collect(Collectors.toList());
 
         List<OpcaoSelectDto> tiposContato = Arrays.stream(TipoContatoEnum.values())
-                .map(c -> new OpcaoSelectDto(c.name(), c.getDescricao()))
+                .map(OpcaoSelectDto::de)
                 .collect(Collectors.toList());
 
         return ClienteDadosIniciaisResponse.builder()

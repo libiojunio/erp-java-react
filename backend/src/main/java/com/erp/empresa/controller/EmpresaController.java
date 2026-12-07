@@ -1,6 +1,7 @@
 package com.erp.empresa.controller;
 
 import com.erp.comum.dto.ApiResponse;
+import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.dto.AlterarSituacaoRequest;
 import com.erp.empresa.dto.EmpresaDadosIniciaisResponse;
 import com.erp.empresa.dto.EmpresaFiltroForm;
@@ -79,7 +80,7 @@ public class EmpresaController {
     ) {
         EmpresaResponse response = empresaService.alterarSituacao(id, request.getSituacao());
         String mensagem;
-        if ("ATIVO".equalsIgnoreCase(request.getSituacao())) {
+        if (SituacaoEmpresaEnum.ATIVO.equals(SituacaoEmpresaEnum.fromValor(request.getSituacao()))) {
             mensagem = "Empresa reativada com sucesso";
         } else {
             mensagem = "Empresa inativada com sucesso";

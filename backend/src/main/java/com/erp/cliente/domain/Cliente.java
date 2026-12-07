@@ -1,5 +1,7 @@
 package com.erp.cliente.domain;
 
+import com.erp.cliente.domain.enums.SituacaoClienteEnum;
+import com.erp.cliente.domain.enums.TipoPessoaEnum;
 import com.erp.comum.audit.AuditableEntity;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
@@ -25,8 +27,9 @@ public class Cliente extends AuditableEntity {
     @Column(name = "empresa_id", nullable = false)
     private Long empresaId;
 
-    @Column(name = "tipo_pessoa", nullable = false, length = 2)
-    private String tipoPessoa; // 'PF' ou 'PJ'
+    @Convert(converter = TipoPessoaEnum.JpaConverter.class)
+    @Column(name = "tipo_pessoa", nullable = false, columnDefinition = "NUMBER(3)")
+    private TipoPessoaEnum tipoPessoa; // 1=PF, 2=PJ
 
     @Column(nullable = false, length = 14)
     private String documento;
@@ -49,9 +52,10 @@ public class Cliente extends AuditableEntity {
     @Column(length = 20)
     private String telefone;
 
-    @Column(nullable = false, length = 20)
+    @Convert(converter = SituacaoClienteEnum.JpaConverter.class)
+    @Column(nullable = false, columnDefinition = "NUMBER(3)")
     @Builder.Default
-    private String situacao = "ATIVO";
+    private SituacaoClienteEnum situacao = SituacaoClienteEnum.ATIVO;
 
     @Column(name = "arquivo_id")
     private Long arquivoId;
