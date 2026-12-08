@@ -130,5 +130,14 @@ export function criarBuscadorListaCachePermanente(endpoint: string, chaveStorage
     return promessaEmAndamento;
   };
 
-  return { obterEmCache, listar };
+  const limparCache = (): void => {
+    cacheMemoria = null;
+    try {
+      localStorage.removeItem(chaveStorage);
+    } catch {
+      // Ignora erro de acesso ao localStorage
+    }
+  };
+
+  return { obterEmCache, listar, limparCache };
 }

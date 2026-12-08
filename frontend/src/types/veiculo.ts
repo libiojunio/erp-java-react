@@ -58,3 +58,32 @@ export interface VeiculoDadosIniciais {
   situacoes: OpcaoSelect[];
   tiposPlaca: OpcaoSelect[];
 }
+
+export interface CadastroSimplesItem {
+  id: number;
+  nome: string;
+  situacao: string;
+}
+
+export interface CadastroSimplesDetalhes {
+  id: number;
+  nome: string;
+  situacao: string;
+  versao: number;
+}
+
+export interface ModeloItem {
+  id: number;
+  marcaNome: string;
+  nome: string;
+  situacao: string;
+}
+
+export interface ModeloDetalhes {
+  id: number;
+  marcaId: number;
+  marcaNome: string;
+  nome: string;
+  situacao: string;
+  versao: number;
+}

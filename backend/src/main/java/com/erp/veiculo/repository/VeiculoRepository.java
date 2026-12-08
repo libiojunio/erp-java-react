@@ -29,4 +29,10 @@ public interface VeiculoRepository extends JpaRepository<Veiculo, Long>, JpaSpec
   boolean existsByEmpresaIdAndPlaca(Long empresaId, String placa);
 
   boolean existsByEmpresaIdAndPlacaAndIdNot(Long empresaId, String placa, Long id);
+
+  boolean existsByMarcaId(Long marcaId);
+
+  boolean existsByModeloId(Long modeloId);
+
+  boolean existsByCorId(Long corId);
 }

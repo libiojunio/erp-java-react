@@ -19,6 +19,9 @@ export const LIMITES_CAMPOS = {
   CIDADE: 100,
   NOME_CONTATO: 150,
   CARGO: 100,
+  NOME_MARCA: 100,
+  NOME_MODELO: 120,
+  NOME_COR: 60,
 } as const;
 
 export function limparDigitos(valor?: string | null): string {

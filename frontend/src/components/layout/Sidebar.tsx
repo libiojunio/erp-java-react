@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Drawer,
   List,
@@ -6,6 +6,7 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Collapse,
   Toolbar,
   Box,
   Typography,
@@ -14,6 +15,11 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import PeopleIcon from '@mui/icons-material/People';
 import BusinessIcon from '@mui/icons-material/Business';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import LocalOfferIcon from '@mui/icons-material/LocalOffer';
+import CategoryIcon from '@mui/icons-material/Category';
+import PaletteIcon from '@mui/icons-material/Palette';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 const drawerWidth = 240;
@@ -24,14 +30,50 @@ interface SidebarProps {
   onClose?: () => void;
 }
 
+interface SubmenuItem {
+  text: string;
+  icon: React.ReactNode;
+  path: string;
+}
+
+interface MenuItemConfig {
+  text: string;
+  icon: React.ReactNode;
+  path?: string;
+  submenus?: SubmenuItem[];
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClose }) => {
   const location = useLocation();
 
-  const menuItems = [
+  const rotaPertenceAoModuloVeiculos =
+    location.pathname.startsWith('/veiculos') ||
+    location.pathname.startsWith('/marcas') ||
+    location.pathname.startsWith('/modelos') ||
+    location.pathname.startsWith('/cores');
+
+  const [veiculosAberto, setVeiculosAberto] = useState<boolean>(rotaPertenceAoModuloVeiculos);
+
+  useEffect(() => {
+    if (rotaPertenceAoModuloVeiculos) {
+      setVeiculosAberto(true);
+    }
+  }, [rotaPertenceAoModuloVeiculos]);
+
+  const menuItems: MenuItemConfig[] = [
     { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
     { text: 'Clientes', icon: <PeopleIcon />, path: '/clientes' },
     { text: 'Empresas', icon: <BusinessIcon />, path: '/empresas' },
-    { text: 'Veículos', icon: <DirectionsCarIcon />, path: '/veiculos' },
+    {
+      text: 'Veículos',
+      icon: <DirectionsCarIcon />,
+      submenus: [
+        { text: 'Cadastro de veículos', icon: <DirectionsCarIcon fontSize="small" />, path: '/veiculos' },
+        { text: 'Cadastro de marcas', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas' },
+        { text: 'Cadastro de modelos', icon: <CategoryIcon fontSize="small" />, path: '/modelos' },
+        { text: 'Cadastro de cores', icon: <PaletteIcon fontSize="small" />, path: '/cores' },
+      ],
+    },
   ];
 
   let larguraDrawer = 0;
@@ -43,6 +85,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   if (isMobile) {
     drawerVariant = 'temporary';
   }
+
+  const rotaEstaAtiva = (path: string): boolean => {
+    if (path === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname.startsWith(path);
+  };
 
   return (
     <Drawer
@@ -68,13 +117,90 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
         </Typography>
         <List>
           {menuItems.map((item) => {
-            let isSelected = false;
-            if (item.path === '/') {
-              isSelected = location.pathname === '/';
-            } else {
-              isSelected = location.pathname.startsWith(item.path);
+            if (item.submenus && item.submenus.length > 0) {
+              const algumFilhoAtivo = item.submenus.some((sub) => rotaEstaAtiva(sub.path));
+              let corGrupo = 'inherit';
+              let pesoGrupo = 500;
+              if (algumFilhoAtivo) {
+                corGrupo = 'primary.main';
+                pesoGrupo = 600;
+              }
+
+              return (
+                <React.Fragment key={item.text}>
+                  <ListItem disablePadding sx={{ mb: 0.5 }}>
+                    <ListItemButton
+                      onClick={() => setVeiculosAberto((prev) => !prev)}
+                      sx={{
+                        borderRadius: 2,
+                        color: corGrupo,
+                      }}
+                    >
+                      <ListItemIcon sx={{ minWidth: 40, color: 'primary.main' }}>
+                        {item.icon}
+                      </ListItemIcon>
+                      <ListItemText
+                        disableTypography
+                        primary={
+                          <Typography sx={{ fontSize: '0.9rem', fontWeight: pesoGrupo }}>
+                            {item.text}
+                          </Typography>
+                        }
+                      />
+                      {veiculosAberto ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                    </ListItemButton>
+                  </ListItem>
+
+                  <Collapse in={veiculosAberto} timeout="auto" unmountOnExit>
+                    <List component="div" disablePadding>
+                      {item.submenus.map((sub) => {
+                        const subSelecionado = rotaEstaAtiva(sub.path);
+                        let corIconeSub = 'primary.main';
+                        let pesoSub = 500;
+                        if (subSelecionado) {
+                          corIconeSub = '#ffffff';
+                          pesoSub = 600;
+                        }
+
+                        return (
+                          <ListItem key={sub.text} disablePadding sx={{ mb: 0.5 }}>
+                            <ListItemButton
+                              component={RouterLink}
+                              to={sub.path}
+                              selected={subSelecionado}
+                              sx={{
+                                pl: 3.5,
+                                borderRadius: 2,
+                                '&.Mui-selected': {
+                                  bgcolor: 'primary.light',
+                                  color: '#ffffff',
+                                  '& .MuiListItemIcon-root': { color: '#ffffff' },
+                                  '&:hover': { bgcolor: 'primary.main' },
+                                },
+                              }}
+                            >
+                              <ListItemIcon sx={{ minWidth: 34, color: corIconeSub }}>
+                                {sub.icon}
+                              </ListItemIcon>
+                              <ListItemText
+                                disableTypography
+                                primary={
+                                  <Typography sx={{ fontSize: '0.85rem', fontWeight: pesoSub }}>
+                                    {sub.text}
+                                  </Typography>
+                                }
+                              />
+                            </ListItemButton>
+                          </ListItem>
+                        );
+                      })}
+                    </List>
+                  </Collapse>
+                </React.Fragment>
+              );
             }
 
+            const isSelected = rotaEstaAtiva(item.path || '/');
             let corIcone = 'primary.main';
             let pesoFonte = 500;
             if (isSelected) {
@@ -86,7 +212,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
               <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
                 <ListItemButton
                   component={RouterLink}
-                  to={item.path}
+                  to={item.path || '/'}
                   selected={isSelected}
                   sx={{
                     borderRadius: 2,

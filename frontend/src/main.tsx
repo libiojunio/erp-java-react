@@ -17,6 +17,12 @@ if (!window.name) {
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_EMPRESAS);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_VEICULOS);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_VEICULOS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_MARCAS);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_MARCAS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_MODELOS);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_MODELOS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_CORES);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_CORES);
 }
 
 const queryClient = new QueryClient({

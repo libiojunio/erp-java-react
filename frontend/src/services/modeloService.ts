@@ -113,7 +113,7 @@ async function buscarTodosModelos(): Promise<OpcaoCampoSelect[]> {
   }
 
   requisicaoTodosEmAndamento = api
-    .get<ApiResponse<OpcaoCampoSelect[]>>('/modelos')
+    .get<ApiResponse<OpcaoCampoSelect[]>>('/modelos/opcoes')
     .then((response) => {
       const dados = response.data?.dados;
       if (Array.isArray(dados) && dados.length > 0) {
@@ -142,7 +142,7 @@ async function buscarModelosMarcaUnica(marcaId: string): Promise<OpcaoCampoSelec
   }
 
   const promessa = api
-    .get<ApiResponse<OpcaoCampoSelect[]>>('/modelos', { params: { marcaId } })
+    .get<ApiResponse<OpcaoCampoSelect[]>>('/modelos/opcoes', { params: { marcaId } })
     .then((response) => {
       const dados = response.data?.dados;
       if (Array.isArray(dados) && dados.length > 0) {
@@ -184,4 +184,23 @@ export async function listarModelosPorMarca(
   }
 
   return combinarModelosDeMarcas(marcas);
+}
+
+/**
+ * Limpa todo o cache local e em memória de modelos (chamado após alterações no CRUD).
+ */
+export function limparCacheModelos(): void {
+  todosModelosCache = null;
+  cachePorMarca.clear();
+  try {
+    localStorage.removeItem(STORAGE_KEYS.CACHE_TODOS_MODELOS);
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const chave = localStorage.key(i);
+      if (chave && chave.startsWith(STORAGE_KEYS.CACHE_MODELOS_PREFIXO)) {
+        localStorage.removeItem(chave);
+      }
+    }
+  } catch {
+    // Ignora erro de acesso ao localStorage
+  }
 }
