@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Box,
-  Chip,
-} from '@mui/material';
+import { Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -12,14 +9,17 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { ClienteItem, ClienteDadosIniciais } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
-import { IdChip } from '../components/table/IdChip';
+import {
+  criarColunaChip,
+  criarColunaId,
+  criarColunaSituacao,
+  criarColunaTexto,
+} from '../components/table/colunasTabela';
 import { PageHeader } from '../components/layout/PageHeader';
 import { CardFiltros } from '../components/layout/CardFiltros';
 import { Alerta } from '../components/common/Alerta';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
-import { SituacaoChip } from '../components/common/SituacaoChip';
-import { TextoExpansivel } from '../components/common/TextoExpansivel';
 import {
   CampoTexto,
   CampoSelectMultiplo,
@@ -27,7 +27,6 @@ import {
 import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
-  LABEL_SITUACAO,
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
 } from '../constants/textos';
@@ -149,43 +148,23 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
   };
 
   const columns: GridColDef<ClienteItem>[] = [
-    {
-      field: 'id',
-      headerName: 'ID',
-      flex: 0.45,
-      minWidth: 58,
-      align: 'center',
-      headerAlign: 'center',
-      renderCell: (params) => (
-        <IdChip
-          id={params.value}
-          to={`/clientes/visualizar/${params.row.id}`}
-          tooltip="Clique para visualizar o cliente"
-        />
-      ),
-    },
-    {
+    criarColunaId<ClienteItem>({
+      rotaVisualizacao: (clienteId) => `/clientes/visualizar/${clienteId}`,
+      tooltip: 'Clique para visualizar o cliente',
+    }),
+    criarColunaChip<ClienteItem>({
       field: 'tipoPessoa',
       headerName: 'Tipo',
       flex: 0.45,
       minWidth: 55,
-      renderCell: (params) => {
-        let corTipo: 'primary' | 'secondary' = 'secondary';
-        if (params.value === TipoPessoaEnum.PJ) {
-          corTipo = 'primary';
+      obterCor: (valor) => {
+        if (valor === TipoPessoaEnum.PJ) {
+          return 'primary';
         }
-        return (
-          <Chip
-            label={params.value}
-            size="small"
-            color={corTipo}
-            variant="outlined"
-            sx={{ fontWeight: 600 }}
-          />
-        );
+        return 'secondary';
       },
-    },
-    {
+    }),
+    criarColunaTexto<ClienteItem>({
       field: 'documento',
       headerName: 'CPF / CNPJ',
       flex: 1,
@@ -193,25 +172,14 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
       valueGetter: (_, row) => {
         return formatarDocumento(row.documento, row.tipoPessoa);
       },
-    },
-    {
+    }),
+    criarColunaTexto<ClienteItem>({
       field: 'nomeRazaoSocial',
       headerName: 'Nome / Razão Social',
       flex: 2,
       minWidth: 120,
-      renderCell: (params) => (
-        <TextoExpansivel texto={params.value} />
-      ),
-    },
-    {
-      field: 'situacao',
-      headerName: LABEL_SITUACAO,
-      flex: 0.65,
-      minWidth: 75,
-      renderCell: (params) => (
-        <SituacaoChip situacao={params.value} corInativo="error" />
-      ),
-    },
+    }),
+    criarColunaSituacao<ClienteItem>(),
   ];
 
   if (!empresaAtiva) {

@@ -21,6 +21,7 @@ import { useTablePagination } from '../../hooks/useTablePagination';
 import { api } from '../../services/api';
 import { LABEL_PESQUISAR, TEXTO_PADRAO_VAZIO } from '../../constants/textos';
 import { valorOuPadrao } from '../../utils/formatadores';
+import { TextoExpansivel } from '../common/TextoExpansivel';
 
 export interface AppDataTableProps<T extends GridValidRowModel = any> {
   fetchUrl?: string;
@@ -47,6 +48,7 @@ export interface AppDataTableProps<T extends GridValidRowModel = any> {
 
   iniciarPesquisando?: boolean;
   textoPadraoVazio?: string;
+  maxCaracteresCelula?: number;
 
   reloadTrigger?: any;
   onDataLoaded?: (data: any) => void;
@@ -102,6 +104,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
   onPesquisar,
   iniciarPesquisando = true,
   textoPadraoVazio = TEXTO_PADRAO_VAZIO,
+  maxCaracteresCelula = 45,
   reloadTrigger,
   onDataLoaded,
 }: AppDataTableProps<T>) => {
@@ -290,6 +293,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
       }
 
       const formatterOriginal = colNormalizada.valueFormatter;
+      const alinhamento = colNormalizada.align || 'left';
       return {
         ...colNormalizada,
         valueFormatter: (value, row, column, apiRef) => {
@@ -299,9 +303,23 @@ export const AppDataTable = <T extends GridValidRowModel>({
           }
           return valorOuPadrao(value as string | number | null | undefined, textoPadraoVazio);
         },
+        renderCell: (params) => {
+          let valorExibicao = params.formattedValue;
+          if (valorExibicao === undefined) {
+            valorExibicao = params.value;
+          }
+          return (
+            <TextoExpansivel
+              texto={valorExibicao as string | number | null | undefined}
+              maxCaracteres={maxCaracteresCelula}
+              textoVazio={textoPadraoVazio}
+              sx={{ textAlign: alinhamento }}
+            />
+          );
+        },
       };
     });
-  }, [columns, textoPadraoVazio]);
+  }, [columns, textoPadraoVazio, maxCaracteresCelula]);
 
   let isLoadingTotal = Boolean(externalLoading);
   if (fetchUrl) {

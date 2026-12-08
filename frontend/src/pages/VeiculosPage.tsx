@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Chip } from '@mui/material';
+import { Box } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -7,17 +7,20 @@ import { GridColDef } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { VeiculoItem, VeiculoDadosIniciais } from '../types';
+import { VeiculoItem, VeiculoDadosIniciais, ClienteVinculadoVeiculo } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
-import { IdChip } from '../components/table/IdChip';
-import { ChipDrawer } from '../components/table/ChipDrawer';
+import {
+  criarColunaChip,
+  criarColunaId,
+  criarColunaListaOuDrawer,
+  criarColunaTexto,
+} from '../components/table/colunasTabela';
 import { PageHeader } from '../components/layout/PageHeader';
 import { CardFiltros } from '../components/layout/CardFiltros';
 import { Alerta } from '../components/common/Alerta';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
 import { DrawerClientes } from '../components/common/DrawerClientes';
-import { TextoExpansivel } from '../components/common/TextoExpansivel';
 import {
   CampoTexto,
   CampoSelectMultiplo,
@@ -27,7 +30,6 @@ import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
-  TEXTO_PADRAO_VAZIO,
 } from '../constants/textos';
 import { formatarEmpresaComCnpj } from '../utils/formatadores';
 import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
@@ -133,104 +135,70 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
   };
 
   const columns: GridColDef<VeiculoItem>[] = [
-    {
-      field: 'id',
-      headerName: 'ID',
+    criarColunaId<VeiculoItem>({
+      rotaVisualizacao: (veiculoId) => `/veiculos/visualizar/${veiculoId}`,
+      tooltip: 'Clique para visualizar o veículo',
       flex: 0.5,
       minWidth: 55,
-      align: 'center',
-      headerAlign: 'center',
-      renderCell: (params) => (
-        <IdChip
-          id={params.value}
-          to={`/veiculos/visualizar/${params.row.id}`}
-          tooltip="Clique para visualizar o veículo"
-        />
-      ),
-    },
-    {
+    }),
+    criarColunaChip<VeiculoItem>({
       field: 'tipo',
       headerName: 'Tipo',
       flex: 0.8,
       minWidth: 75,
-      renderCell: (params) => {
-        let corTipo: 'primary' | 'default' = 'default';
-        if (params.value === TipoPlacaEnum.MERCOSUL) {
-          corTipo = 'primary';
+      obterCor: (valor) => {
+        if (valor === TipoPlacaEnum.MERCOSUL) {
+          return 'primary';
         }
-        return (
-          <Chip
-            label={params.value}
-            size="small"
-            color={corTipo}
-            variant="outlined"
-            sx={{ fontWeight: 600 }}
-          />
-        );
+        return 'default';
       },
-    },
-    {
+    }),
+    criarColunaTexto<VeiculoItem>({
       field: 'placa',
       headerName: 'Placa',
       flex: 0.75,
       minWidth: 70,
-    },
-    {
+    }),
+    criarColunaTexto<VeiculoItem>({
       field: 'marcaNome',
       headerName: 'Marca',
       flex: 0.9,
       minWidth: 65,
-      renderCell: (params) => (
-        <TextoExpansivel texto={params.value} maxCaracteres={22} />
-      ),
-    },
-    {
+      maxCaracteres: 22,
+    }),
+    criarColunaTexto<VeiculoItem>({
       field: 'modeloNome',
       headerName: 'Modelo',
       flex: 1,
       minWidth: 70,
-      renderCell: (params) => (
-        <TextoExpansivel texto={params.value} maxCaracteres={22} />
-      ),
-    },
-    {
+      maxCaracteres: 22,
+    }),
+    criarColunaTexto<VeiculoItem>({
       field: 'anoFabricacao',
       headerName: 'Ano',
       flex: 0.5,
       minWidth: 50,
       align: 'center',
       headerAlign: 'center',
-    },
-    {
+    }),
+    criarColunaTexto<VeiculoItem>({
       field: 'corNome',
       headerName: 'Cor',
       flex: 0.7,
       minWidth: 60,
-      renderCell: (params) => (
-        <TextoExpansivel texto={params.value} maxCaracteres={18} />
-      ),
-    },
-    {
+      maxCaracteres: 18,
+    }),
+    criarColunaListaOuDrawer<VeiculoItem, ClienteVinculadoVeiculo>({
       field: 'clientes',
       headerName: 'Cliente',
       flex: 1.4,
       minWidth: 100,
-      renderCell: (params) => {
-        const lista = params.row.clientes || [];
-        if (lista.length === 0) {
-          return TEXTO_PADRAO_VAZIO;
-        }
-        if (lista.length === 1) {
-          return <TextoExpansivel texto={lista[0].nomeRazaoSocial} maxCaracteres={30} />;
-        }
-        return (
-          <ChipDrawer
-            label="Ver clientes"
-            onClick={() => setVeiculoDrawer(params.row)}
-          />
-        );
-      },
-    },
+      maxCaracteres: 30,
+      labelChip: 'Ver clientes',
+      obterItens: (row) => row.clientes || [],
+      obterTextoItemUnico: (cli) => cli.nomeRazaoSocial,
+      onAbrirDrawer: (row) => setVeiculoDrawer(row),
+    }),
   ];
 
   if (!empresaAtiva) {

@@ -6,17 +6,18 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
 import { EmpresaItem } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
-import { IdChip } from '../components/table/IdChip';
+import {
+  criarColunaId,
+  criarColunaSituacao,
+  criarColunaTexto,
+} from '../components/table/colunasTabela';
 import { PageHeader } from '../components/layout/PageHeader';
 import { CardFiltros } from '../components/layout/CardFiltros';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
-import { SituacaoChip } from '../components/common/SituacaoChip';
-import { TextoExpansivel } from '../components/common/TextoExpansivel';
 import { CampoTexto } from '../components/form';
 import {
   LABEL_CNPJ,
-  LABEL_SITUACAO,
   STORAGE_KEYS,
 } from '../constants/textos';
 import { formatarCnpj } from '../utils/documentos';
@@ -116,22 +117,11 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
   };
 
   const columns: GridColDef<EmpresaItem>[] = [
-    {
-      field: 'id',
-      headerName: 'ID',
-      flex: 0.45,
-      minWidth: 58,
-      align: 'center',
-      headerAlign: 'center',
-      renderCell: (params) => (
-        <IdChip
-          id={params.value}
-          to={`/empresas/visualizar/${params.row.id}`}
-          tooltip="Clique para visualizar a empresa"
-        />
-      ),
-    },
-    {
+    criarColunaId<EmpresaItem>({
+      rotaVisualizacao: (empresaId) => `/empresas/visualizar/${empresaId}`,
+      tooltip: 'Clique para visualizar a empresa',
+    }),
+    criarColunaTexto<EmpresaItem>({
       field: 'cnpj',
       headerName: LABEL_CNPJ,
       flex: 1,
@@ -139,25 +129,14 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
       valueGetter: (_, row) => {
         return formatarCnpj(row.cnpj);
       },
-    },
-    {
+    }),
+    criarColunaTexto<EmpresaItem>({
       field: 'razaoSocial',
       headerName: 'Razão Social',
       flex: 2,
       minWidth: 130,
-      renderCell: (params) => (
-        <TextoExpansivel texto={params.value} />
-      ),
-    },
-    {
-      field: 'situacao',
-      headerName: LABEL_SITUACAO,
-      flex: 0.65,
-      minWidth: 75,
-      renderCell: (params) => (
-        <SituacaoChip situacao={params.value} corInativo="error" />
-      ),
-    },
+    }),
+    criarColunaSituacao<EmpresaItem>(),
   ];
 
   return (
