@@ -13,26 +13,26 @@ import lombok.*;
 @Builder
 public class Arquivo extends AuditableEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(name = "empresa_id")
-    private Long empresaId;
+  @Column(name = "empresa_id")
+  private Long empresaId;
 
-    @Column(nullable = false, length = 255)
-    private String nome;
+  @Column(nullable = false, length = 255)
+  private String nome;
 
-    @Column(nullable = false, length = 30)
-    private String extensao;
+  @Column(nullable = false, length = 30)
+  private String extensao;
 
-    @Column(nullable = false, length = 100)
-    private String tipo;
+  @Column(nullable = false, length = 100)
+  private String tipo;
 
-    @Column(nullable = false)
-    private Long tamanho;
+  @Column(nullable = false)
+  private Long tamanho;
 
-    @Lob
-    @Column(name = "dados", nullable = false)
-    private byte[] dados;
+  @Lob
+  @Column(name = "dados", nullable = false)
+  private byte[] dados;
 }

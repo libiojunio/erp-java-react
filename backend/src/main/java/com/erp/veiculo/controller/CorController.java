@@ -19,12 +19,12 @@ import java.util.List;
 @Tag(name = "Cores", description = "Endpoints auxiliares para consulta de cores de veículos")
 public class CorController {
 
-    private final CorService corService;
+  private final CorService corService;
 
-    @GetMapping
-    @Operation(summary = "Lista todas as cores ativas para campos de seleção")
-    public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar() {
-        List<OpcaoSelectDto> cores = corService.listarCores();
-        return ResponseEntity.ok(ApiResponse.sucesso(cores));
-    }
+  @GetMapping
+  @Operation(summary = "Lista todas as cores ativas para campos de seleção")
+  public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar() {
+    List<OpcaoSelectDto> cores = corService.listarCores();
+    return ResponseEntity.ok(ApiResponse.sucesso(cores));
+  }
 }

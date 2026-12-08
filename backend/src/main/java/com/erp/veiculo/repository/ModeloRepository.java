@@ -11,12 +11,12 @@ import java.util.List;
 @Repository
 public interface ModeloRepository extends JpaRepository<Modelo, Long> {
 
-    @EntityGraph(attributePaths = {"marca"})
-    List<Modelo> findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum situacao);
+  @EntityGraph(attributePaths = {"marca"})
+  List<Modelo> findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum situacao);
 
-    @EntityGraph(attributePaths = {"marca"})
-    List<Modelo> findByMarcaIdAndSituacaoOrderByNomeAsc(Long marcaId, SituacaoRegistroEnum situacao);
+  @EntityGraph(attributePaths = {"marca"})
+  List<Modelo> findByMarcaIdAndSituacaoOrderByNomeAsc(Long marcaId, SituacaoRegistroEnum situacao);
 
-    @EntityGraph(attributePaths = {"marca"})
-    List<Modelo> findByMarcaIdInAndSituacaoOrderByNomeAsc(List<Long> marcaIds, SituacaoRegistroEnum situacao);
+  @EntityGraph(attributePaths = {"marca"})
+  List<Modelo> findByMarcaIdInAndSituacaoOrderByNomeAsc(List<Long> marcaIds, SituacaoRegistroEnum situacao);
 }

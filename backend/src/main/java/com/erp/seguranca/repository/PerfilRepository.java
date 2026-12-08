@@ -9,5 +9,5 @@ import java.util.Optional;
 @Repository
 public interface PerfilRepository extends JpaRepository<Perfil, Long> {
 
-    Optional<Perfil> findByNome(String nome);
+  Optional<Perfil> findByNome(String nome);
 }

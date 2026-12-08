@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class TrocaEmpresaRequest {
 
-    @NotNull(message = "O identificador da empresa é obrigatório")
-    @Schema(example = "1")
-    private Long empresaId;
+  @NotNull(message = "O identificador da empresa é obrigatório")
+  @Schema(example = "1")
+  private Long empresaId;
 }

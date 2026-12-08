@@ -13,37 +13,37 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ClienteContatoDto {
 
-    private Long id;
+  private Long id;
 
-    @NotBlank(message = "O nome do contato é obrigatório")
-    private String nome;
+  @NotBlank(message = "O nome do contato é obrigatório")
+  private String nome;
 
-    private String cargo;
+  private String cargo;
 
-    private String email;
+  private String email;
 
-    private String telefone;
+  private String telefone;
 
-    public static ClienteContatoDto fromEntity(ClienteContato contato) {
-        if (contato == null) {
-            return null;
-        }
-        return ClienteContatoDto.builder()
-                .id(contato.getId())
-                .nome(contato.getNome())
-                .cargo(contato.getCargo())
-                .email(contato.getEmail())
-                .telefone(contato.getTelefone())
-                .build();
+  public static ClienteContatoDto fromEntity(ClienteContato contato) {
+    if (contato == null) {
+      return null;
     }
+    return ClienteContatoDto.builder()
+        .id(contato.getId())
+        .nome(contato.getNome())
+        .cargo(contato.getCargo())
+        .email(contato.getEmail())
+        .telefone(contato.getTelefone())
+        .build();
+  }
 
-    public ClienteContato toEntity() {
-        return ClienteContato.builder()
-                .id(this.id)
-                .nome(this.nome)
-                .cargo(this.cargo)
-                .email(this.email)
-                .telefone(this.telefone)
-                .build();
-    }
+  public ClienteContato toEntity() {
+    return ClienteContato.builder()
+        .id(this.id)
+        .nome(this.nome)
+        .cargo(this.cargo)
+        .email(this.email)
+        .telefone(this.telefone)
+        .build();
+  }
 }

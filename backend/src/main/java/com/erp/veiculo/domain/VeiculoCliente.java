@@ -19,24 +19,24 @@ import java.time.LocalDateTime;
 @Builder
 public class VeiculoCliente {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "veiculo_id", nullable = false)
-    private Veiculo veiculo;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "veiculo_id", nullable = false)
+  private Veiculo veiculo;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "cliente_id", nullable = false)
-    private Cliente cliente;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "cliente_id", nullable = false)
+  private Cliente cliente;
 
-    @CreatedDate
-    @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm;
+  @CreatedDate
+  @Column(name = "criado_em", nullable = false, updatable = false)
+  private LocalDateTime criadoEm;
 
-    @CreatedBy
-    @Column(name = "criado_por", nullable = false, updatable = false, length = 100)
-    @Builder.Default
-    private String criadoPor = "SISTEMA";
+  @CreatedBy
+  @Column(name = "criado_por", nullable = false, updatable = false, length = 100)
+  @Builder.Default
+  private String criadoPor = "SISTEMA";
 }

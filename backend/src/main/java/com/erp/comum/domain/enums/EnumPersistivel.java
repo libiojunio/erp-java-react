@@ -2,9 +2,9 @@ package com.erp.comum.domain.enums;
 
 public interface EnumPersistivel {
 
-    Integer getId();
+  Integer getId();
 
-    String getCodigo();
+  String getCodigo();
 
-    String getDescricao();
+  String getDescricao();
 }

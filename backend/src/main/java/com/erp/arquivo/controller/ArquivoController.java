@@ -20,59 +20,59 @@ import org.springframework.web.multipart.MultipartFile;
 @Tag(name = "Arquivos", description = "Endpoints para upload, download e gerenciamento de arquivos (PDF, imagens, TXT, etc.)")
 public class ArquivoController {
 
-    private final ArquivoService arquivoService;
+  private final ArquivoService arquivoService;
 
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Realiza o upload de um arquivo e armazena no banco de dados")
-    public ResponseEntity<ApiResponse<ArquivoDto>> upload(@RequestParam("file") MultipartFile file) {
-        ArquivoDto salvo = arquivoService.salvarArquivo(file);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.sucesso("Arquivo enviado com sucesso!", salvo));
+  @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @Operation(summary = "Realiza o upload de um arquivo e armazena no banco de dados")
+  public ResponseEntity<ApiResponse<ArquivoDto>> upload(@RequestParam("file") MultipartFile file) {
+    ArquivoDto salvo = arquivoService.salvarArquivo(file);
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(ApiResponse.sucesso("Arquivo enviado com sucesso!", salvo));
+  }
+
+  @GetMapping("/{id}")
+  @Operation(summary = "Retorna os metadados de um arquivo por ID")
+  public ResponseEntity<ApiResponse<ArquivoDto>> buscarMetadados(@PathVariable Long id) {
+    ArquivoDto dto = arquivoService.buscarDtoPorId(id);
+    return ResponseEntity.ok(ApiResponse.sucesso(dto));
+  }
+
+  @GetMapping("/{id}/conteudo")
+  @Operation(summary = "Retorna o conteúdo binário do arquivo para download (ou inline para miniatura)")
+  public ResponseEntity<byte[]> obterConteudo(
+      @PathVariable Long id,
+      @RequestParam(name = "download", required = false, defaultValue = "true") Boolean download) {
+    Arquivo arquivo = arquivoService.buscarPorId(id);
+
+    MediaType mediaType;
+    try {
+      mediaType = MediaType.parseMediaType(arquivo.getTipo());
+    } catch (Exception e) {
+      mediaType = MediaType.APPLICATION_OCTET_STREAM;
     }
 
-    @GetMapping("/{id}")
-    @Operation(summary = "Retorna os metadados de um arquivo por ID")
-    public ResponseEntity<ApiResponse<ArquivoDto>> buscarMetadados(@PathVariable Long id) {
-        ArquivoDto dto = arquivoService.buscarDtoPorId(id);
-        return ResponseEntity.ok(ApiResponse.sucesso(dto));
+    String nomeSeguro = "arquivo";
+    if (arquivo.getNome() != null && !arquivo.getNome().isBlank()) {
+      nomeSeguro = arquivo.getNome().replace("\"", "");
     }
 
-    @GetMapping("/{id}/conteudo")
-    @Operation(summary = "Retorna o conteúdo binário do arquivo para download (ou inline para miniatura)")
-    public ResponseEntity<byte[]> obterConteudo(
-            @PathVariable Long id,
-            @RequestParam(name = "download", required = false, defaultValue = "true") Boolean download) {
-        Arquivo arquivo = arquivoService.buscarPorId(id);
-
-        MediaType mediaType;
-        try {
-            mediaType = MediaType.parseMediaType(arquivo.getTipo());
-        } catch (Exception e) {
-            mediaType = MediaType.APPLICATION_OCTET_STREAM;
-        }
-
-        String nomeSeguro = "arquivo";
-        if (arquivo.getNome() != null && !arquivo.getNome().isBlank()) {
-            nomeSeguro = arquivo.getNome().replace("\"", "");
-        }
-
-        String tipoDisposicao = "attachment";
-        if (Boolean.FALSE.equals(download)) {
-            tipoDisposicao = "inline";
-        }
-
-        String contentDisposition = tipoDisposicao + "; filename=\"" + nomeSeguro + "\"";
-
-        return ResponseEntity.ok()
-                .contentType(mediaType)
-                .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
-                .body(arquivo.getDados());
+    String tipoDisposicao = "attachment";
+    if (Boolean.FALSE.equals(download)) {
+      tipoDisposicao = "inline";
     }
 
-    @DeleteMapping("/{id}")
-    @Operation(summary = "Exclui um arquivo pelo ID")
-    public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
-        arquivoService.deletar(id);
-        return ResponseEntity.ok(ApiResponse.sucesso("Arquivo excluído com sucesso!", null));
-    }
+    String contentDisposition = tipoDisposicao + "; filename=\"" + nomeSeguro + "\"";
+
+    return ResponseEntity.ok()
+        .contentType(mediaType)
+        .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
+        .body(arquivo.getDados());
+  }
+
+  @DeleteMapping("/{id}")
+  @Operation(summary = "Exclui um arquivo pelo ID")
+  public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
+    arquivoService.deletar(id);
+    return ResponseEntity.ok(ApiResponse.sucesso("Arquivo excluído com sucesso!", null));
+  }
 }

@@ -14,18 +14,18 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CorService {
 
-    private final CorRepository corRepository;
+  private final CorRepository corRepository;
 
-    @Transactional(readOnly = true)
-    public List<OpcaoSelectDto> listarCores() {
-        return corRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
-                .stream()
-                .map(cor -> OpcaoSelectDto.builder()
-                        .id(cor.getId().intValue())
-                        .codigo(String.valueOf(cor.getId()))
-                        .valor(String.valueOf(cor.getId()))
-                        .descricao(cor.getNome())
-                        .build())
-                .collect(Collectors.toList());
-    }
+  @Transactional(readOnly = true)
+  public List<OpcaoSelectDto> listarCores() {
+    return corRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
+        .stream()
+        .map(cor -> OpcaoSelectDto.builder()
+            .id(cor.getId().intValue())
+            .codigo(String.valueOf(cor.getId()))
+            .valor(String.valueOf(cor.getId()))
+            .descricao(cor.getNome())
+            .build())
+        .collect(Collectors.toList());
+  }
 }

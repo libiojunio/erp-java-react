@@ -16,15 +16,15 @@ import java.util.List;
 @Schema(description = "Conjunto de dados iniciais e opções de campos select para telas do módulo de clientes")
 public class ClienteDadosIniciaisResponse {
 
-    @Schema(description = "Lista de opções para a situação do cliente")
-    private List<OpcaoSelectDto> situacoes;
+  @Schema(description = "Lista de opções para a situação do cliente")
+  private List<OpcaoSelectDto> situacoes;
 
-    @Schema(description = "Lista de opções para o tipo de pessoa (PF/PJ)")
-    private List<OpcaoSelectDto> tiposPessoa;
+  @Schema(description = "Lista de opções para o tipo de pessoa (PF/PJ)")
+  private List<OpcaoSelectDto> tiposPessoa;
 
-    @Schema(description = "Lista de opções para os tipos de endereço")
-    private List<OpcaoSelectDto> tiposEndereco;
+  @Schema(description = "Lista de opções para os tipos de endereço")
+  private List<OpcaoSelectDto> tiposEndereco;
 
-    @Schema(description = "Lista de opções para os tipos de contato")
-    private List<OpcaoSelectDto> tiposContato;
+  @Schema(description = "Lista de opções para os tipos de contato")
+  private List<OpcaoSelectDto> tiposContato;
 }

@@ -14,12 +14,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class LoginRequest {
 
-    @NotBlank(message = "O e-mail é obrigatório")
-    @Email(message = "Formato de e-mail inválido")
-    @Schema(example = "admin@erp.com")
-    private String email;
+  @NotBlank(message = "O e-mail é obrigatório")
+  @Email(message = "Formato de e-mail inválido")
+  @Schema(example = "admin@erp.com")
+  private String email;
 
-    @NotBlank(message = "A senha é obrigatória")
-    @Schema(example = "admin123")
-    private String senha;
+  @NotBlank(message = "A senha é obrigatória")
+  @Schema(example = "admin123")
+  private String senha;
 }

@@ -19,19 +19,19 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 public abstract class AuditableEntity {
 
-    @CreatedDate
-    @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm;
+  @CreatedDate
+  @Column(name = "criado_em", nullable = false, updatable = false)
+  private LocalDateTime criadoEm;
 
-    @CreatedBy
-    @Column(name = "criado_por", nullable = false, updatable = false, length = 100)
-    private String criadoPor = "SISTEMA";
+  @CreatedBy
+  @Column(name = "criado_por", nullable = false, updatable = false, length = 100)
+  private String criadoPor = "SISTEMA";
 
-    @LastModifiedDate
-    @Column(name = "alterado_em")
-    private LocalDateTime alteradoEm;
+  @LastModifiedDate
+  @Column(name = "alterado_em")
+  private LocalDateTime alteradoEm;
 
-    @LastModifiedBy
-    @Column(name = "alterado_por", length = 100)
-    private String alteradoPor;
+  @LastModifiedBy
+  @Column(name = "alterado_por", length = 100)
+  private String alteradoPor;
 }

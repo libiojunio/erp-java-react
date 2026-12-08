@@ -15,14 +15,14 @@ import java.util.Map;
 @Tag(name = "Status", description = "Verificação de disponibilidade do backend")
 public class HealthController {
 
-    @GetMapping
-    @Operation(summary = "Verifica se a API está online")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> getStatus() {
-        Map<String, Object> status = Map.of(
-                "status", "UP",
-                "versao", "0.1.0",
-                "modulo", "ERP Multiempresa - Base"
-        );
-        return ResponseEntity.ok(ApiResponse.sucesso("API operacional", status));
-    }
+  @GetMapping
+  @Operation(summary = "Verifica se a API está online")
+  public ResponseEntity<ApiResponse<Map<String, Object>>> getStatus() {
+    Map<String, Object> status = Map.of(
+        "status", "UP",
+        "versao", "0.1.0",
+        "modulo", "ERP Multiempresa - Base"
+    );
+    return ResponseEntity.ok(ApiResponse.sucesso("API operacional", status));
+  }
 }

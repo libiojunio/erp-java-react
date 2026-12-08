@@ -20,14 +20,14 @@ import java.util.List;
 @Tag(name = "Cidades", description = "Endpoints auxiliares para consulta de cidades (todas ou filtradas por UF)")
 public class CidadeController {
 
-    private final CidadeService cidadeService;
+  private final CidadeService cidadeService;
 
-    @GetMapping
-    @Operation(summary = "Lista as cidades pertencentes à(s) UF(s) informada(s) ou todas quando nenhuma UF é informada")
-    public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar(
-            @RequestParam(required = false) String uf,
-            @RequestParam(required = false) List<String> ufs) {
-        List<OpcaoSelectDto> cidades = cidadeService.listarCidades(uf, ufs);
-        return ResponseEntity.ok(ApiResponse.sucesso(cidades));
-    }
+  @GetMapping
+  @Operation(summary = "Lista as cidades pertencentes à(s) UF(s) informada(s) ou todas quando nenhuma UF é informada")
+  public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar(
+      @RequestParam(required = false) String uf,
+      @RequestParam(required = false) List<String> ufs) {
+    List<OpcaoSelectDto> cidades = cidadeService.listarCidades(uf, ufs);
+    return ResponseEntity.ok(ApiResponse.sucesso(cidades));
+  }
 }

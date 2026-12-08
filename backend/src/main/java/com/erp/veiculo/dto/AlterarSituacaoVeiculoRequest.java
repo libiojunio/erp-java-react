@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class AlterarSituacaoVeiculoRequest {
 
-    @NotBlank(message = "A situação é obrigatória")
-    @Pattern(regexp = "^(ATIVO|INATIVO|1|2)$", message = "Situação deve ser ATIVO (1) ou INATIVO (2)")
-    private String situacao;
+  @NotBlank(message = "A situação é obrigatória")
+  @Pattern(regexp = "^(ATIVO|INATIVO|1|2)$", message = "Situação deve ser ATIVO (1) ou INATIVO (2)")
+  private String situacao;
 }

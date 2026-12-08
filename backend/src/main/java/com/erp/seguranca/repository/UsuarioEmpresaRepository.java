@@ -11,12 +11,12 @@ import java.util.Optional;
 @Repository
 public interface UsuarioEmpresaRepository extends JpaRepository<UsuarioEmpresa, Long> {
 
-    @EntityGraph(attributePaths = {"empresa"})
-    List<UsuarioEmpresa> findByUsuarioId(Long usuarioId);
+  @EntityGraph(attributePaths = {"empresa"})
+  List<UsuarioEmpresa> findByUsuarioId(Long usuarioId);
 
-    @EntityGraph(attributePaths = {"empresa"})
-    Optional<UsuarioEmpresa> findByUsuarioIdAndEmpresaId(Long usuarioId, Long empresaId);
+  @EntityGraph(attributePaths = {"empresa"})
+  Optional<UsuarioEmpresa> findByUsuarioIdAndEmpresaId(Long usuarioId, Long empresaId);
 
-    @EntityGraph(attributePaths = {"empresa"})
-    Optional<UsuarioEmpresa> findByUsuarioIdAndPadrao(Long usuarioId, Integer padrao);
+  @EntityGraph(attributePaths = {"empresa"})
+  Optional<UsuarioEmpresa> findByUsuarioIdAndPadrao(Long usuarioId, Integer padrao);
 }

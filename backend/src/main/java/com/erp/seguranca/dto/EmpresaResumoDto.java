@@ -12,20 +12,20 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class EmpresaResumoDto {
 
-    private Long id;
-    private String razaoSocial;
-    private String nomeFantasia;
-    private String cnpj;
+  private Long id;
+  private String razaoSocial;
+  private String nomeFantasia;
+  private String cnpj;
 
-    public static EmpresaResumoDto fromEntity(Empresa empresa) {
-        if (empresa == null) {
-            return null;
-        }
-        return EmpresaResumoDto.builder()
-                .id(empresa.getId())
-                .razaoSocial(empresa.getRazaoSocial())
-                .nomeFantasia(empresa.getNomeFantasia())
-                .cnpj(empresa.getCnpj())
-                .build();
+  public static EmpresaResumoDto fromEntity(Empresa empresa) {
+    if (empresa == null) {
+      return null;
     }
+    return EmpresaResumoDto.builder()
+        .id(empresa.getId())
+        .razaoSocial(empresa.getRazaoSocial())
+        .nomeFantasia(empresa.getNomeFantasia())
+        .cnpj(empresa.getCnpj())
+        .build();
+  }
 }

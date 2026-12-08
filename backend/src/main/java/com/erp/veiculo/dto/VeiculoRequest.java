@@ -20,30 +20,30 @@ import java.util.List;
 @AllArgsConstructor
 public class VeiculoRequest {
 
-    @NotBlank(message = "A placa do veículo é obrigatória")
-    @Schema(example = "ABC1D23")
-    private String placa;
+  @NotBlank(message = "A placa do veículo é obrigatória")
+  @Schema(example = "ABC1D23")
+  private String placa;
 
-    @Schema(example = "ABC1234")
-    private String placaAnterior;
+  @Schema(example = "ABC1234")
+  private String placaAnterior;
 
-    @NotBlank(message = "O tipo da placa é obrigatório")
-    @Schema(example = "MERCOSUL")
-    private String tipo;
+  @NotBlank(message = "O tipo da placa é obrigatório")
+  @Schema(example = "MERCOSUL")
+  private String tipo;
 
-    private Long marcaId;
+  private Long marcaId;
 
-    private Long modeloId;
+  private Long modeloId;
 
-    @Min(value = 1990, message = "O ano de fabricação deve ser no mínimo 1990")
-    @Max(value = 2026, message = "O ano de fabricação deve ser no máximo 2026")
-    private Integer anoFabricacao;
+  @Min(value = 1990, message = "O ano de fabricação deve ser no mínimo 1990")
+  @Max(value = 2026, message = "O ano de fabricação deve ser no máximo 2026")
+  private Integer anoFabricacao;
 
-    private Long corId;
+  private Long corId;
 
-    private Long versao;
+  private Long versao;
 
-    @NotEmpty(message = "É obrigatório vincular pelo menos um cliente ao veículo")
-    @Builder.Default
-    private List<Long> clienteIds = new ArrayList<>();
+  @NotEmpty(message = "É obrigatório vincular pelo menos um cliente ao veículo")
+  @Builder.Default
+  private List<Long> clienteIds = new ArrayList<>();
 }

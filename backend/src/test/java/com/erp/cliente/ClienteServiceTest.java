@@ -28,200 +28,200 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class ClienteServiceTest {
 
-    @Mock
-    private ClienteRepository clienteRepository;
+  @Mock
+  private ClienteRepository clienteRepository;
 
-    @Mock
-    private com.erp.arquivo.service.ArquivoService arquivoService;
+  @Mock
+  private com.erp.arquivo.service.ArquivoService arquivoService;
 
-    @InjectMocks
-    private ClienteService clienteService;
+  @InjectMocks
+  private ClienteService clienteService;
 
-    @BeforeEach
-    void setUp() {
-        TenantContext.setTenantId(1L);
-    }
+  @BeforeEach
+  void setUp() {
+    TenantContext.setTenantId(1L);
+  }
 
-    @AfterEach
-    void tearDown() {
-        TenantContext.clear();
-    }
+  @AfterEach
+  void tearDown() {
+    TenantContext.clear();
+  }
 
-    @Test
-    @DisplayName("Deve cadastrar cliente PJ com sucesso quando dados forem válidos")
-    void deveCadastrarClientePjComSucesso() {
-        ClienteRequest request = ClienteRequest.builder()
-                .tipoPessoa("PJ")
-                .documento("11.222.333/0001-44") // Note: se precisar de um CNPJ com dígito verificador matemático válido
-                .documento("12345678000195")
-                .nomeRazaoSocial("CLIENTE TESTE PJ LTDA")
-                .nomeFantasia("Cliente Teste")
-                .enderecos(List.of(
-                        ClienteEnderecoDto.builder()
-                                .tipo("PRINCIPAL")
-                                .cep("01310100")
-                                .logradouro("Av Paulista")
-                                .numero("1000")
-                                .bairro("Bela Vista")
-                                .cidade("São Paulo")
-                                .uf("SP")
-                                .build()
-                ))
-                .build();
+  @Test
+  @DisplayName("Deve cadastrar cliente PJ com sucesso quando dados forem válidos")
+  void deveCadastrarClientePjComSucesso() {
+    ClienteRequest request = ClienteRequest.builder()
+        .tipoPessoa("PJ")
+        .documento("11.222.333/0001-44") // Note: se precisar de um CNPJ com dígito verificador matemático válido
+        .documento("12345678000195")
+        .nomeRazaoSocial("CLIENTE TESTE PJ LTDA")
+        .nomeFantasia("Cliente Teste")
+        .enderecos(List.of(
+            ClienteEnderecoDto.builder()
+                .tipo("PRINCIPAL")
+                .cep("01310100")
+                .logradouro("Av Paulista")
+                .numero("1000")
+                .bairro("Bela Vista")
+                .cidade("São Paulo")
+                .uf("SP")
+                .build()
+        ))
+        .build();
 
-        when(clienteRepository.existsByEmpresaIdAndDocumento(1L, "12345678000195")).thenReturn(false);
-        when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
-            Cliente c = invocation.getArgument(0);
-            c.setId(10L);
-            return c;
-        });
+    when(clienteRepository.existsByEmpresaIdAndDocumento(1L, "12345678000195")).thenReturn(false);
+    when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
+      Cliente c = invocation.getArgument(0);
+      c.setId(10L);
+      return c;
+    });
 
-        ClienteResponse response = clienteService.criar(request);
+    ClienteResponse response = clienteService.criar(request);
 
-        assertNotNull(response);
-        assertEquals(10L, response.getId());
-        assertEquals("CLIENTE TESTE PJ LTDA", response.getNomeRazaoSocial());
-        assertEquals("12345678000195", response.getDocumento());
-    }
+    assertNotNull(response);
+    assertEquals(10L, response.getId());
+    assertEquals("CLIENTE TESTE PJ LTDA", response.getNomeRazaoSocial());
+    assertEquals("12345678000195", response.getDocumento());
+  }
 
-    @Test
-    @DisplayName("Deve falhar ao cadastrar cliente PF com CPF inválido")
-    void deveFalharClientePfCpfInvalido() {
-        ClienteRequest request = ClienteRequest.builder()
-                .tipoPessoa("PF")
-                .documento("111.111.111-11") // dígitos repetidos inválidos
-                .nomeRazaoSocial("Fulano de Tal")
-                .build();
+  @Test
+  @DisplayName("Deve falhar ao cadastrar cliente PF com CPF inválido")
+  void deveFalharClientePfCpfInvalido() {
+    ClienteRequest request = ClienteRequest.builder()
+        .tipoPessoa("PF")
+        .documento("111.111.111-11") // dígitos repetidos inválidos
+        .nomeRazaoSocial("Fulano de Tal")
+        .build();
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
-        assertTrue(ex.getMessage().contains("CPF informado é inválido"));
-    }
+    BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
+    assertTrue(ex.getMessage().contains("CPF informado é inválido"));
+  }
 
-    @Test
-    @DisplayName("Deve falhar quando nenhum endereço for marcado como PRINCIPAL")
-    void deveFalharQuandoNaoHouverEnderecoPrincipal() {
-        ClienteRequest request = ClienteRequest.builder()
-                .tipoPessoa("PJ")
-                .documento("12345678000195")
-                .nomeRazaoSocial("CLIENTE TESTE PJ")
-                .enderecos(List.of(
-                        ClienteEnderecoDto.builder()
-                                .tipo("COBRANCA")
-                                .cep("01310100")
-                                .logradouro("Rua X")
-                                .numero("10")
-                                .bairro("Bairro")
-                                .cidade("SP")
-                                .uf("SP")
-                                .build()
-                ))
-                .build();
+  @Test
+  @DisplayName("Deve falhar quando nenhum endereço for marcado como PRINCIPAL")
+  void deveFalharQuandoNaoHouverEnderecoPrincipal() {
+    ClienteRequest request = ClienteRequest.builder()
+        .tipoPessoa("PJ")
+        .documento("12345678000195")
+        .nomeRazaoSocial("CLIENTE TESTE PJ")
+        .enderecos(List.of(
+            ClienteEnderecoDto.builder()
+                .tipo("COBRANCA")
+                .cep("01310100")
+                .logradouro("Rua X")
+                .numero("10")
+                .bairro("Bairro")
+                .cidade("SP")
+                .uf("SP")
+                .build()
+        ))
+        .build();
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
-        assertTrue(ex.getMessage().contains("PRINCIPAL"));
-    }
+    BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
+    assertTrue(ex.getMessage().contains("PRINCIPAL"));
+  }
 
-    @Test
-    @DisplayName("Deve falhar ao tentar cadastrar cliente com documento duplicado na mesma empresa")
-    void deveFalharDocumentoDuplicadoNaEmpresa() {
-        ClienteRequest request = ClienteRequest.builder()
-                .tipoPessoa("PJ")
-                .documento("12345678000195")
-                .nomeRazaoSocial("EMPRESA DUPLICADA")
-                .build();
+  @Test
+  @DisplayName("Deve falhar ao tentar cadastrar cliente com documento duplicado na mesma empresa")
+  void deveFalharDocumentoDuplicadoNaEmpresa() {
+    ClienteRequest request = ClienteRequest.builder()
+        .tipoPessoa("PJ")
+        .documento("12345678000195")
+        .nomeRazaoSocial("EMPRESA DUPLICADA")
+        .build();
 
-        when(clienteRepository.existsByEmpresaIdAndDocumento(1L, "12345678000195")).thenReturn(true);
+    when(clienteRepository.existsByEmpresaIdAndDocumento(1L, "12345678000195")).thenReturn(true);
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
-        assertTrue(ex.getMessage().contains("Já existe um cliente cadastrado com este documento"));
-    }
+    BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
+    assertTrue(ex.getMessage().contains("Já existe um cliente cadastrado com este documento"));
+  }
 
-    @Test
-    @DisplayName("Deve buscar cliente por ID com seus detalhes")
-    void deveBuscarPorIdComDetalhes() {
-        Cliente cliente = Cliente.builder()
-                .id(1L)
-                .empresaId(1L)
-                .tipoPessoa(TipoPessoaEnum.PJ)
-                .documento("12345678000195")
-                .nomeRazaoSocial("CLIENTE COM DETALHES")
-                .situacao(SituacaoClienteEnum.ATIVO)
-                .build();
+  @Test
+  @DisplayName("Deve buscar cliente por ID com seus detalhes")
+  void deveBuscarPorIdComDetalhes() {
+    Cliente cliente = Cliente.builder()
+        .id(1L)
+        .empresaId(1L)
+        .tipoPessoa(TipoPessoaEnum.PJ)
+        .documento("12345678000195")
+        .nomeRazaoSocial("CLIENTE COM DETALHES")
+        .situacao(SituacaoClienteEnum.ATIVO)
+        .build();
 
-        when(clienteRepository.findWithDetailsByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(cliente));
+    when(clienteRepository.findWithDetailsByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(cliente));
 
-        ClienteResponse response = clienteService.buscarPorId(1L);
+    ClienteResponse response = clienteService.buscarPorId(1L);
 
-        assertNotNull(response);
-        assertEquals(1L, response.getId());
-        assertEquals("CLIENTE COM DETALHES", response.getNomeRazaoSocial());
-    }
+    assertNotNull(response);
+    assertEquals(1L, response.getId());
+    assertEquals("CLIENTE COM DETALHES", response.getNomeRazaoSocial());
+  }
 
-    @Test
-    @DisplayName("Deve deletar cliente e excluir seu arquivo vinculado logo após na mesma chamada")
-    void deveDeletarClienteEArquivoVinculado() {
-        Cliente cliente = Cliente.builder()
-                .id(1L)
-                .empresaId(1L)
-                .tipoPessoa(TipoPessoaEnum.PJ)
-                .documento("12345678000195")
-                .nomeRazaoSocial("CLIENTE COM ARQUIVO")
-                .arquivoId(99L)
-                .build();
+  @Test
+  @DisplayName("Deve deletar cliente e excluir seu arquivo vinculado logo após na mesma chamada")
+  void deveDeletarClienteEArquivoVinculado() {
+    Cliente cliente = Cliente.builder()
+        .id(1L)
+        .empresaId(1L)
+        .tipoPessoa(TipoPessoaEnum.PJ)
+        .documento("12345678000195")
+        .nomeRazaoSocial("CLIENTE COM ARQUIVO")
+        .arquivoId(99L)
+        .build();
 
-        when(clienteRepository.findByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(cliente));
+    when(clienteRepository.findByIdAndEmpresaId(1L, 1L)).thenReturn(java.util.Optional.of(cliente));
 
-        clienteService.deletar(1L);
+    clienteService.deletar(1L);
 
-        verify(clienteRepository, times(1)).delete(cliente);
-        verify(arquivoService, times(1)).deletar(99L);
-    }
+    verify(clienteRepository, times(1)).delete(cliente);
+    verify(arquivoService, times(1)).deletar(99L);
+  }
 
-    @Test
-    @DisplayName("Deve falhar quando telefone informado tiver menos de 10 dígitos")
-    void deveFalharQuandoTelefoneTiverMenosDeDezDigitos() {
-        ClienteRequest request = ClienteRequest.builder()
-                .tipoPessoa("PJ")
-                .documento("12345678000195")
-                .nomeRazaoSocial("CLIENTE TELEFONE CURTO")
-                .telefone("(11) 9999-12")
-                .build();
+  @Test
+  @DisplayName("Deve falhar quando telefone informado tiver menos de 10 dígitos")
+  void deveFalharQuandoTelefoneTiverMenosDeDezDigitos() {
+    ClienteRequest request = ClienteRequest.builder()
+        .tipoPessoa("PJ")
+        .documento("12345678000195")
+        .nomeRazaoSocial("CLIENTE TELEFONE CURTO")
+        .telefone("(11) 9999-12")
+        .build();
 
-        BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
-        assertTrue(ex.getMessage().contains("pelo menos 10 dígitos"));
-    }
+    BusinessException ex = assertThrows(BusinessException.class, () -> clienteService.criar(request));
+    assertTrue(ex.getMessage().contains("pelo menos 10 dígitos"));
+  }
 
-    @Test
-    @DisplayName("Deve cadastrar cliente PF sem CPF e sem número no endereço quando opcionais")
-    void deveCadastrarClienteSemDocumentoENumero() {
-        ClienteRequest request = ClienteRequest.builder()
-                .tipoPessoa("PF")
-                .documento(null)
-                .nomeRazaoSocial("CLIENTE SEM DOCUMENTO")
-                .enderecos(List.of(
-                        ClienteEnderecoDto.builder()
-                                .tipo("PRINCIPAL")
-                                .cep("01310100")
-                                .logradouro("Av Paulista")
-                                .numero(null)
-                                .bairro("Bela Vista")
-                                .cidade("São Paulo")
-                                .uf("SP")
-                                .build()
-                ))
-                .build();
+  @Test
+  @DisplayName("Deve cadastrar cliente PF sem CPF e sem número no endereço quando opcionais")
+  void deveCadastrarClienteSemDocumentoENumero() {
+    ClienteRequest request = ClienteRequest.builder()
+        .tipoPessoa("PF")
+        .documento(null)
+        .nomeRazaoSocial("CLIENTE SEM DOCUMENTO")
+        .enderecos(List.of(
+            ClienteEnderecoDto.builder()
+                .tipo("PRINCIPAL")
+                .cep("01310100")
+                .logradouro("Av Paulista")
+                .numero(null)
+                .bairro("Bela Vista")
+                .cidade("São Paulo")
+                .uf("SP")
+                .build()
+        ))
+        .build();
 
-        when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
-            Cliente c = invocation.getArgument(0);
-            c.setId(20L);
-            return c;
-        });
+    when(clienteRepository.save(any(Cliente.class))).thenAnswer(invocation -> {
+      Cliente c = invocation.getArgument(0);
+      c.setId(20L);
+      return c;
+    });
 
-        ClienteResponse response = clienteService.criar(request);
+    ClienteResponse response = clienteService.criar(request);
 
-        assertNotNull(response);
-        assertEquals(20L, response.getId());
-        assertNull(response.getDocumento());
-        verify(clienteRepository, never()).existsByEmpresaIdAndDocumento(any(), any());
-    }
+    assertNotNull(response);
+    assertEquals(20L, response.getId());
+    assertNull(response.getDocumento());
+    verify(clienteRepository, never()).existsByEmpresaIdAndDocumento(any(), any());
+  }
 }

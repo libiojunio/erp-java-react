@@ -22,105 +22,105 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ApiErrorResponse> handleBusinessException(BusinessException ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.UNPROCESSABLE_ENTITY.value())
-                .erro("Erro de Negócio")
-                .mensagem(ex.getMessage())
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+  @ExceptionHandler(BusinessException.class)
+  public ResponseEntity<ApiErrorResponse> handleBusinessException(BusinessException ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.UNPROCESSABLE_ENTITY.value())
+        .erro("Erro de Negócio")
+        .mensagem(ex.getMessage())
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(error);
+  }
+
+  @ExceptionHandler(ResourceNotFoundException.class)
+  public ResponseEntity<ApiErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.NOT_FOUND.value())
+        .erro("Recurso Não Encontrado")
+        .mensagem(ex.getMessage())
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+  }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
+    List<CampoErro> erros = new ArrayList<>();
+    for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+      erros.add(new CampoErro(fieldError.getField(), fieldError.getDefaultMessage()));
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.NOT_FOUND.value())
-                .erro("Recurso Não Encontrado")
-                .mensagem(ex.getMessage())
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
-    }
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.BAD_REQUEST.value())
+        .erro("Falha de Validação")
+        .mensagem("Um ou mais campos contêm valores inválidos")
+        .path(request.getRequestURI())
+        .errosValidacao(erros)
+        .build();
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+  }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiErrorResponse> handleValidationException(MethodArgumentNotValidException ex, HttpServletRequest request) {
-        List<CampoErro> erros = new ArrayList<>();
-        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
-            erros.add(new CampoErro(fieldError.getField(), fieldError.getDefaultMessage()));
-        }
+  @ExceptionHandler(BadCredentialsException.class)
+  public ResponseEntity<ApiErrorResponse> handleBadCredentialsException(BadCredentialsException ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.UNAUTHORIZED.value())
+        .erro("Não Autorizado")
+        .mensagem("Credenciais de acesso inválidas")
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
+  }
 
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.BAD_REQUEST.value())
-                .erro("Falha de Validação")
-                .mensagem("Um ou mais campos contêm valores inválidos")
-                .path(request.getRequestURI())
-                .errosValidacao(erros)
-                .build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-    }
+  @ExceptionHandler(AccessDeniedException.class)
+  public ResponseEntity<ApiErrorResponse> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.FORBIDDEN.value())
+        .erro("Acesso Negado")
+        .mensagem("Você não tem permissão para acessar este recurso")
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+  }
 
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ApiErrorResponse> handleBadCredentialsException(BadCredentialsException ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.UNAUTHORIZED.value())
-                .erro("Não Autorizado")
-                .mensagem("Credenciais de acesso inválidas")
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
-    }
+  @ExceptionHandler({ObjectOptimisticLockingFailureException.class, OptimisticLockException.class})
+  public ResponseEntity<ApiErrorResponse> handleOptimisticLockingFailure(Exception ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.CONFLICT.value())
+        .erro("Concorrência Detectada")
+        .mensagem("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.")
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+  }
 
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiErrorResponse> handleAccessDeniedException(AccessDeniedException ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.FORBIDDEN.value())
-                .erro("Acesso Negado")
-                .mensagem("Você não tem permissão para acessar este recurso")
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
-    }
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.PAYLOAD_TOO_LARGE.value())
+        .erro("Arquivo Muito Grande")
+        .mensagem("O arquivo enviado excede o tamanho máximo permitido de 50MB.")
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(error);
+  }
 
-    @ExceptionHandler({ObjectOptimisticLockingFailureException.class, OptimisticLockException.class})
-    public ResponseEntity<ApiErrorResponse> handleOptimisticLockingFailure(Exception ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.CONFLICT.value())
-                .erro("Concorrência Detectada")
-                .mensagem("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.")
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
-    }
-
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.PAYLOAD_TOO_LARGE.value())
-                .erro("Arquivo Muito Grande")
-                .mensagem("O arquivo enviado excede o tamanho máximo permitido de 50MB.")
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(error);
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
-        ApiErrorResponse error = ApiErrorResponse.builder()
-                .timestamp(LocalDateTime.now())
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
-                .erro("Erro Interno do Servidor")
-                .mensagem("Ocorreu um erro inesperado no servidor: " + ex.getMessage())
-                .path(request.getRequestURI())
-                .build();
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
-    }
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ApiErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
+    ApiErrorResponse error = ApiErrorResponse.builder()
+        .timestamp(LocalDateTime.now())
+        .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
+        .erro("Erro Interno do Servidor")
+        .mensagem("Ocorreu um erro inesperado no servidor: " + ex.getMessage())
+        .path(request.getRequestURI())
+        .build();
+    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+  }
 }

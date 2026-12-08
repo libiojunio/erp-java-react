@@ -13,20 +13,20 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class EmpresaListagemResponse {
 
-    private Long id;
-    private String cnpj;
-    private String razaoSocial;
-    private String situacao;
+  private Long id;
+  private String cnpj;
+  private String razaoSocial;
+  private String situacao;
 
-    public static EmpresaListagemResponse fromEntity(Empresa empresa) {
-        if (empresa == null) {
-            return null;
-        }
-        return EmpresaListagemResponse.builder()
-                .id(empresa.getId())
-                .cnpj(empresa.getCnpj())
-                .razaoSocial(empresa.getRazaoSocial())
-                .situacao(EnumPersistivelUtils.extrairCodigo(empresa.getSituacao()))
-                .build();
+  public static EmpresaListagemResponse fromEntity(Empresa empresa) {
+    if (empresa == null) {
+      return null;
     }
+    return EmpresaListagemResponse.builder()
+        .id(empresa.getId())
+        .cnpj(empresa.getCnpj())
+        .razaoSocial(empresa.getRazaoSocial())
+        .situacao(EnumPersistivelUtils.extrairCodigo(empresa.getSituacao()))
+        .build();
+  }
 }

@@ -16,12 +16,12 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiErrorResponse {
 
-    @Builder.Default
-    private LocalDateTime timestamp = LocalDateTime.now();
+  @Builder.Default
+  private LocalDateTime timestamp = LocalDateTime.now();
 
-    private int status;
-    private String erro;
-    private String mensagem;
-    private String path;
-    private List<CampoErro> errosValidacao;
+  private int status;
+  private String erro;
+  private String mensagem;
+  private String path;
+  private List<CampoErro> errosValidacao;
 }

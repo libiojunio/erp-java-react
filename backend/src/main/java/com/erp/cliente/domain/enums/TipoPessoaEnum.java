@@ -11,21 +11,21 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum TipoPessoaEnum implements EnumPersistivel {
 
-    PF(1, "PF", "Pessoa Física"),
-    PJ(2, "PJ", "Pessoa Jurídica");
+  PF(1, "PF", "Pessoa Física"),
+  PJ(2, "PJ", "Pessoa Jurídica");
 
-    private final Integer id;
-    private final String codigo;
-    private final String descricao;
+  private final Integer id;
+  private final String codigo;
+  private final String descricao;
 
-    public static TipoPessoaEnum fromValor(String valor) {
-        return EnumPersistivelUtils.fromValor(TipoPessoaEnum.class, valor);
+  public static TipoPessoaEnum fromValor(String valor) {
+    return EnumPersistivelUtils.fromValor(TipoPessoaEnum.class, valor);
+  }
+
+  @Converter(autoApply = true)
+  public static class JpaConverter extends AbstractEnumIntegerConverter<TipoPessoaEnum> {
+    public JpaConverter() {
+      super(TipoPessoaEnum.class);
     }
-
-    @Converter(autoApply = true)
-    public static class JpaConverter extends AbstractEnumIntegerConverter<TipoPessoaEnum> {
-        public JpaConverter() {
-            super(TipoPessoaEnum.class);
-        }
-    }
+  }
 }

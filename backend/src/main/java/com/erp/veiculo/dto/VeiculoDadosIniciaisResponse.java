@@ -14,6 +14,6 @@ import java.util.List;
 @AllArgsConstructor
 public class VeiculoDadosIniciaisResponse {
 
-    private List<OpcaoSelectDto> situacoes;
-    private List<OpcaoSelectDto> tiposPlaca;
+  private List<OpcaoSelectDto> situacoes;
+  private List<OpcaoSelectDto> tiposPlaca;
 }

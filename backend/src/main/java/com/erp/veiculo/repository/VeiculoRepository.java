@@ -16,17 +16,17 @@ import java.util.Optional;
 @Repository
 public interface VeiculoRepository extends JpaRepository<Veiculo, Long>, JpaSpecificationExecutor<Veiculo> {
 
-    @Override
-    @EntityGraph(attributePaths = {"marca", "modelo", "cor"})
-    Page<Veiculo> findAll(Specification<Veiculo> spec, Pageable pageable);
+  @Override
+  @EntityGraph(attributePaths = {"marca", "modelo", "cor"})
+  Page<Veiculo> findAll(Specification<Veiculo> spec, Pageable pageable);
 
-    Optional<Veiculo> findByIdAndEmpresaId(Long id, Long empresaId);
+  Optional<Veiculo> findByIdAndEmpresaId(Long id, Long empresaId);
 
-    @EntityGraph(attributePaths = {"marca", "modelo", "cor", "clientes", "clientes.cliente"})
-    @Query("SELECT v FROM Veiculo v WHERE v.id = :id AND v.empresaId = :empresaId")
-    Optional<Veiculo> findWithDetailsByIdAndEmpresaId(@Param("id") Long id, @Param("empresaId") Long empresaId);
+  @EntityGraph(attributePaths = {"marca", "modelo", "cor", "clientes", "clientes.cliente"})
+  @Query("SELECT v FROM Veiculo v WHERE v.id = :id AND v.empresaId = :empresaId")
+  Optional<Veiculo> findWithDetailsByIdAndEmpresaId(@Param("id") Long id, @Param("empresaId") Long empresaId);
 
-    boolean existsByEmpresaIdAndPlaca(Long empresaId, String placa);
+  boolean existsByEmpresaIdAndPlaca(Long empresaId, String placa);
 
-    boolean existsByEmpresaIdAndPlacaAndIdNot(Long empresaId, String placa, Long id);
+  boolean existsByEmpresaIdAndPlacaAndIdNot(Long empresaId, String placa, Long id);
 }

@@ -16,24 +16,24 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class UsuarioResumoDto {
 
-    private Long id;
-    private String nome;
-    private String email;
-    private List<String> perfis;
+  private Long id;
+  private String nome;
+  private String email;
+  private List<String> perfis;
 
-    public static UsuarioResumoDto fromEntity(Usuario usuario) {
-        if (usuario == null) {
-            return null;
-        }
-        List<String> perfisNomes = usuario.getPerfis().stream()
-                .map(Perfil::getNome)
-                .collect(Collectors.toList());
-
-        return UsuarioResumoDto.builder()
-                .id(usuario.getId())
-                .nome(usuario.getNome())
-                .email(usuario.getEmail())
-                .perfis(perfisNomes)
-                .build();
+  public static UsuarioResumoDto fromEntity(Usuario usuario) {
+    if (usuario == null) {
+      return null;
     }
+    List<String> perfisNomes = usuario.getPerfis().stream()
+        .map(Perfil::getNome)
+        .collect(Collectors.toList());
+
+    return UsuarioResumoDto.builder()
+        .id(usuario.getId())
+        .nome(usuario.getNome())
+        .email(usuario.getEmail())
+        .perfis(perfisNomes)
+        .build();
+  }
 }

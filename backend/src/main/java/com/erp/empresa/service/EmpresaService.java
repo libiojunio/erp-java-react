@@ -11,9 +11,9 @@ import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.dto.EmpresaDadosIniciaisResponse;
 import com.erp.empresa.dto.EmpresaFiltroForm;
-import com.erp.empresa.dto.EmpresaListagemResponse;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
+import com.erp.empresa.mapper.EmpresaMapeador;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.empresa.repository.EmpresaSpecification;
 import com.erp.seguranca.domain.Usuario;
@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -38,243 +39,250 @@ import java.util.stream.Collectors;
 @Slf4j
 public class EmpresaService {
 
-    private final EmpresaRepository empresaRepository;
-    private final UsuarioRepository usuarioRepository;
-    private final UsuarioEmpresaRepository usuarioEmpresaRepository;
-    private final ArquivoService arquivoService;
+  private final EmpresaRepository empresaRepository;
+  private final UsuarioRepository usuarioRepository;
+  private final UsuarioEmpresaRepository usuarioEmpresaRepository;
+  private final ArquivoService arquivoService;
 
-    @Transactional(readOnly = true)
-    public Page<EmpresaListagemResponse> listar(EmpresaFiltroForm form) {
-        EmpresaFiltroForm filtro = form;
-        if (filtro == null) {
-            filtro = new EmpresaFiltroForm();
-        }
-        log.info("Listando empresas com formulário: {}", filtro);
-        return empresaRepository.findAll(EmpresaSpecification.comFiltros(filtro), filtro.toPageable())
-                .map(EmpresaListagemResponse::fromEntity);
+  @Transactional(readOnly = true)
+  public Page<Map<String, Object>> listar(EmpresaFiltroForm form) {
+    EmpresaFiltroForm filtro = form;
+    if (filtro == null) {
+      filtro = new EmpresaFiltroForm();
+    }
+    log.info("Listando empresas com formulário: {}", filtro);
+    EmpresaMapeador mapeador = new EmpresaMapeador(
+        EmpresaMapeador.ID,
+        EmpresaMapeador.CNPJ,
+        EmpresaMapeador.RAZAO_SOCIAL,
+        EmpresaMapeador.SITUACAO
+    );
+    return mapeador.mapearPagina(
+        empresaRepository.findAll(EmpresaSpecification.comFiltros(filtro), filtro.toPageable())
+    );
+  }
+
+  @Transactional(readOnly = true)
+  public List<EmpresaResponse> listarTodas() {
+    return empresaRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "id")).stream()
+        .map(this::carregarResponse)
+        .collect(Collectors.toList());
+  }
+
+  @Transactional(readOnly = true)
+  public EmpresaResponse buscarPorId(Long id) {
+    Empresa empresa = empresaRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
+    return carregarResponse(empresa);
+  }
+
+  @Transactional
+  public EmpresaResponse criar(EmpresaRequest request) {
+    String cnpjLimpo = normalizarCnpj(request.getCnpj());
+    String cnpjPersistir = null;
+
+    if (!cnpjLimpo.isEmpty()) {
+      if (!CnpjValidator.isValido(cnpjLimpo)) {
+        throw new BusinessException("O CNPJ informado é inválido");
+      }
+      if (empresaRepository.existsByCnpj(cnpjLimpo)) {
+        throw new BusinessException("Já existe uma empresa cadastrada com o CNPJ informado");
+      }
+      cnpjPersistir = cnpjLimpo;
     }
 
-    @Transactional(readOnly = true)
-    public List<EmpresaResponse> listarTodas() {
-        return empresaRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "id")).stream()
-                .map(this::carregarResponse)
-                .collect(Collectors.toList());
+    String nomeFantasia = null;
+    if (request.getNomeFantasia() != null) {
+      nomeFantasia = request.getNomeFantasia().trim();
     }
 
-    @Transactional(readOnly = true)
-    public EmpresaResponse buscarPorId(Long id) {
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
-        return carregarResponse(empresa);
+    String cep = null;
+    if (request.getCep() != null) {
+      cep = request.getCep().replaceAll("\\D", "");
     }
 
-    @Transactional
-    public EmpresaResponse criar(EmpresaRequest request) {
-        String cnpjLimpo = normalizarCnpj(request.getCnpj());
-        String cnpjPersistir = null;
+    UfEnum ufEnum = UfEnum.fromValor(request.getUf());
 
-        if (!cnpjLimpo.isEmpty()) {
-            if (!CnpjValidator.isValido(cnpjLimpo)) {
-                throw new BusinessException("O CNPJ informado é inválido");
-            }
-            if (empresaRepository.existsByCnpj(cnpjLimpo)) {
-                throw new BusinessException("Já existe uma empresa cadastrada com o CNPJ informado");
-            }
-            cnpjPersistir = cnpjLimpo;
-        }
+    Empresa empresa = Empresa.builder()
+        .razaoSocial(request.getRazaoSocial().trim())
+        .nomeFantasia(nomeFantasia)
+        .cnpj(cnpjPersistir)
+        .inscricaoEstadual(request.getInscricaoEstadual())
+        .cep(cep)
+        .logradouro(request.getLogradouro())
+        .numero(request.getNumero())
+        .complemento(request.getComplemento())
+        .bairro(request.getBairro())
+        .cidade(request.getCidade())
+        .uf(ufEnum)
+        .arquivoId(request.getArquivoId())
+        .situacao(SituacaoEmpresaEnum.ATIVO)
+        .build();
 
-        String nomeFantasia = null;
-        if (request.getNomeFantasia() != null) {
-            nomeFantasia = request.getNomeFantasia().trim();
-        }
+    empresa = empresaRepository.save(empresa);
+    log.info("Empresa criada com sucesso ID: {}, CNPJ: {}", empresa.getId(), empresa.getCnpj());
 
-        String cep = null;
-        if (request.getCep() != null) {
-            cep = request.getCep().replaceAll("\\D", "");
-        }
+    // Vincula a nova empresa ao usuário logado para que ele possa acessá-la imediatamente
+    vincularAoUsuarioLogado(empresa);
 
-        UfEnum ufEnum = UfEnum.fromValor(request.getUf());
+    return carregarResponse(empresa);
+  }
 
-        Empresa empresa = Empresa.builder()
-                .razaoSocial(request.getRazaoSocial().trim())
-                .nomeFantasia(nomeFantasia)
-                .cnpj(cnpjPersistir)
-                .inscricaoEstadual(request.getInscricaoEstadual())
-                .cep(cep)
-                .logradouro(request.getLogradouro())
-                .numero(request.getNumero())
-                .complemento(request.getComplemento())
-                .bairro(request.getBairro())
-                .cidade(request.getCidade())
-                .uf(ufEnum)
-                .arquivoId(request.getArquivoId())
-                .situacao(SituacaoEmpresaEnum.ATIVO)
-                .build();
+  @Transactional
+  public EmpresaResponse atualizar(Long id, EmpresaRequest request) {
+    Empresa empresa = empresaRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
 
-        empresa = empresaRepository.save(empresa);
-        log.info("Empresa criada com sucesso ID: {}, CNPJ: {}", empresa.getId(), empresa.getCnpj());
-
-        // Vincula a nova empresa ao usuário logado para que ele possa acessá-la imediatamente
-        vincularAoUsuarioLogado(empresa);
-
-        return carregarResponse(empresa);
+    if (request.getVersao() != null && !request.getVersao().equals(empresa.getVersao())) {
+      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
     }
 
-    @Transactional
-    public EmpresaResponse atualizar(Long id, EmpresaRequest request) {
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
+    String cnpjLimpo = normalizarCnpj(request.getCnpj());
+    String cnpjPersistir = null;
 
-        if (request.getVersao() != null && !request.getVersao().equals(empresa.getVersao())) {
-            throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-        }
-
-        String cnpjLimpo = normalizarCnpj(request.getCnpj());
-        String cnpjPersistir = null;
-
-        if (!cnpjLimpo.isEmpty()) {
-            if (!CnpjValidator.isValido(cnpjLimpo)) {
-                throw new BusinessException("O CNPJ informado é inválido");
-            }
-            if (empresaRepository.existsByCnpjAndIdNot(cnpjLimpo, id)) {
-                throw new BusinessException("Outra empresa já está cadastrada com este CNPJ");
-            }
-            cnpjPersistir = cnpjLimpo;
-        }
-
-        empresa.setRazaoSocial(request.getRazaoSocial().trim());
-
-        if (request.getNomeFantasia() != null) {
-            empresa.setNomeFantasia(request.getNomeFantasia().trim());
-        } else {
-            empresa.setNomeFantasia(null);
-        }
-
-        empresa.setCnpj(cnpjPersistir);
-        empresa.setInscricaoEstadual(request.getInscricaoEstadual());
-
-        if (request.getCep() != null) {
-            empresa.setCep(request.getCep().replaceAll("\\D", ""));
-        } else {
-            empresa.setCep(null);
-        }
-
-        empresa.setLogradouro(request.getLogradouro());
-        empresa.setNumero(request.getNumero());
-        empresa.setComplemento(request.getComplemento());
-        empresa.setBairro(request.getBairro());
-        empresa.setCidade(request.getCidade());
-        empresa.setUf(UfEnum.fromValor(request.getUf()));
-
-        Long arquivoAntigoId = empresa.getArquivoId();
-        empresa.setArquivoId(request.getArquivoId());
-
-        if (arquivoAntigoId != null) {
-            boolean arquivoFoiAlterado = false;
-            if (request.getArquivoId() == null) {
-                arquivoFoiAlterado = true;
-            } else if (!arquivoAntigoId.equals(request.getArquivoId())) {
-                arquivoFoiAlterado = true;
-            }
-
-            if (arquivoFoiAlterado) {
-                try {
-                    arquivoService.deletar(arquivoAntigoId);
-                } catch (Exception e) {
-                    log.warn("Não foi possível excluir arquivo antigo ID {}: {}", arquivoAntigoId, e.getMessage());
-                }
-            }
-        }
-
-        empresa = empresaRepository.save(empresa);
-        log.info("Empresa atualizada com sucesso ID: {}", empresa.getId());
-
-        return carregarResponse(empresa);
+    if (!cnpjLimpo.isEmpty()) {
+      if (!CnpjValidator.isValido(cnpjLimpo)) {
+        throw new BusinessException("O CNPJ informado é inválido");
+      }
+      if (empresaRepository.existsByCnpjAndIdNot(cnpjLimpo, id)) {
+        throw new BusinessException("Outra empresa já está cadastrada com este CNPJ");
+      }
+      cnpjPersistir = cnpjLimpo;
     }
 
-    @Transactional
-    public EmpresaResponse alterarSituacao(Long id, String novaSituacao) {
-        SituacaoEmpresaEnum situacaoEnum = SituacaoEmpresaEnum.fromValor(novaSituacao);
-        if (situacaoEnum == null) {
-            throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
-        }
+    empresa.setRazaoSocial(request.getRazaoSocial().trim());
 
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
-
-        empresa.setSituacao(situacaoEnum);
-        empresa = empresaRepository.save(empresa);
-        log.info("Situação da empresa ID {} alterada para: {}", empresa.getId(), empresa.getSituacao());
-
-        return carregarResponse(empresa);
+    if (request.getNomeFantasia() != null) {
+      empresa.setNomeFantasia(request.getNomeFantasia().trim());
+    } else {
+      empresa.setNomeFantasia(null);
     }
 
-    @Transactional
-    public void deletar(Long id) {
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
+    empresa.setCnpj(cnpjPersistir);
+    empresa.setInscricaoEstadual(request.getInscricaoEstadual());
 
-        Long arquivoId = empresa.getArquivoId();
-        empresa.setArquivoId(null);
-        empresaRepository.delete(empresa);
-        log.info("Empresa ID {} excluída com sucesso", id);
-
-        if (arquivoId != null) {
-            arquivoService.deletar(arquivoId);
-            log.info("Arquivo vinculado ID {} excluído após a remoção da empresa", arquivoId);
-        }
+    if (request.getCep() != null) {
+      empresa.setCep(request.getCep().replaceAll("\\D", ""));
+    } else {
+      empresa.setCep(null);
     }
 
-    private EmpresaResponse carregarResponse(Empresa empresa) {
-        if (empresa == null) {
-            return null;
-        }
-        ArquivoDto arquivoDto = null;
-        if (empresa.getArquivoId() != null) {
-            try {
-                arquivoDto = arquivoService.buscarDtoPorId(empresa.getArquivoId());
-            } catch (Exception e) {
-                log.warn("Arquivo ID {} não encontrado para empresa ID {}", empresa.getArquivoId(), empresa.getId());
-            }
-        }
-        return EmpresaResponse.fromEntity(empresa, arquivoDto);
-    }
+    empresa.setLogradouro(request.getLogradouro());
+    empresa.setNumero(request.getNumero());
+    empresa.setComplemento(request.getComplemento());
+    empresa.setBairro(request.getBairro());
+    empresa.setCidade(request.getCidade());
+    empresa.setUf(UfEnum.fromValor(request.getUf()));
 
-    private String normalizarCnpj(String cnpj) {
-        return CnpjValidator.normalizar(cnpj);
-    }
+    Long arquivoAntigoId = empresa.getArquivoId();
+    empresa.setArquivoId(request.getArquivoId());
 
-    private void vincularAoUsuarioLogado(Empresa empresa) {
+    if (arquivoAntigoId != null) {
+      boolean arquivoFoiAlterado = false;
+      if (request.getArquivoId() == null) {
+        arquivoFoiAlterado = true;
+      } else if (!arquivoAntigoId.equals(request.getArquivoId())) {
+        arquivoFoiAlterado = true;
+      }
+
+      if (arquivoFoiAlterado) {
         try {
-            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-            if (auth != null && auth.isAuthenticated()) {
-                usuarioRepository.findByEmail(auth.getName()).ifPresent(usuario -> {
-                    boolean jaExiste = usuarioEmpresaRepository
-                            .findByUsuarioIdAndEmpresaId(usuario.getId(), empresa.getId())
-                            .isPresent();
-                    if (!jaExiste) {
-                        usuarioEmpresaRepository.save(UsuarioEmpresa.builder()
-                                .usuario(usuario)
-                                .empresa(empresa)
-                                .padrao(0)
-                                .build());
-                        log.info("Empresa ID {} vinculada automaticamente ao usuário {}", empresa.getId(), usuario.getEmail());
-                    }
-                });
-            }
+          arquivoService.deletar(arquivoAntigoId);
         } catch (Exception e) {
-            log.warn("Não foi possível vincular a empresa criada ao usuário da sessão: {}", e.getMessage());
+          log.warn("Não foi possível excluir arquivo antigo ID {}: {}", arquivoAntigoId, e.getMessage());
         }
+      }
     }
 
-    @Transactional(readOnly = true)
-    public EmpresaDadosIniciaisResponse obterDadosIniciais() {
-        List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoEmpresaEnum.values())
-                .map(OpcaoSelectDto::de)
-                .collect(Collectors.toList());
+    empresa = empresaRepository.save(empresa);
+    log.info("Empresa atualizada com sucesso ID: {}", empresa.getId());
 
-        return EmpresaDadosIniciaisResponse.builder()
-                .situacoes(situacoes)
-                .build();
+    return carregarResponse(empresa);
+  }
+
+  @Transactional
+  public EmpresaResponse alterarSituacao(Long id, String novaSituacao) {
+    SituacaoEmpresaEnum situacaoEnum = SituacaoEmpresaEnum.fromValor(novaSituacao);
+    if (situacaoEnum == null) {
+      throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
     }
+
+    Empresa empresa = empresaRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
+
+    empresa.setSituacao(situacaoEnum);
+    empresa = empresaRepository.save(empresa);
+    log.info("Situação da empresa ID {} alterada para: {}", empresa.getId(), empresa.getSituacao());
+
+    return carregarResponse(empresa);
+  }
+
+  @Transactional
+  public void deletar(Long id) {
+    Empresa empresa = empresaRepository.findById(id)
+        .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
+
+    Long arquivoId = empresa.getArquivoId();
+    empresa.setArquivoId(null);
+    empresaRepository.delete(empresa);
+    log.info("Empresa ID {} excluída com sucesso", id);
+
+    if (arquivoId != null) {
+      arquivoService.deletar(arquivoId);
+      log.info("Arquivo vinculado ID {} excluído após a remoção da empresa", arquivoId);
+    }
+  }
+
+  private EmpresaResponse carregarResponse(Empresa empresa) {
+    if (empresa == null) {
+      return null;
+    }
+    ArquivoDto arquivoDto = null;
+    if (empresa.getArquivoId() != null) {
+      try {
+        arquivoDto = arquivoService.buscarDtoPorId(empresa.getArquivoId());
+      } catch (Exception e) {
+        log.warn("Arquivo ID {} não encontrado para empresa ID {}", empresa.getArquivoId(), empresa.getId());
+      }
+    }
+    return EmpresaResponse.fromEntity(empresa, arquivoDto);
+  }
+
+  private String normalizarCnpj(String cnpj) {
+    return CnpjValidator.normalizar(cnpj);
+  }
+
+  private void vincularAoUsuarioLogado(Empresa empresa) {
+    try {
+      Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+      if (auth != null && auth.isAuthenticated()) {
+        usuarioRepository.findByEmail(auth.getName()).ifPresent(usuario -> {
+          boolean jaExiste = usuarioEmpresaRepository
+              .findByUsuarioIdAndEmpresaId(usuario.getId(), empresa.getId())
+              .isPresent();
+          if (!jaExiste) {
+            usuarioEmpresaRepository.save(UsuarioEmpresa.builder()
+                .usuario(usuario)
+                .empresa(empresa)
+                .padrao(0)
+                .build());
+            log.info("Empresa ID {} vinculada automaticamente ao usuário {}", empresa.getId(), usuario.getEmail());
+          }
+        });
+      }
+    } catch (Exception e) {
+      log.warn("Não foi possível vincular a empresa criada ao usuário da sessão: {}", e.getMessage());
+    }
+  }
+
+  @Transactional(readOnly = true)
+  public EmpresaDadosIniciaisResponse obterDadosIniciais() {
+    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoEmpresaEnum.values())
+        .map(OpcaoSelectDto::de)
+        .collect(Collectors.toList());
+
+    return EmpresaDadosIniciaisResponse.builder()
+        .situacoes(situacoes)
+        .build();
+  }
 }

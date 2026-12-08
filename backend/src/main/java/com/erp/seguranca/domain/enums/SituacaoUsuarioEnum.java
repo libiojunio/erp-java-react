@@ -11,22 +11,22 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum SituacaoUsuarioEnum implements EnumPersistivel {
 
-    ATIVO(1, "ATIVO", "Ativo"),
-    INATIVO(2, "INATIVO", "Inativo"),
-    BLOQUEADO(3, "BLOQUEADO", "Bloqueado");
+  ATIVO(1, "ATIVO", "Ativo"),
+  INATIVO(2, "INATIVO", "Inativo"),
+  BLOQUEADO(3, "BLOQUEADO", "Bloqueado");
 
-    private final Integer id;
-    private final String codigo;
-    private final String descricao;
+  private final Integer id;
+  private final String codigo;
+  private final String descricao;
 
-    public static SituacaoUsuarioEnum fromValor(String valor) {
-        return EnumPersistivelUtils.fromValor(SituacaoUsuarioEnum.class, valor);
+  public static SituacaoUsuarioEnum fromValor(String valor) {
+    return EnumPersistivelUtils.fromValor(SituacaoUsuarioEnum.class, valor);
+  }
+
+  @Converter(autoApply = true)
+  public static class JpaConverter extends AbstractEnumIntegerConverter<SituacaoUsuarioEnum> {
+    public JpaConverter() {
+      super(SituacaoUsuarioEnum.class);
     }
-
-    @Converter(autoApply = true)
-    public static class JpaConverter extends AbstractEnumIntegerConverter<SituacaoUsuarioEnum> {
-        public JpaConverter() {
-            super(SituacaoUsuarioEnum.class);
-        }
-    }
+  }
 }

@@ -13,19 +13,19 @@ import lombok.*;
 @Builder
 public class UsuarioEmpresa {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "usuario_id", nullable = false)
+  private Usuario usuario;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false)
-    @JoinColumn(name = "empresa_id", nullable = false)
-    private Empresa empresa;
+  @ManyToOne(fetch = FetchType.EAGER, optional = false)
+  @JoinColumn(name = "empresa_id", nullable = false)
+  private Empresa empresa;
 
-    @Column(nullable = false)
-    @Builder.Default
-    private Integer padrao = 0;
+  @Column(nullable = false)
+  @Builder.Default
+  private Integer padrao = 0;
 }

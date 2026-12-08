@@ -10,8 +10,8 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
-    @EntityGraph(attributePaths = {"perfis"})
-    Optional<Usuario> findByEmail(String email);
+  @EntityGraph(attributePaths = {"perfis"})
+  Optional<Usuario> findByEmail(String email);
 
-    boolean existsByEmail(String email);
+  boolean existsByEmail(String email);
 }

@@ -16,6 +16,6 @@ import java.util.List;
 @Schema(description = "Conjunto de dados iniciais e opções de campos select para telas do módulo de empresas")
 public class EmpresaDadosIniciaisResponse {
 
-    @Schema(description = "Lista de opções para a situação da empresa")
-    private List<OpcaoSelectDto> situacoes;
+  @Schema(description = "Lista de opções para a situação da empresa")
+  private List<OpcaoSelectDto> situacoes;
 }

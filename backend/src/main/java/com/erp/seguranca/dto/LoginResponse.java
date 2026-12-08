@@ -13,12 +13,12 @@ import java.util.List;
 @AllArgsConstructor
 public class LoginResponse {
 
-    private String token;
+  private String token;
 
-    @Builder.Default
-    private String tipo = "Bearer";
+  @Builder.Default
+  private String tipo = "Bearer";
 
-    private UsuarioResumoDto usuario;
-    private EmpresaResumoDto empresaAtiva;
-    private List<EmpresaResumoDto> empresas;
+  private UsuarioResumoDto usuario;
+  private EmpresaResumoDto empresaAtiva;
+  private List<EmpresaResumoDto> empresas;
 }

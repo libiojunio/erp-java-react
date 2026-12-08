@@ -14,20 +14,20 @@ import lombok.*;
 @Builder
 public class Cor extends AuditableEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(nullable = false, unique = true, length = 60)
-    private String nome;
+  @Column(nullable = false, unique = true, length = 60)
+  private String nome;
 
-    @Convert(converter = SituacaoRegistroEnum.JpaConverter.class)
-    @Column(nullable = false, columnDefinition = "NUMBER(3)")
-    @Builder.Default
-    private SituacaoRegistroEnum situacao = SituacaoRegistroEnum.ATIVO;
+  @Convert(converter = SituacaoRegistroEnum.JpaConverter.class)
+  @Column(nullable = false, columnDefinition = "NUMBER(3)")
+  @Builder.Default
+  private SituacaoRegistroEnum situacao = SituacaoRegistroEnum.ATIVO;
 
-    @Version
-    @Column(name = "versao", nullable = false)
-    @Builder.Default
-    private Long versao = 0L;
+  @Version
+  @Column(name = "versao", nullable = false)
+  @Builder.Default
+  private Long versao = 0L;
 }

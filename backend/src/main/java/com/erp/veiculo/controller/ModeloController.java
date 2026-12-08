@@ -20,14 +20,14 @@ import java.util.List;
 @Tag(name = "Modelos", description = "Endpoints auxiliares para consulta de modelos de veículos (todos ou filtrados por marca)")
 public class ModeloController {
 
-    private final ModeloService modeloService;
+  private final ModeloService modeloService;
 
-    @GetMapping
-    @Operation(summary = "Lista os modelos pertencentes à(s) marca(s) informada(s) ou todos quando nenhuma marca for informada")
-    public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar(
-            @RequestParam(required = false) Long marcaId,
-            @RequestParam(required = false) List<Long> marcaIds) {
-        List<OpcaoSelectDto> modelos = modeloService.listarModelos(marcaId, marcaIds);
-        return ResponseEntity.ok(ApiResponse.sucesso(modelos));
-    }
+  @GetMapping
+  @Operation(summary = "Lista os modelos pertencentes à(s) marca(s) informada(s) ou todos quando nenhuma marca for informada")
+  public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar(
+      @RequestParam(required = false) Long marcaId,
+      @RequestParam(required = false) List<Long> marcaIds) {
+    List<OpcaoSelectDto> modelos = modeloService.listarModelos(marcaId, marcaIds);
+    return ResponseEntity.ok(ApiResponse.sucesso(modelos));
+  }
 }

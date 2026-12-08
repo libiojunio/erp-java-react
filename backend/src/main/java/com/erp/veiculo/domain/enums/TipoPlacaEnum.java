@@ -9,14 +9,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum TipoPlacaEnum implements EnumPersistivel {
 
-    ANTIGO(1, "ANTIGO", "Antigo (ABC1234)"),
-    MERCOSUL(2, "MERCOSUL", "Mercosul (ABC1D23)");
+  ANTIGO(1, "ANTIGO", "Antigo (ABC1234)"),
+  MERCOSUL(2, "MERCOSUL", "Mercosul (ABC1D23)");
 
-    private final Integer id;
-    private final String codigo;
-    private final String descricao;
+  private final Integer id;
+  private final String codigo;
+  private final String descricao;
 
-    public static TipoPlacaEnum fromValor(String valor) {
-        return EnumPersistivelUtils.fromValor(TipoPlacaEnum.class, valor);
-    }
+  public static TipoPlacaEnum fromValor(String valor) {
+    return EnumPersistivelUtils.fromValor(TipoPlacaEnum.class, valor);
+  }
 }

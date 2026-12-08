@@ -11,9 +11,9 @@ import java.util.stream.Collectors;
 @Service
 public class UfService {
 
-    public List<OpcaoSelectDto> listarUfs() {
-        return Arrays.stream(UfEnum.values())
-                .map(u -> OpcaoSelectDto.de(u, u.getCodigo() + " - " + u.getDescricao()))
-                .collect(Collectors.toList());
-    }
+  public List<OpcaoSelectDto> listarUfs() {
+    return Arrays.stream(UfEnum.values())
+        .map(u -> OpcaoSelectDto.de(u, u.getCodigo() + " - " + u.getDescricao()))
+        .collect(Collectors.toList());
+  }
 }

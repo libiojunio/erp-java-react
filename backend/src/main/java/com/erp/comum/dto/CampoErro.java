@@ -10,6 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CampoErro {
-    private String campo;
-    private String mensagem;
+  private String campo;
+  private String mensagem;
 }

@@ -21,33 +21,33 @@ import java.util.List;
 @Tag(name = "Autenticação", description = "Endpoints para autenticação e gestão de sessão multiempresa")
 public class AuthController {
 
-    private final AuthService authService;
+  private final AuthService authService;
 
-    @PostMapping("/login")
-    @Operation(summary = "Realiza o login e retorna o token JWT com empresa padrão e permissões")
-    public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
-        LoginResponse response = authService.login(request);
-        return ResponseEntity.ok(ApiResponse.sucesso("Login realizado com sucesso", response));
-    }
+  @PostMapping("/login")
+  @Operation(summary = "Realiza o login e retorna o token JWT com empresa padrão e permissões")
+  public ResponseEntity<ApiResponse<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
+    LoginResponse response = authService.login(request);
+    return ResponseEntity.ok(ApiResponse.sucesso("Login realizado com sucesso", response));
+  }
 
-    @PostMapping("/empresa-ativa")
-    @Operation(summary = "Troca a empresa ativa da sessão e gera um novo token JWT")
-    public ResponseEntity<ApiResponse<LoginResponse>> trocarEmpresaAtiva(@Valid @RequestBody TrocaEmpresaRequest request) {
-        LoginResponse response = authService.trocarEmpresaAtiva(request.getEmpresaId());
-        return ResponseEntity.ok(ApiResponse.sucesso("Empresa ativa alterada com sucesso", response));
-    }
+  @PostMapping("/empresa-ativa")
+  @Operation(summary = "Troca a empresa ativa da sessão e gera um novo token JWT")
+  public ResponseEntity<ApiResponse<LoginResponse>> trocarEmpresaAtiva(@Valid @RequestBody TrocaEmpresaRequest request) {
+    LoginResponse response = authService.trocarEmpresaAtiva(request.getEmpresaId());
+    return ResponseEntity.ok(ApiResponse.sucesso("Empresa ativa alterada com sucesso", response));
+  }
 
-    @GetMapping("/me")
-    @Operation(summary = "Obtém os dados do usuário autenticado e a empresa ativa da sessão")
-    public ResponseEntity<ApiResponse<LoginResponse>> obterUsuarioLogado() {
-        LoginResponse response = authService.obterUsuarioAutenticado();
-        return ResponseEntity.ok(ApiResponse.sucesso(response));
-    }
+  @GetMapping("/me")
+  @Operation(summary = "Obtém os dados do usuário autenticado e a empresa ativa da sessão")
+  public ResponseEntity<ApiResponse<LoginResponse>> obterUsuarioLogado() {
+    LoginResponse response = authService.obterUsuarioAutenticado();
+    return ResponseEntity.ok(ApiResponse.sucesso(response));
+  }
 
-    @GetMapping("/minhas-empresas")
-    @Operation(summary = "Lista as empresas associadas ao usuário autenticado para troca de empresa sob demanda")
-    public ResponseEntity<ApiResponse<List<EmpresaResumoDto>>> listarMinhasEmpresas() {
-        List<EmpresaResumoDto> empresas = authService.listarEmpresasDoUsuarioLogado();
-        return ResponseEntity.ok(ApiResponse.sucesso(empresas));
-    }
+  @GetMapping("/minhas-empresas")
+  @Operation(summary = "Lista as empresas associadas ao usuário autenticado para troca de empresa sob demanda")
+  public ResponseEntity<ApiResponse<List<EmpresaResumoDto>>> listarMinhasEmpresas() {
+    List<EmpresaResumoDto> empresas = authService.listarEmpresasDoUsuarioLogado();
+    return ResponseEntity.ok(ApiResponse.sucesso(empresas));
+  }
 }

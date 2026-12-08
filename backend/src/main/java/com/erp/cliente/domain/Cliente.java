@@ -20,88 +20,88 @@ import java.util.Set;
 @Builder
 public class Cliente extends AuditableEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(name = "empresa_id", nullable = false)
-    private Long empresaId;
+  @Column(name = "empresa_id", nullable = false)
+  private Long empresaId;
 
-    @Convert(converter = TipoPessoaEnum.JpaConverter.class)
-    @Column(name = "tipo_pessoa", nullable = false, columnDefinition = "NUMBER(3)")
-    private TipoPessoaEnum tipoPessoa; // 1=PF, 2=PJ
+  @Convert(converter = TipoPessoaEnum.JpaConverter.class)
+  @Column(name = "tipo_pessoa", nullable = false, columnDefinition = "NUMBER(3)")
+  private TipoPessoaEnum tipoPessoa; // 1=PF, 2=PJ
 
-    @Column(length = 14)
-    private String documento;
+  @Column(length = 14)
+  private String documento;
 
-    @Column(name = "nome_razao_social", nullable = false, length = 255)
-    private String nomeRazaoSocial;
+  @Column(name = "nome_razao_social", nullable = false, length = 255)
+  private String nomeRazaoSocial;
 
-    @Column(name = "nome_fantasia", length = 255)
-    private String nomeFantasia;
+  @Column(name = "nome_fantasia", length = 255)
+  private String nomeFantasia;
 
-    @Column(name = "inscricao_estadual", length = 30)
-    private String inscricaoEstadual;
+  @Column(name = "inscricao_estadual", length = 30)
+  private String inscricaoEstadual;
 
-    @Column(name = "data_nascimento")
-    private LocalDate dataNascimento;
+  @Column(name = "data_nascimento")
+  private LocalDate dataNascimento;
 
-    @Column(length = 150)
-    private String email;
+  @Column(length = 150)
+  private String email;
 
-    @Column(length = 20)
-    private String telefone;
+  @Column(length = 20)
+  private String telefone;
 
-    @Convert(converter = SituacaoClienteEnum.JpaConverter.class)
-    @Column(nullable = false, columnDefinition = "NUMBER(3)")
-    @Builder.Default
-    private SituacaoClienteEnum situacao = SituacaoClienteEnum.ATIVO;
+  @Convert(converter = SituacaoClienteEnum.JpaConverter.class)
+  @Column(nullable = false, columnDefinition = "NUMBER(3)")
+  @Builder.Default
+  private SituacaoClienteEnum situacao = SituacaoClienteEnum.ATIVO;
 
-    @Column(name = "arquivo_id")
-    private Long arquivoId;
+  @Column(name = "arquivo_id")
+  private Long arquivoId;
 
-    @Version
-    @Column(name = "versao", nullable = false)
-    @Builder.Default
-    private Long versao = 0L;
+  @Version
+  @Column(name = "versao", nullable = false)
+  @Builder.Default
+  private Long versao = 0L;
 
-    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
-    @Builder.Default
-    private Set<ClienteEndereco> enderecos = new LinkedHashSet<>();
+  @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference
+  @Builder.Default
+  private Set<ClienteEndereco> enderecos = new LinkedHashSet<>();
 
-    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
-    @JsonManagedReference
-    @Builder.Default
-    private Set<ClienteContato> contatos = new LinkedHashSet<>();
+  @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference
+  @Builder.Default
+  private Set<ClienteContato> contatos = new LinkedHashSet<>();
 
-    public void adicionarEndereco(ClienteEndereco endereco) {
-        if (enderecos == null) {
-            enderecos = new LinkedHashSet<>();
-        }
-        enderecos.add(endereco);
-        endereco.setCliente(this);
+  public void adicionarEndereco(ClienteEndereco endereco) {
+    if (enderecos == null) {
+      enderecos = new LinkedHashSet<>();
     }
+    enderecos.add(endereco);
+    endereco.setCliente(this);
+  }
 
-    public void removerEndereco(ClienteEndereco endereco) {
-        if (enderecos != null) {
-            enderecos.remove(endereco);
-            endereco.setCliente(null);
-        }
+  public void removerEndereco(ClienteEndereco endereco) {
+    if (enderecos != null) {
+      enderecos.remove(endereco);
+      endereco.setCliente(null);
     }
+  }
 
-    public void adicionarContato(ClienteContato contato) {
-        if (contatos == null) {
-            contatos = new LinkedHashSet<>();
-        }
-        contatos.add(contato);
-        contato.setCliente(this);
+  public void adicionarContato(ClienteContato contato) {
+    if (contatos == null) {
+      contatos = new LinkedHashSet<>();
     }
+    contatos.add(contato);
+    contato.setCliente(this);
+  }
 
-    public void removerContato(ClienteContato contato) {
-        if (contatos != null) {
-            contatos.remove(contato);
-            contato.setCliente(null);
-        }
+  public void removerContato(ClienteContato contato) {
+    if (contatos != null) {
+      contatos.remove(contato);
+      contato.setCliente(null);
     }
+  }
 }

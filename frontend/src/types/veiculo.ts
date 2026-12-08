@@ -6,7 +6,7 @@ export interface ClienteVinculadoVeiculo {
   documento: string | null;
   nomeRazaoSocial: string;
   nomeFantasia?: string | null;
-  situacao: string;
+  situacao?: string;
 }
 
 export interface VeiculoItem {

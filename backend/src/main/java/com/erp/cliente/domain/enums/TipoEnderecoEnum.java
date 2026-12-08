@@ -11,23 +11,23 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum TipoEnderecoEnum implements EnumPersistivel {
 
-    PRINCIPAL(1, "PRINCIPAL", "Principal"),
-    ENTREGA(2, "ENTREGA", "Entrega"),
-    COBRANCA(3, "COBRANCA", "Cobrança"),
-    OUTRO(4, "OUTRO", "Outro");
+  PRINCIPAL(1, "PRINCIPAL", "Principal"),
+  ENTREGA(2, "ENTREGA", "Entrega"),
+  COBRANCA(3, "COBRANCA", "Cobrança"),
+  OUTRO(4, "OUTRO", "Outro");
 
-    private final Integer id;
-    private final String codigo;
-    private final String descricao;
+  private final Integer id;
+  private final String codigo;
+  private final String descricao;
 
-    public static TipoEnderecoEnum fromValor(String valor) {
-        return EnumPersistivelUtils.fromValor(TipoEnderecoEnum.class, valor);
+  public static TipoEnderecoEnum fromValor(String valor) {
+    return EnumPersistivelUtils.fromValor(TipoEnderecoEnum.class, valor);
+  }
+
+  @Converter(autoApply = true)
+  public static class JpaConverter extends AbstractEnumIntegerConverter<TipoEnderecoEnum> {
+    public JpaConverter() {
+      super(TipoEnderecoEnum.class);
     }
-
-    @Converter(autoApply = true)
-    public static class JpaConverter extends AbstractEnumIntegerConverter<TipoEnderecoEnum> {
-        public JpaConverter() {
-            super(TipoEnderecoEnum.class);
-        }
-    }
+  }
 }

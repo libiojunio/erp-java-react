@@ -10,5 +10,5 @@ import java.util.List;
 @Repository
 public interface MarcaRepository extends JpaRepository<Marca, Long> {
 
-    List<Marca> findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum situacao);
+  List<Marca> findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum situacao);
 }

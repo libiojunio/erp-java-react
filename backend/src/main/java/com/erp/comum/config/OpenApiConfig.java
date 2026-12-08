@@ -13,28 +13,28 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class OpenApiConfig {
 
-    private static final String SECURITY_SCHEME_NAME = "BearerAuth";
+  private static final String SECURITY_SCHEME_NAME = "BearerAuth";
 
-    @Bean
-    public OpenAPI customOpenAPI() {
-        return new OpenAPI()
-                .info(new Info()
-                        .title("ERP Multiempresa API")
-                        .version("0.1.0")
-                        .description("Documentação dos endpoints REST do sistema ERP multiempresa (Módulo de Cadastro de Clientes)")
-                        .contact(new Contact()
-                                .name("Suporte ERP")
-                                .email("contato@erp.com"))
-                        .license(new License()
-                                .name("Apache 2.0")
-                                .url("https://springdoc.org")))
-                .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
-                .components(new Components()
-                        .addSecuritySchemes(SECURITY_SCHEME_NAME,
-                                new SecurityScheme()
-                                        .name(SECURITY_SCHEME_NAME)
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")));
-    }
+  @Bean
+  public OpenAPI customOpenAPI() {
+    return new OpenAPI()
+        .info(new Info()
+            .title("ERP Multiempresa API")
+            .version("0.1.0")
+            .description("Documentação dos endpoints REST do sistema ERP multiempresa (Módulo de Cadastro de Clientes)")
+            .contact(new Contact()
+                .name("Suporte ERP")
+                .email("contato@erp.com"))
+            .license(new License()
+                .name("Apache 2.0")
+                .url("https://springdoc.org")))
+        .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
+        .components(new Components()
+            .addSecuritySchemes(SECURITY_SCHEME_NAME,
+                new SecurityScheme()
+                    .name(SECURITY_SCHEME_NAME)
+                    .type(SecurityScheme.Type.HTTP)
+                    .scheme("bearer")
+                    .bearerFormat("JWT")));
+  }
 }

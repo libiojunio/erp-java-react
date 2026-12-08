@@ -19,12 +19,12 @@ import java.util.List;
 @Tag(name = "Marcas", description = "Endpoints auxiliares para consulta de marcas de veículos")
 public class MarcaController {
 
-    private final MarcaService marcaService;
+  private final MarcaService marcaService;
 
-    @GetMapping
-    @Operation(summary = "Lista todas as marcas ativas para campos de seleção")
-    public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar() {
-        List<OpcaoSelectDto> marcas = marcaService.listarMarcas();
-        return ResponseEntity.ok(ApiResponse.sucesso(marcas));
-    }
+  @GetMapping
+  @Operation(summary = "Lista todas as marcas ativas para campos de seleção")
+  public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar() {
+    List<OpcaoSelectDto> marcas = marcaService.listarMarcas();
+    return ResponseEntity.ok(ApiResponse.sucesso(marcas));
+  }
 }

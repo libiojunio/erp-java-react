@@ -10,5 +10,5 @@ import java.util.List;
 @Repository
 public interface CorRepository extends JpaRepository<Cor, Long> {
 
-    List<Cor> findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum situacao);
+  List<Cor> findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum situacao);
 }

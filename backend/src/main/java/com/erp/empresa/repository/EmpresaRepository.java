@@ -18,33 +18,33 @@ import java.util.Optional;
 @Repository
 public interface EmpresaRepository extends JpaRepository<Empresa, Long>, JpaSpecificationExecutor<Empresa> {
 
-    Optional<Empresa> findByCnpj(String cnpj);
+  Optional<Empresa> findByCnpj(String cnpj);
 
-    List<Empresa> findBySituacao(SituacaoEmpresaEnum situacao);
+  List<Empresa> findBySituacao(SituacaoEmpresaEnum situacao);
 
-    boolean existsByCnpj(String cnpj);
+  boolean existsByCnpj(String cnpj);
 
-    boolean existsByCnpjAndIdNot(String cnpj, Long id);
+  boolean existsByCnpjAndIdNot(String cnpj, Long id);
 
-    @Modifying
-    @Query("UPDATE Empresa e SET e.arquivoId = NULL WHERE e.arquivoId = :arquivoId")
-    void desvincularArquivo(@Param("arquivoId") Long arquivoId);
+  @Modifying
+  @Query("UPDATE Empresa e SET e.arquivoId = NULL WHERE e.arquivoId = :arquivoId")
+  void desvincularArquivo(@Param("arquivoId") Long arquivoId);
 
-    @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.uf = :uf AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
-    List<String> buscarCidadesDistintasPorUf(@Param("uf") UfEnum uf);
+  @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.uf = :uf AND e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+  List<String> buscarCidadesDistintasPorUf(@Param("uf") UfEnum uf);
 
-    @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
-    List<String> buscarTodasCidadesDistintas();
+  @Query("SELECT DISTINCT e.cidade FROM Empresa e WHERE e.cidade IS NOT NULL AND TRIM(e.cidade) <> ''")
+  List<String> buscarTodasCidadesDistintas();
 
-    @Query("SELECT e FROM Empresa e WHERE " +
-           "(:filtro IS NULL OR LOWER(e.razaoSocial) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
-           " OR LOWER(e.nomeFantasia) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
-           " OR e.cnpj LIKE CONCAT('%', :filtro, '%')) " +
-           "AND (:situacao IS NULL OR e.situacao = :situacao) " +
-           "ORDER BY e.id DESC")
-    Page<Empresa> buscarComFiltros(
-            @Param("filtro") String filtro,
-            @Param("situacao") SituacaoEmpresaEnum situacao,
-            Pageable pageable
-    );
+  @Query("SELECT e FROM Empresa e WHERE " +
+     "(:filtro IS NULL OR LOWER(e.razaoSocial) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
+     " OR LOWER(e.nomeFantasia) LIKE LOWER(CONCAT('%', :filtro, '%')) " +
+     " OR e.cnpj LIKE CONCAT('%', :filtro, '%')) " +
+     "AND (:situacao IS NULL OR e.situacao = :situacao) " +
+     "ORDER BY e.id DESC")
+  Page<Empresa> buscarComFiltros(
+      @Param("filtro") String filtro,
+      @Param("situacao") SituacaoEmpresaEnum situacao,
+      Pageable pageable
+  );
 }

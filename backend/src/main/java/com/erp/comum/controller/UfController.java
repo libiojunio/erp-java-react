@@ -19,12 +19,12 @@ import java.util.List;
 @Tag(name = "UFs", description = "Endpoints auxiliares para consulta de Unidades Federativas (UFs)")
 public class UfController {
 
-    private final UfService ufService;
+  private final UfService ufService;
 
-    @GetMapping
-    @Operation(summary = "Lista todas as unidades federativas (UFs) para campos de seleção")
-    public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar() {
-        List<OpcaoSelectDto> ufs = ufService.listarUfs();
-        return ResponseEntity.ok(ApiResponse.sucesso(ufs));
-    }
+  @GetMapping
+  @Operation(summary = "Lista todas as unidades federativas (UFs) para campos de seleção")
+  public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listar() {
+    List<OpcaoSelectDto> ufs = ufService.listarUfs();
+    return ResponseEntity.ok(ApiResponse.sucesso(ufs));
+  }
 }
