@@ -23,6 +23,7 @@ import { formatarDocumento } from '../../utils/documentos';
 
 export interface CardClientesVinculadosProps {
   visualizando?: boolean;
+  obrigatorio?: boolean;
   clientes: ClienteVinculadoVeiculo[];
   onAdicionarCliente: (cliente: ClienteVinculadoVeiculo) => void;
   onRemoverCliente: (clienteId: number) => void;
@@ -35,6 +36,7 @@ export interface CardClientesVinculadosProps {
  */
 export const CardClientesVinculados: React.FC<CardClientesVinculadosProps> = ({
   visualizando = false,
+  obrigatorio = false,
   clientes,
   onAdicionarCliente,
   onRemoverCliente,
@@ -70,9 +72,16 @@ export const CardClientesVinculados: React.FC<CardClientesVinculadosProps> = ({
     setErroVinculo(null);
   };
 
+  let severidadeSemCliente = SeveridadeAlertaEnum.INFO;
+  let textoSemCliente = 'Nenhum cliente vinculado. Selecione um cliente acima para vincular ao veículo.';
+  if (obrigatorio && !visualizando) {
+    severidadeSemCliente = SeveridadeAlertaEnum.ERROR;
+    textoSemCliente = 'É obrigatório vincular pelo menos um cliente ao veículo.';
+  }
+
   let conteudoLista: React.ReactNode = (
-    <Alerta severity={SeveridadeAlertaEnum.INFO}>
-      Nenhum cliente vinculado. Selecione um cliente acima para vincular ao veículo.
+    <Alerta severity={severidadeSemCliente}>
+      {textoSemCliente}
     </Alerta>
   );
 

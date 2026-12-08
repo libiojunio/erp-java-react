@@ -39,6 +39,7 @@ export interface CampoSelectMultiploProps {
   disabled?: boolean;
   size?: 'small' | 'medium';
   helperText?: React.ReactNode;
+  helperTextErro?: boolean;
   error?: boolean;
   fullWidth?: boolean;
   alturaMaximaMenu?: number;
@@ -62,6 +63,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   disabled = false,
   size = 'medium',
   helperText,
+  helperTextErro = false,
   error = false,
   fullWidth = true,
   alturaMaximaMenu = ALTURA_MAXIMA_MENU_SELECT,
@@ -75,6 +77,7 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   sx,
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
+  const [tocado, setTocado] = useState<boolean>(false);
   const termoNormalizado = useMemo(() => normalizarTextoBusca(termoBusca), [termoBusca]);
   const buscaInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -224,13 +227,29 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
     );
   }
 
+  const obrigatorioVazio = tocado && required && !disabled && valoresString.length === 0;
+  const errorFinal = Boolean(error || obrigatorioVazio);
+
+  let helperFinal = helperText;
+  if (obrigatorioVazio && !helperFinal) {
+    helperFinal = 'Selecione ao menos uma opção.';
+  }
+
+  let sxHelperText = undefined;
+  if (helperTextErro) {
+    sxHelperText = {
+      color: '#d32f2f !important',
+      fontWeight: 500,
+    };
+  }
+
   return (
     <FormControl
       fullWidth={fullWidth}
       size={size}
       required={required}
       disabled={disabled}
-      error={error}
+      error={errorFinal}
       sx={sx}
     >
       <InputLabel>{label}</InputLabel>
@@ -239,7 +258,9 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         value={valoresString}
         onChange={handleChange}
         onOpen={onOpen}
+        onBlur={() => setTocado(true)}
         onClose={() => {
+          setTocado(true);
           setTermoBusca('');
         }}
         input={<OutlinedInput label={label} />}
@@ -252,8 +273,8 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
         {itemLimite}
         {itemVazio}
       </Select>
-      <Render podeExibir={helperText}>
-        <FormHelperText>{helperText}</FormHelperText>
+      <Render podeExibir={helperFinal}>
+        <FormHelperText sx={sxHelperText}>{helperFinal}</FormHelperText>
       </Render>
     </FormControl>
   );

@@ -62,6 +62,16 @@ export const theme = createTheme({
         },
       },
     },
+    MuiFormHelperText: {
+      styleOverrides: {
+        root: {
+          '&.Mui-error, &.Mui-error.Mui-disabled': {
+            color: '#d32f2f',
+            fontWeight: 500,
+          },
+        },
+      },
+    },
     MuiTablePagination: {
       defaultProps: {
         labelRowsPerPage: 'Registros por página:',

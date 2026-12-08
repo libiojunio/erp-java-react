@@ -899,7 +899,7 @@ export const ClienteDetalhesPage: React.FC = () => {
                 </Box>
 
                 <Render podeExibir={formData.enderecos.length > 0 && !formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL)}>
-                  <Alerta severity={SeveridadeAlertaEnum.WARNING} sx={{ mb: 2 }}>
+                  <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ mb: 2 }}>
                     Atenção: É obrigatório que pelo menos um dos endereços seja definido como <strong>{TipoEnderecoEnum.PRINCIPAL}</strong>.
                   </Alerta>
                 </Render>

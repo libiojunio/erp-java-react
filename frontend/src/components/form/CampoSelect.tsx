@@ -213,6 +213,7 @@ export interface CampoSelectProps {
   disabled?: boolean;
   size?: 'small' | 'medium';
   helperText?: React.ReactNode;
+  helperTextErro?: boolean;
   error?: boolean;
   fullWidth?: boolean;
   exibirDescricaoNaVisualizacao?: boolean;
@@ -242,6 +243,7 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   disabled = false,
   size = 'medium',
   helperText,
+  helperTextErro = false,
   error = false,
   fullWidth = true,
   exibirDescricaoNaVisualizacao = false,
@@ -262,6 +264,7 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   sx,
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
+  const [tocado, setTocado] = useState<boolean>(false);
   const buscaInputRef = useRef<HTMLInputElement | null>(null);
 
   const focarBusca = useCallback(() => {
@@ -435,6 +438,24 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
     }
   }
 
+  const obrigatorioVazio = tocado && required && !disabled && String(valorInput).trim() === '';
+  const errorFinal = Boolean(error || obrigatorioVazio);
+
+  let helperFinal = helperText;
+  if (obrigatorioVazio && !helperFinal) {
+    helperFinal = 'Selecione uma opção.';
+  }
+
+  let formHelperTextSlot: Record<string, any> | undefined = undefined;
+  if (helperTextErro) {
+    formHelperTextSlot = {
+      sx: {
+        color: '#d32f2f !important',
+        fontWeight: 500,
+      },
+    };
+  }
+
   return (
     <TextField
       select
@@ -444,16 +465,19 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
       label={label}
       value={valorInput}
       disabled={disabled}
-      error={error}
-      helperText={helperText}
+      error={errorFinal}
+      helperText={helperFinal}
       onChange={handleChange}
+      onBlur={() => setTocado(true)}
       slotProps={{
         input: {
           endAdornment: endAdornmentLimpar,
         },
+        formHelperText: formHelperTextSlot,
         select: {
           onOpen,
           onClose: () => {
+            setTocado(true);
             atualizarTermoBusca('');
           },
           MenuProps: criarMenuPropsSelect(alturaMaximaMenu, focarBusca),

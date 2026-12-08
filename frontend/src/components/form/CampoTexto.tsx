@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TextField, TextFieldProps, SxProps, Theme } from '@mui/material';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
 
@@ -16,6 +16,7 @@ export interface CampoTextoProps {
   disabled?: boolean;
   placeholder?: string;
   helperText?: React.ReactNode;
+  helperTextErro?: boolean;
   error?: boolean;
   size?: 'small' | 'medium';
   type?: React.HTMLInputTypeAttribute;
@@ -45,6 +46,7 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
   disabled = false,
   placeholder,
   helperText,
+  helperTextErro = false,
   error = false,
   size = 'medium',
   type = 'text',
@@ -59,6 +61,8 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
   slotProps,
   sx,
 }) => {
+  const [tocado, setTocado] = useState(false);
+
   if (visualizando) {
     let valorExibicao = valor;
     if (valorVisualizacao !== undefined) {
@@ -87,10 +91,19 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setTocado(true);
     if (onBlur) {
       onBlur(e.target.value);
     }
   };
+
+  const obrigatorioVazio = tocado && required && !disabled && String(valorInput).trim() === '';
+  const errorFinal = Boolean(error || obrigatorioVazio);
+
+  let helperFinal = helperText;
+  if (obrigatorioVazio && !helperFinal) {
+    helperFinal = 'Campo obrigatório.';
+  }
 
   let slotPropsFinais: TextFieldProps['slotProps'] = slotProps;
   if (maxLength !== undefined) {
@@ -98,10 +111,26 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
       ? slotProps.htmlInput
       : {};
     slotPropsFinais = {
-      ...slotProps,
+      ...slotPropsFinais,
       htmlInput: {
         ...htmlInputAtual,
         maxLength,
+      },
+    };
+  }
+
+  if (helperTextErro) {
+    const helperPropsAtual = (slotPropsFinais && typeof slotPropsFinais.formHelperText === 'object' && slotPropsFinais.formHelperText !== null)
+      ? slotPropsFinais.formHelperText
+      : {};
+    slotPropsFinais = {
+      ...slotPropsFinais,
+      formHelperText: {
+        ...helperPropsAtual,
+        sx: {
+          color: '#d32f2f !important',
+          fontWeight: 500,
+        },
       },
     };
   }
@@ -119,8 +148,8 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
       placeholder={placeholder}
       value={valorInput}
       disabled={disabled}
-      error={error}
-      helperText={helperText}
+      error={errorFinal}
+      helperText={helperFinal}
       autoComplete={autoComplete}
       autoFocus={autoFocus}
       multiline={multiline}

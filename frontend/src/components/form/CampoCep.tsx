@@ -103,6 +103,7 @@ export const CampoCep: React.FC<CampoCepProps> = ({
       required={required}
       disabled={disabled || buscando}
       size={size}
+      error={Boolean(mensagemErro)}
       helperText={helperText}
       fullWidth={fullWidth}
       slotProps={{

@@ -512,6 +512,7 @@ export const VeiculoDetalhesPage: React.FC = () => {
                 maxLength={LIMITES_CAMPOS.PLACA}
                 error={placaInformadaInvalida}
                 helperText={helperPlaca}
+                helperTextErro={!formData.tipo}
                 disabled={salvarMutation.isPending || !formData.tipo}
                 onChange={handlePlacaChange}
               />
@@ -527,6 +528,7 @@ export const VeiculoDetalhesPage: React.FC = () => {
                 maxLength={LIMITES_CAMPOS.PLACA}
                 error={placaAnteriorInvalida}
                 helperText={helperPlacaAnterior}
+                helperTextErro={!formData.tipo}
                 disabled={salvarMutation.isPending || !formData.tipo}
                 onChange={(val) => setFormData((prev) => ({ ...prev, placaAnterior: mascaraPlaca(val) }))}
               />
@@ -575,6 +577,7 @@ export const VeiculoDetalhesPage: React.FC = () => {
 
       <CardClientesVinculados
         visualizando={isVisualizacao}
+        obrigatorio
         clientes={formData.clientes}
         disabled={salvarMutation.isPending}
         onAdicionarCliente={handleAdicionarCliente}
