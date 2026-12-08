@@ -270,13 +270,28 @@ export const AppDataTable = <T extends GridValidRowModel>({
 
   const columnsPadronizadas = useMemo<GridColDef<T>[]>(() => {
     return columns.map((col) => {
-      if (col.renderCell) {
-        return col;
+      const colNormalizada: GridColDef<T> = { ...col };
+
+      if (colNormalizada.flex === undefined) {
+        let baseWidth = 100;
+        if (typeof colNormalizada.width === 'number') {
+          baseWidth = colNormalizada.width;
+        }
+        colNormalizada.flex = Math.max(Number((baseWidth / 100).toFixed(2)), 0.5);
+        delete colNormalizada.width;
       }
 
-      const formatterOriginal = col.valueFormatter;
+      if (colNormalizada.minWidth === undefined || colNormalizada.minWidth > 80) {
+        colNormalizada.minWidth = 50;
+      }
+
+      if (colNormalizada.renderCell) {
+        return colNormalizada;
+      }
+
+      const formatterOriginal = colNormalizada.valueFormatter;
       return {
-        ...col,
+        ...colNormalizada,
         valueFormatter: (value, row, column, apiRef) => {
           if (formatterOriginal) {
             const formatado = formatterOriginal(value, row, column, apiRef);
@@ -328,6 +343,9 @@ export const AppDataTable = <T extends GridValidRowModel>({
             display: 'flex',
             alignItems: 'center',
             py: 1.25,
+            whiteSpace: 'normal',
+            wordBreak: 'break-word',
+            lineHeight: 1.4,
           },
           '& .MuiDataGrid-cell--textCenter': {
             justifyContent: 'center',
@@ -336,7 +354,11 @@ export const AppDataTable = <T extends GridValidRowModel>({
             justifyContent: 'flex-end',
           },
           '& .MuiDataGrid-virtualScroller': {
+            overflowX: 'hidden',
             overflowY: 'hidden',
+          },
+          '& .MuiDataGrid-scrollbar--horizontal': {
+            display: 'none',
           },
           '& .MuiTablePagination-toolbar': {
             paddingLeft: { xs: 1, sm: 2 },

@@ -119,7 +119,8 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     {
       field: 'id',
       headerName: 'ID',
-      width: 80,
+      flex: 0.45,
+      minWidth: 58,
       align: 'center',
       headerAlign: 'center',
       renderCell: (params) => (
@@ -133,7 +134,8 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     {
       field: 'cnpj',
       headerName: LABEL_CNPJ,
-      width: 175,
+      flex: 1,
+      minWidth: 100,
       valueGetter: (_, row) => {
         return formatarCnpj(row.cnpj);
       },
@@ -141,8 +143,8 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     {
       field: 'razaoSocial',
       headerName: 'Razão Social',
-      flex: 1,
-      minWidth: 220,
+      flex: 2,
+      minWidth: 130,
       renderCell: (params) => (
         <TextoExpansivel texto={params.value} />
       ),
@@ -150,7 +152,8 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     {
       field: 'situacao',
       headerName: LABEL_SITUACAO,
-      width: 110,
+      flex: 0.65,
+      minWidth: 75,
       renderCell: (params) => (
         <SituacaoChip situacao={params.value} corInativo="error" />
       ),

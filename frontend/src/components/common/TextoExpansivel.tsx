@@ -34,7 +34,7 @@ export const TextoExpansivel: React.FC<TextoExpansivelProps> = ({
       <Typography
         variant="body2"
         component="div"
-        sx={{ whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: 1.45, ...sx }}
+        sx={{ width: '100%', whiteSpace: 'normal', wordBreak: 'break-word', lineHeight: 1.45, ...sx }}
       >
         {valorFormatado}
       </Typography>
@@ -58,6 +58,7 @@ export const TextoExpansivel: React.FC<TextoExpansivelProps> = ({
       variant="body2"
       component="div"
       sx={{
+        width: '100%',
         whiteSpace: 'normal',
         wordBreak: 'break-word',
         lineHeight: 1.45,

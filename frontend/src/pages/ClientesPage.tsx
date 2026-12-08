@@ -152,7 +152,8 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     {
       field: 'id',
       headerName: 'ID',
-      width: 80,
+      flex: 0.45,
+      minWidth: 58,
       align: 'center',
       headerAlign: 'center',
       renderCell: (params) => (
@@ -166,7 +167,8 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     {
       field: 'tipoPessoa',
       headerName: 'Tipo',
-      width: 75,
+      flex: 0.45,
+      minWidth: 55,
       renderCell: (params) => {
         let corTipo: 'primary' | 'secondary' = 'secondary';
         if (params.value === TipoPessoaEnum.PJ) {
@@ -186,7 +188,8 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     {
       field: 'documento',
       headerName: 'CPF / CNPJ',
-      width: 170,
+      flex: 1,
+      minWidth: 95,
       valueGetter: (_, row) => {
         return formatarDocumento(row.documento, row.tipoPessoa);
       },
@@ -194,8 +197,8 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     {
       field: 'nomeRazaoSocial',
       headerName: 'Nome / Razão Social',
-      flex: 1,
-      minWidth: 220,
+      flex: 2,
+      minWidth: 120,
       renderCell: (params) => (
         <TextoExpansivel texto={params.value} />
       ),
@@ -203,7 +206,8 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     {
       field: 'situacao',
       headerName: LABEL_SITUACAO,
-      width: 110,
+      flex: 0.65,
+      minWidth: 75,
       renderCell: (params) => (
         <SituacaoChip situacao={params.value} corInativo="error" />
       ),

@@ -136,7 +136,8 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
     {
       field: 'id',
       headerName: 'ID',
-      width: 80,
+      flex: 0.5,
+      minWidth: 55,
       align: 'center',
       headerAlign: 'center',
       renderCell: (params) => (
@@ -150,7 +151,8 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
     {
       field: 'tipo',
       headerName: 'Tipo',
-      width: 115,
+      flex: 0.8,
+      minWidth: 75,
       renderCell: (params) => {
         let corTipo: 'primary' | 'default' = 'default';
         if (params.value === TipoPlacaEnum.MERCOSUL) {
@@ -170,30 +172,56 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
     {
       field: 'placa',
       headerName: 'Placa',
-      width: 115,
+      flex: 0.75,
+      minWidth: 70,
     },
-    { field: 'marcaNome', headerName: 'Marca', width: 140 },
-    { field: 'modeloNome', headerName: 'Modelo', width: 150 },
+    {
+      field: 'marcaNome',
+      headerName: 'Marca',
+      flex: 0.9,
+      minWidth: 65,
+      renderCell: (params) => (
+        <TextoExpansivel texto={params.value} maxCaracteres={22} />
+      ),
+    },
+    {
+      field: 'modeloNome',
+      headerName: 'Modelo',
+      flex: 1,
+      minWidth: 70,
+      renderCell: (params) => (
+        <TextoExpansivel texto={params.value} maxCaracteres={22} />
+      ),
+    },
     {
       field: 'anoFabricacao',
       headerName: 'Ano',
-      width: 85,
+      flex: 0.5,
+      minWidth: 50,
       align: 'center',
       headerAlign: 'center',
     },
-    { field: 'corNome', headerName: 'Cor', width: 110 },
+    {
+      field: 'corNome',
+      headerName: 'Cor',
+      flex: 0.7,
+      minWidth: 60,
+      renderCell: (params) => (
+        <TextoExpansivel texto={params.value} maxCaracteres={18} />
+      ),
+    },
     {
       field: 'clientes',
       headerName: 'Cliente',
-      flex: 1,
-      minWidth: 200,
+      flex: 1.4,
+      minWidth: 100,
       renderCell: (params) => {
         const lista = params.row.clientes || [];
         if (lista.length === 0) {
           return TEXTO_PADRAO_VAZIO;
         }
         if (lista.length === 1) {
-          return <TextoExpansivel texto={lista[0].nomeRazaoSocial} />;
+          return <TextoExpansivel texto={lista[0].nomeRazaoSocial} maxCaracteres={30} />;
         }
         return (
           <ChipDrawer
