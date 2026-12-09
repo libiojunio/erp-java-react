@@ -49,5 +49,7 @@ public class PecaRequest {
   @Size(max = 500, message = "Observação deve ter no máximo 500 caracteres.")
   private String observacaoInicial;
 
+  private Long fornecedorId;
+
   private Long versao;
 }

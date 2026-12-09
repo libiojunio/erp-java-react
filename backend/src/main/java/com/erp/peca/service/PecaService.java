@@ -5,6 +5,9 @@ import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.fornecedor.domain.Fornecedor;
+import com.erp.fornecedor.repository.FornecedorRepository;
+import com.erp.peca.domain.MotivoBaixaEstoque;
 import com.erp.peca.domain.Peca;
 import com.erp.peca.domain.PecaMovimentacao;
 import com.erp.peca.domain.TipoPeca;
@@ -15,8 +18,10 @@ import com.erp.peca.dto.PecaDadosIniciaisResponse;
 import com.erp.peca.dto.PecaFiltroForm;
 import com.erp.peca.dto.PecaRequest;
 import com.erp.peca.dto.PecaResponse;
+import com.erp.peca.dto.SubtrairEstoquePecaRequest;
 import com.erp.peca.mapper.PecaMapeador;
 import com.erp.peca.mapper.PecaMovimentacaoMapeador;
+import com.erp.peca.repository.MotivoBaixaEstoqueRepository;
 import com.erp.peca.repository.PecaMovimentacaoRepository;
 import com.erp.peca.repository.PecaRepository;
 import com.erp.peca.repository.PecaSpecification;
@@ -50,6 +55,8 @@ public class PecaService {
   private final UnidadeMedidaRepository unidadeMedidaRepository;
   private final PecaMovimentacaoRepository movimentacaoRepository;
   private final VendaItemRepository vendaItemRepository;
+  private final FornecedorRepository fornecedorRepository;
+  private final MotivoBaixaEstoqueRepository motivoBaixaEstoqueRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(PecaFiltroForm filtro, Pageable pageable) {
@@ -136,10 +143,21 @@ public class PecaService {
             .build())
         .collect(Collectors.toList());
 
+    List<OpcaoSelectDto> motivosBaixa = motivoBaixaEstoqueRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
+        .stream()
+        .map(motivo -> OpcaoSelectDto.builder()
+            .id(motivo.getId().intValue())
+            .codigo(String.valueOf(motivo.getId()))
+            .valor(String.valueOf(motivo.getId()))
+            .descricao(motivo.getNome())
+            .build())
+        .collect(Collectors.toList());
+
     return PecaDadosIniciaisResponse.builder()
         .situacoes(situacoes)
         .unidades(unidades)
         .tiposPeca(tiposPeca)
+        .motivosBaixa(motivosBaixa)
         .build();
   }
 
@@ -174,6 +192,10 @@ public class PecaService {
         PecaMovimentacaoMapeador.PRECO_CUSTO_UNITARIO,
         PecaMovimentacaoMapeador.VALOR_TOTAL,
         PecaMovimentacaoMapeador.VENDA_ID,
+        PecaMovimentacaoMapeador.FORNECEDOR_ID,
+        PecaMovimentacaoMapeador.FORNECEDOR_NOME,
+        PecaMovimentacaoMapeador.MOTIVO_BAIXA_ID,
+        PecaMovimentacaoMapeador.MOTIVO_BAIXA_NOME,
         PecaMovimentacaoMapeador.OBSERVACAO,
         PecaMovimentacaoMapeador.DATA_MOVIMENTACAO,
         PecaMovimentacaoMapeador.CRIADO_POR
@@ -217,6 +239,7 @@ public class PecaService {
     salva = pecaRepository.save(salva);
 
     if (quantidadeInicial.compareTo(BigDecimal.ZERO) > 0) {
+      Fornecedor fornecedorInicial = buscarFornecedorAtivo(request.getFornecedorId(), empresaId);
       String obs = normalizarTextoOpcional(request.getObservacaoInicial());
       if (obs == null) {
         obs = "Saldo inicial informado no cadastro da peça";
@@ -229,6 +252,8 @@ public class PecaService {
           BigDecimal.ZERO,
           quantidadeInicial,
           custoInicial,
+          null,
+          fornecedorInicial,
           null,
           obs
       );
@@ -281,6 +306,7 @@ public class PecaService {
       throw new BusinessException("Informe o preço pago unitário.");
     }
 
+    Fornecedor fornecedor = buscarFornecedorAtivo(request.getFornecedorId(), empresaId);
     BigDecimal custoUnitario = request.getPrecoCustoUnitario().setScale(2, RoundingMode.HALF_UP);
     BigDecimal saldoAnterior = valorNaoNegativo(peca.getEstoqueAtual());
     BigDecimal saldoPosterior = saldoAnterior.add(qtdEntrada);
@@ -302,6 +328,51 @@ public class PecaService {
         saldoPosterior,
         custoUnitario,
         null,
+        fornecedor,
+        null,
+        normalizarTextoOpcional(request.getObservacao())
+    );
+
+    return buscarPorId(atualizada.getId());
+  }
+
+  @Transactional
+  public PecaResponse subtrairEstoque(Long id, SubtrairEstoquePecaRequest request) {
+    Long empresaId = obterEmpresaAtivaId();
+    Peca peca = pecaRepository.findByIdAndEmpresaIdComLock(id, empresaId)
+        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+
+    BigDecimal qtdSaida = request.getQuantidade();
+    if (qtdSaida == null || qtdSaida.compareTo(BigDecimal.ZERO) <= 0) {
+      throw new BusinessException("A quantidade subtraída do estoque deve ser maior que zero.");
+    }
+
+    MotivoBaixaEstoque motivo = buscarMotivoBaixaAtivo(request.getMotivoBaixaId());
+
+    BigDecimal saldoAnterior = valorNaoNegativo(peca.getEstoqueAtual());
+    if (saldoAnterior.compareTo(qtdSaida) < 0) {
+      throw new BusinessException(
+          "Estoque insuficiente para a baixa solicitada. Disponível: "
+              + saldoAnterior.stripTrailingZeros().toPlainString()
+              + ", solicitado: " + qtdSaida.stripTrailingZeros().toPlainString() + "."
+      );
+    }
+
+    BigDecimal saldoPosterior = saldoAnterior.subtract(qtdSaida);
+    peca.setEstoqueAtual(saldoPosterior);
+    Peca atualizada = pecaRepository.save(peca);
+
+    registrarMovimentacao(
+        atualizada,
+        empresaId,
+        TipoMovimentacaoPecaEnum.BAIXA_MANUAL,
+        qtdSaida,
+        saldoAnterior,
+        saldoPosterior,
+        valorNaoNegativo(peca.getUltimoCusto()),
+        null,
+        null,
+        motivo,
         normalizarTextoOpcional(request.getObservacao())
     );
 
@@ -335,6 +406,8 @@ public class PecaService {
         saldoPosterior,
         custoUnitario,
         vendaId,
+        null,
+        null,
         "Baixa automática pela venda #" + vendaId
     );
   }
@@ -358,6 +431,8 @@ public class PecaService {
         saldoPosterior,
         custoUnitario,
         vendaId,
+        null,
+        null,
         "Estorno automático por cancelamento da venda #" + vendaId
     );
   }
@@ -410,6 +485,8 @@ public class PecaService {
       BigDecimal saldoPosterior,
       BigDecimal precoCustoUnitario,
       Long vendaId,
+      Fornecedor fornecedor,
+      MotivoBaixaEstoque motivoBaixa,
       String observacao) {
 
     BigDecimal custoEfetivo = valorNaoNegativo(precoCustoUnitario).setScale(2, RoundingMode.HALF_UP);
@@ -425,11 +502,37 @@ public class PecaService {
         .precoCustoUnitario(custoEfetivo)
         .valorTotal(valorTotal)
         .vendaId(vendaId)
+        .fornecedor(fornecedor)
+        .motivoBaixa(motivoBaixa)
         .observacao(observacao)
         .dataMovimentacao(LocalDateTime.now())
         .build();
 
     movimentacaoRepository.save(movimentacao);
+  }
+
+  private Fornecedor buscarFornecedorAtivo(Long fornecedorId, Long empresaId) {
+    if (fornecedorId == null) {
+      return null;
+    }
+    Fornecedor fornecedor = fornecedorRepository.findByIdAndEmpresaId(fornecedorId, empresaId)
+        .orElseThrow(() -> new BusinessException("Fornecedor não encontrado com ID: " + fornecedorId));
+    if (!SituacaoRegistroEnum.ATIVO.equals(fornecedor.getSituacao())) {
+      throw new BusinessException("O fornecedor selecionado está inativo.");
+    }
+    return fornecedor;
+  }
+
+  private MotivoBaixaEstoque buscarMotivoBaixaAtivo(Long motivoBaixaId) {
+    if (motivoBaixaId == null) {
+      throw new BusinessException("Motivo da baixa de estoque é obrigatório.");
+    }
+    MotivoBaixaEstoque motivo = motivoBaixaEstoqueRepository.findById(motivoBaixaId)
+        .orElseThrow(() -> new BusinessException("Motivo de baixa de estoque não encontrado com ID: " + motivoBaixaId));
+    if (!SituacaoRegistroEnum.ATIVO.equals(motivo.getSituacao())) {
+      throw new BusinessException("O motivo de baixa selecionado está inativo.");
+    }
+    return motivo;
   }
 
   private TipoPeca buscarTipoPeca(Long tipoPecaId) {

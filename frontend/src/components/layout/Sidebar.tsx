@@ -22,6 +22,8 @@ import BuildIcon from '@mui/icons-material/Build';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import StraightenIcon from '@mui/icons-material/Straighten';
+import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import RemoveShoppingCartIcon from '@mui/icons-material/RemoveShoppingCart';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
@@ -66,10 +68,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     location.pathname.startsWith('/modelos') ||
     location.pathname.startsWith('/cores');
 
+  const rotaPertenceAoModuloFornecedores = location.pathname.startsWith('/fornecedores');
+
   const rotaPertenceAoModuloPecas =
     location.pathname.startsWith('/pecas') ||
     location.pathname.startsWith('/tipos-peca') ||
-    location.pathname.startsWith('/unidades-medida');
+    location.pathname.startsWith('/unidades-medida') ||
+    location.pathname.startsWith('/motivos-baixa-estoque');
 
   const rotaPertenceAoModuloVendas =
     location.pathname.startsWith('/vendas') ||
@@ -82,6 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   const [gruposAbertos, setGruposAbertos] = useState<Record<string, boolean>>({
     Clientes: rotaPertenceAoModuloClientes,
     Veículos: rotaPertenceAoModuloVeiculos,
+    Fornecedores: rotaPertenceAoModuloFornecedores,
     Peças: rotaPertenceAoModuloPecas,
     Vendas: rotaPertenceAoModuloVendas,
     Sistema: rotaPertenceAoModuloSistema,
@@ -98,6 +104,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       setGruposAbertos((prev) => ({ ...prev, Veículos: true }));
     }
   }, [rotaPertenceAoModuloVeiculos]);
+
+  useEffect(() => {
+    if (rotaPertenceAoModuloFornecedores) {
+      setGruposAbertos((prev) => ({ ...prev, Fornecedores: true }));
+    }
+  }, [rotaPertenceAoModuloFornecedores]);
 
   useEffect(() => {
     if (rotaPertenceAoModuloPecas) {
@@ -147,11 +159,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       ],
     },
     {
+      text: 'Fornecedores',
+      icon: <LocalShippingIcon />,
+      submenus: [
+        { text: 'Cadastro de fornecedores', icon: <LocalShippingIcon fontSize="small" />, path: '/fornecedores' },
+      ],
+    },
+    {
       text: 'Peças',
       icon: <BuildIcon />,
       submenus: [
         { text: 'Cadastro de tipos de peças', icon: <CategoryIcon fontSize="small" />, path: '/tipos-peca' },
         { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida' },
+        { text: 'Cadastro de motivos de baixa', icon: <RemoveShoppingCartIcon fontSize="small" />, path: '/motivos-baixa-estoque' },
         { text: 'Cadastro de peças', icon: <BuildIcon fontSize="small" />, path: '/pecas' },
       ],
     },

@@ -18,6 +18,7 @@ export * from './CampoMarcaModelo';
 export * from './CampoCor';
 export * from './CampoAno';
 export * from './CampoCliente';
+export * from './CampoFornecedor';
 export * from './CampoVeiculo';
 export * from './CampoPeca';
 export * from './CardClientesVinculados';

@@ -30,6 +30,10 @@ if (!window.name) {
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_TIPOS_PECA);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_UNIDADES_MEDIDA);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_UNIDADES_MEDIDA);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_MOTIVOS_BAIXA_ESTOQUE);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_MOTIVOS_BAIXA_ESTOQUE);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_FORNECEDORES);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_FORNECEDORES);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_PECAS);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_PECAS);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_MOVIMENTACOES_PECA);

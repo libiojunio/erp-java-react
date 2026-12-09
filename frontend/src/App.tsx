@@ -20,6 +20,10 @@ import { TiposPecaPage } from './pages/TiposPecaPage';
 import { TipoPecaDetalhesPage } from './pages/TipoPecaDetalhesPage';
 import { UnidadesMedidaPage } from './pages/UnidadesMedidaPage';
 import { UnidadeMedidaDetalhesPage } from './pages/UnidadeMedidaDetalhesPage';
+import { MotivosBaixaEstoquePage } from './pages/MotivosBaixaEstoquePage';
+import { MotivoBaixaEstoqueDetalhesPage } from './pages/MotivoBaixaEstoqueDetalhesPage';
+import { FornecedoresPage } from './pages/FornecedoresPage';
+import { FornecedorDetalhesPage } from './pages/FornecedorDetalhesPage';
 import { PecasPage } from './pages/PecasPage';
 import { PecaDetalhesPage } from './pages/PecaDetalhesPage';
 import { FormasPagamentoPage } from './pages/FormasPagamentoPage';
@@ -82,6 +86,12 @@ export const App: React.FC = () => {
         <Route path="cores/visualizar/:id" element={<CorDetalhesPage />} />
         <Route path="cores/editar/:id" element={<CorDetalhesPage />} />
 
+        {/* Rotas de Fornecedores */}
+        <Route path="fornecedores" element={<FornecedoresPage />} />
+        <Route path="fornecedores/novo" element={<FornecedorDetalhesPage />} />
+        <Route path="fornecedores/visualizar/:id" element={<FornecedorDetalhesPage />} />
+        <Route path="fornecedores/editar/:id" element={<FornecedorDetalhesPage />} />
+
         {/* Rotas de Peças e Tipos de Peça */}
         <Route path="pecas" element={<PecasPage />} />
         <Route path="pecas/novo" element={<PecaDetalhesPage />} />
@@ -97,6 +107,11 @@ export const App: React.FC = () => {
         <Route path="unidades-medida/novo" element={<UnidadeMedidaDetalhesPage />} />
         <Route path="unidades-medida/visualizar/:id" element={<UnidadeMedidaDetalhesPage />} />
         <Route path="unidades-medida/editar/:id" element={<UnidadeMedidaDetalhesPage />} />
+
+        <Route path="motivos-baixa-estoque" element={<MotivosBaixaEstoquePage />} />
+        <Route path="motivos-baixa-estoque/novo" element={<MotivoBaixaEstoqueDetalhesPage />} />
+        <Route path="motivos-baixa-estoque/visualizar/:id" element={<MotivoBaixaEstoqueDetalhesPage />} />
+        <Route path="motivos-baixa-estoque/editar/:id" element={<MotivoBaixaEstoqueDetalhesPage />} />
 
         {/* Rotas de Vendas e Formas de Pagamento */}
         <Route path="vendas" element={<VendasPage />} />

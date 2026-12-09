@@ -8,6 +8,7 @@ import com.erp.peca.dto.PecaDadosIniciaisResponse;
 import com.erp.peca.dto.PecaFiltroForm;
 import com.erp.peca.dto.PecaRequest;
 import com.erp.peca.dto.PecaResponse;
+import com.erp.peca.dto.SubtrairEstoquePecaRequest;
 import com.erp.peca.service.PecaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -93,6 +94,15 @@ public class PecaController {
       @Valid @RequestBody AdicionarEstoquePecaRequest request) {
     PecaResponse atualizada = pecaService.adicionarEstoque(id, request);
     return ResponseEntity.ok(ApiResponse.sucesso("Estoque adicionado com sucesso!", atualizada));
+  }
+
+  @PostMapping("/{id}/estoque/subtrair")
+  @Operation(summary = "Subtrai quantidade do estoque da peça registrando o motivo no histórico")
+  public ResponseEntity<ApiResponse<PecaResponse>> subtrairEstoque(
+      @PathVariable Long id,
+      @Valid @RequestBody SubtrairEstoquePecaRequest request) {
+    PecaResponse atualizada = pecaService.subtrairEstoque(id, request);
+    return ResponseEntity.ok(ApiResponse.sucesso("Baixa de estoque registrada com sucesso!", atualizada));
   }
 
   @PatchMapping("/{id}/situacao")

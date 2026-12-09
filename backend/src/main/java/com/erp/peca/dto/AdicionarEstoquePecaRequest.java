@@ -29,6 +29,8 @@ public class AdicionarEstoquePecaRequest {
   @DecimalMin(value = "0.0", message = "Novo preço de venda não pode ser negativo.")
   private BigDecimal novoPrecoVenda;
 
+  private Long fornecedorId;
+
   @Size(max = 500, message = "Observação deve ter no máximo 500 caracteres.")
   private String observacao;
 }

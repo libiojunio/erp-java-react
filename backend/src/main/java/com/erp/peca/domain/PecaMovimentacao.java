@@ -1,6 +1,7 @@
 package com.erp.peca.domain;
 
 import com.erp.comum.audit.AuditableEntity;
+import com.erp.fornecedor.domain.Fornecedor;
 import com.erp.peca.domain.enums.TipoMovimentacaoPecaEnum;
 import jakarta.persistence.*;
 import lombok.*;
@@ -51,6 +52,14 @@ public class PecaMovimentacao extends AuditableEntity {
 
   @Column(name = "venda_id")
   private Long vendaId;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "fornecedor_id")
+  private Fornecedor fornecedor;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "motivo_baixa_id")
+  private MotivoBaixaEstoque motivoBaixa;
 
   @Column(length = 500)
   private String observacao;

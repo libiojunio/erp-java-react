@@ -42,9 +42,12 @@ import {
 } from '../components/form';
 import { SituacaoEnum } from '../enums/SituacaoEnum';
 import { TipoMovimentacaoPecaEnum } from '../enums/TipoMovimentacaoPecaEnum';
+import RemoveShoppingCartIcon from '@mui/icons-material/RemoveShoppingCart';
+import { CampoFornecedor } from '../components/form/CampoFornecedor';
+import { buscarMotivosBaixaPorTermo } from '../services/pecaService';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import { STORAGE_KEYS } from '../constants/textos';
-import { PecaDadosIniciais, PecaForm, PecaMovimentacaoItem } from '../types/peca';
+import { PecaDadosIniciais, PecaForm, PecaMovimentacaoItem, TipoPecaItem } from '../types/peca';
 import {
   clonarObjeto,
   formatarDataHoraBr,
@@ -64,6 +67,7 @@ const formVazio: PecaForm = {
   precoVenda: '',
   quantidadeInicial: '0',
   precoCustoInicial: '',
+  fornecedorId: '',
   observacaoInicial: '',
 };
 
@@ -92,8 +96,19 @@ export const PecaDetalhesPage: React.FC = () => {
   const [qtdEntrada, setQtdEntrada] = useState('');
   const [custoPagoEntrada, setCustoPagoEntrada] = useState('');
   const [novoPrecoVendaEntrada, setNovoPrecoVendaEntrada] = useState('');
+  const [fornecedorEntradaId, setFornecedorEntradaId] = useState('');
   const [obsEntrada, setObsEntrada] = useState('');
   const [erroEntrada, setErroEntrada] = useState<string | null>(null);
+
+  const [modalSubtrairOpen, setModalSubtrairOpen] = useState(false);
+  const [qtdSaida, setQtdSaida] = useState('');
+  const [motivoBaixaId, setMotivoBaixaId] = useState('');
+  const [obsSaida, setObsSaida] = useState('');
+  const [erroSaida, setErroSaida] = useState<string | null>(null);
+  const [termoBuscaMotivo, setTermoBuscaMotivo] = useState('');
+  const [motivosBuscados, setMotivosBuscados] = useState<TipoPecaItem[]>([]);
+  const [carregandoMotivos, setCarregandoMotivos] = useState(false);
+
   const [recarregarMovChave, setRecarregarMovChave] = useState(0);
 
   const [snackbar, setSnackbar] = useState<{
@@ -159,6 +174,7 @@ export const PecaDetalhesPage: React.FC = () => {
           : '0',
         quantidadeInicial: '0',
         precoCustoInicial: '',
+        fornecedorId: '',
         observacaoInicial: '',
         versao: pecaCarregada.versao,
       };
@@ -212,6 +228,7 @@ export const PecaDetalhesPage: React.FC = () => {
       if (isNovo && qtdInicialNum > 0) {
         payload.quantidadeInicial = qtdInicialNum;
         payload.precoCustoInicial = Number(formData.precoCustoInicial || 0);
+        payload.fornecedorId = formData.fornecedorId ? Number(formData.fornecedorId) : null;
         payload.observacaoInicial = formData.observacaoInicial.trim() || null;
       }
 
@@ -246,6 +263,7 @@ export const PecaDetalhesPage: React.FC = () => {
       const payload: Record<string, any> = {
         quantidade: Number(qtdEntrada),
         precoCustoUnitario: Number(custoPagoEntrada),
+        fornecedorId: fornecedorEntradaId ? Number(fornecedorEntradaId) : null,
         observacao: obsEntrada.trim() || null,
       };
       if (novoPrecoVendaEntrada.trim() !== '') {
@@ -268,6 +286,84 @@ export const PecaDetalhesPage: React.FC = () => {
     },
     onError: (err: any) => {
       setErroEntrada(obterMensagemErroApi(err, 'Erro ao registrar entrada de estoque.'));
+    },
+  });
+
+  useEffect(() => {
+    const termo = termoBuscaMotivo.trim();
+    if (!termo) {
+      setMotivosBuscados([]);
+      setCarregandoMotivos(false);
+      return;
+    }
+
+    let ativo = true;
+    setCarregandoMotivos(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const lista = await buscarMotivosBaixaPorTermo(termo, 50);
+        if (ativo) {
+          setMotivosBuscados(lista);
+        }
+      } catch {
+        if (ativo) {
+          setMotivosBuscados([]);
+        }
+      } finally {
+        if (ativo) {
+          setCarregandoMotivos(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      ativo = false;
+      window.clearTimeout(timer);
+    };
+  }, [termoBuscaMotivo]);
+
+  const opcoesMotivoBaixa = useMemo(() => {
+    const iniciais = dadosIniciais?.motivosBaixa || [];
+    if (termoBuscaMotivo.trim()) {
+      const lista = motivosBuscados.map((m) => ({
+        valor: String(m.id),
+        descricao: m.nome,
+      }));
+      if (motivoBaixaId && !lista.some((item) => item.valor === String(motivoBaixaId))) {
+        const selecionado = iniciais.find((item) => item.valor === String(motivoBaixaId));
+        if (selecionado) {
+          lista.unshift({ valor: selecionado.valor, descricao: selecionado.descricao });
+        }
+      }
+      return lista;
+    }
+    return iniciais;
+  }, [dadosIniciais?.motivosBaixa, motivosBuscados, termoBuscaMotivo, motivoBaixaId]);
+
+  const subtrairEstoqueMutation = useMutation({
+    mutationFn: async () => {
+      const payload = {
+        quantidade: Number(qtdSaida),
+        motivoBaixaId: Number(motivoBaixaId),
+        observacao: obsSaida.trim() || null,
+      };
+      const res = await api.post(`/pecas/${id}/estoque/subtrair`, payload);
+      return res.data;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['peca', id] });
+      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      setModalSubtrairOpen(false);
+      setRecarregarMovChave((prev) => prev + 1);
+      refetchPeca();
+      setSnackbar({
+        open: true,
+        message: data.mensagem || 'Baixa de estoque registrada com sucesso!',
+        severity: SeveridadeAlertaEnum.SUCCESS,
+      });
+    },
+    onError: (err: any) => {
+      setErroSaida(obterMensagemErroApi(err, 'Erro ao registrar baixa de estoque.'));
     },
   });
 
@@ -306,9 +402,19 @@ export const PecaDetalhesPage: React.FC = () => {
     setQtdEntrada('');
     setCustoPagoEntrada(ultimoCusto > 0 ? String(ultimoCusto) : '');
     setNovoPrecoVendaEntrada(formData.precoVenda || '');
+    setFornecedorEntradaId('');
     setObsEntrada('');
     setErroEntrada(null);
     setModalEstoqueOpen(true);
+  };
+
+  const abrirModalSubtrairEstoque = () => {
+    setQtdSaida('');
+    setMotivoBaixaId('');
+    setObsSaida('');
+    setTermoBuscaMotivo('');
+    setErroSaida(null);
+    setModalSubtrairOpen(true);
   };
 
   if (carregando) {
@@ -378,11 +484,13 @@ export const PecaDetalhesPage: React.FC = () => {
       flex: 1,
       minWidth: 110,
       renderCell: (params) => {
-        let cor: 'success' | 'warning' | 'info' = 'info';
+        let cor: 'success' | 'warning' | 'error' | 'info' = 'info';
         if (params.row.tipo === TipoMovimentacaoPecaEnum.ENTRADA) {
           cor = 'success';
         } else if (params.row.tipo === TipoMovimentacaoPecaEnum.SAIDA_VENDA) {
           cor = 'warning';
+        } else if (params.row.tipo === TipoMovimentacaoPecaEnum.BAIXA_MANUAL) {
+          cor = 'error';
         }
         return (
           <Chip
@@ -402,7 +510,10 @@ export const PecaDetalhesPage: React.FC = () => {
       minWidth: 65,
       align: 'center',
       valueGetter: (_, row) => {
-        const sinal = row.tipo === TipoMovimentacaoPecaEnum.SAIDA_VENDA ? '-' : '+';
+        const ehSaida =
+          row.tipo === TipoMovimentacaoPecaEnum.SAIDA_VENDA ||
+          row.tipo === TipoMovimentacaoPecaEnum.BAIXA_MANUAL;
+        const sinal = ehSaida ? '-' : '+';
         return `${sinal}${formatarQuantidade(row.quantidade)}`;
       },
     }),
@@ -433,22 +544,49 @@ export const PecaDetalhesPage: React.FC = () => {
     }),
     {
       field: 'vendaId',
-      headerName: 'Venda',
-      flex: 0.6,
-      minWidth: 65,
+      headerName: 'Origem / Motivo',
+      flex: 1.3,
+      minWidth: 120,
       align: 'center',
       headerAlign: 'center',
       renderCell: (params) => {
-        if (!params.row.vendaId) {
-          return '-';
+        if (params.row.vendaId) {
+          return (
+            <IdChip
+              id={params.row.vendaId}
+              to={`/vendas/visualizar/${params.row.vendaId}`}
+              tooltip="Clique para visualizar a venda"
+            />
+          );
         }
-        return (
-          <IdChip
-            id={params.row.vendaId}
-            to={`/vendas/visualizar/${params.row.vendaId}`}
-            tooltip="Clique para visualizar a venda"
-          />
-        );
+        if (params.row.motivoBaixaNome) {
+          return (
+            <Chip
+              label={params.row.motivoBaixaNome}
+              size="small"
+              color="error"
+              variant="outlined"
+              sx={{ maxWidth: '100%' }}
+            />
+          );
+        }
+        if (params.row.fornecedorNome) {
+          return (
+            <Chip
+              label={params.row.fornecedorNome}
+              size="small"
+              color="primary"
+              variant="outlined"
+              onClick={() => {
+                if (params.row.fornecedorId) {
+                  navigate(`/fornecedores/visualizar/${params.row.fornecedorId}`);
+                }
+              }}
+              sx={{ maxWidth: '100%', cursor: params.row.fornecedorId ? 'pointer' : 'default' }}
+            />
+          );
+        }
+        return '-';
       },
     },
     criarColunaTexto<PecaMovimentacaoItem>({
@@ -492,6 +630,15 @@ export const PecaDetalhesPage: React.FC = () => {
         acoes={
           <>
             <Render podeExibir={!isNovo}>
+              <Button
+                variant="contained"
+                color="error"
+                startIcon={<RemoveShoppingCartIcon />}
+                disabled={estoqueAtual <= 0}
+                onClick={abrirModalSubtrairEstoque}
+              >
+                Subtrair Estoque
+              </Button>
               <Button
                 variant="contained"
                 color="success"
@@ -654,7 +801,7 @@ export const PecaDetalhesPage: React.FC = () => {
                     />
                     <CardContent sx={{ pt: 2 }}>
                       <Grid container spacing={2}>
-                        <Grid size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
                           <CampoTexto
                             size="small"
                             type="number"
@@ -664,7 +811,7 @@ export const PecaDetalhesPage: React.FC = () => {
                             onChange={(val) => setFormData((prev) => ({ ...prev, quantidadeInicial: val }))}
                           />
                         </Grid>
-                        <Grid size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
                           <CampoMonetario
                             size="small"
                             required={precisaCustoInicial}
@@ -673,10 +820,18 @@ export const PecaDetalhesPage: React.FC = () => {
                             onChange={(val) => setFormData((prev) => ({ ...prev, precoCustoInicial: val }))}
                           />
                         </Grid>
-                        <Grid size={{ xs: 12, sm: 4 }}>
+                        <Grid size={{ xs: 12, sm: 6 }}>
+                          <CampoFornecedor
+                            size="small"
+                            label="Fornecedor (Opcional)"
+                            valor={formData.fornecedorId}
+                            onChange={(val) => setFormData((prev) => ({ ...prev, fornecedorId: val }))}
+                          />
+                        </Grid>
+                        <Grid size={{ xs: 12, sm: 6 }}>
                           <CampoTexto
                             size="small"
-                            label="Observação / Fornecedor"
+                            label="Observação / Nota Fiscal"
                             valor={formData.observacaoInicial}
                             maxLength={LIMITES_CAMPOS.OBSERVACAO_ESTOQUE}
                             onChange={(val) => setFormData((prev) => ({ ...prev, observacaoInicial: val }))}
@@ -703,14 +858,25 @@ export const PecaDetalhesPage: React.FC = () => {
                     valor={formatarMoeda(ultimoCusto)}
                   />
                 </Box>
-                <Button
-                  variant="contained"
-                  color="success"
-                  startIcon={<AddShoppingCartIcon />}
-                  onClick={abrirModalEntradaEstoque}
-                >
-                  Adicionar Estoque
-                </Button>
+                <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+                  <Button
+                    variant="contained"
+                    color="error"
+                    startIcon={<RemoveShoppingCartIcon />}
+                    disabled={estoqueAtual <= 0}
+                    onClick={abrirModalSubtrairEstoque}
+                  >
+                    Subtrair Estoque
+                  </Button>
+                  <Button
+                    variant="contained"
+                    color="success"
+                    startIcon={<AddShoppingCartIcon />}
+                    onClick={abrirModalEntradaEstoque}
+                  >
+                    Adicionar Estoque
+                  </Button>
+                </Box>
               </Box>
 
               <AppDataTable
@@ -777,9 +943,17 @@ export const PecaDetalhesPage: React.FC = () => {
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
+              <CampoFornecedor
+                size="small"
+                label="Fornecedor (Opcional)"
+                valor={fornecedorEntradaId}
+                onChange={setFornecedorEntradaId}
+              />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
               <CampoTextoMultilinha
                 size="small"
-                label="Observação / Fornecedor / Nota Fiscal"
+                label="Observação / Nota Fiscal"
                 valor={obsEntrada}
                 maxLength={LIMITES_CAMPOS.OBSERVACAO_ESTOQUE}
                 rows={2}
@@ -811,6 +985,95 @@ export const PecaDetalhesPage: React.FC = () => {
             }}
           >
             Confirmar Entrada
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={modalSubtrairOpen}
+        onClose={() => !subtrairEstoqueMutation.isPending && setModalSubtrairOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Subtrair Estoque (Baixa Manual)</DialogTitle>
+        <DialogContent dividers>
+          <Render podeExibir={erroSaida}>
+            <Alerta
+              severity={SeveridadeAlertaEnum.ERROR}
+              onClose={() => setErroSaida(null)}
+            >
+              {erroSaida}
+            </Alerta>
+          </Render>
+
+          <Grid container spacing={2} sx={{ mt: 0.5 }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CampoTexto
+                autoFocus
+                required
+                size="small"
+                type="number"
+                label={unidadeNomeAtual ? `Quantidade a Subtrair (${unidadeNomeAtual})` : 'Quantidade a Subtrair'}
+                valor={qtdSaida}
+                slotProps={{ htmlInput: { min: 0.001, max: estoqueAtual, step: '1' } }}
+                helperText={`Disponível em estoque: ${formatarQuantidade(estoqueAtual)}`}
+                onChange={setQtdSaida}
+              />
+            </Grid>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <CampoSelect
+                required
+                size="small"
+                label="Motivo da Baixa"
+                valor={motivoBaixaId}
+                opcoes={opcoesMotivoBaixa}
+                onChange={setMotivoBaixaId}
+                sempreExibirBusca
+                filtrarLocalmente={false}
+                placeholderBusca="Buscar motivo de baixa..."
+                onTermoBuscaChange={setTermoBuscaMotivo}
+                carregando={carregandoMotivos}
+                textoCarregando="Buscando motivos..."
+                rotaPesquisa="/motivos-baixa-estoque"
+                textoLinkPesquisa="Abrir motivos de baixa"
+                tooltipLinkPesquisa="Abrir tela de cadastro de motivos de baixa"
+              />
+            </Grid>
+            <Grid size={{ xs: 12 }}>
+              <CampoTextoMultilinha
+                size="small"
+                label="Observação (Opcional)"
+                valor={obsSaida}
+                maxLength={LIMITES_CAMPOS.OBSERVACAO_ESTOQUE}
+                rows={2}
+                onChange={setObsSaida}
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={() => setModalSubtrairOpen(false)}
+            disabled={subtrairEstoqueMutation.isPending}
+          >
+            Cancelar
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            disabled={
+              subtrairEstoqueMutation.isPending ||
+              !qtdSaida ||
+              Number(qtdSaida) <= 0 ||
+              Number(qtdSaida) > estoqueAtual ||
+              !motivoBaixaId
+            }
+            onClick={() => {
+              setErroSaida(null);
+              subtrairEstoqueMutation.mutate();
+            }}
+          >
+            Confirmar Baixa
           </Button>
         </DialogActions>
       </Dialog>

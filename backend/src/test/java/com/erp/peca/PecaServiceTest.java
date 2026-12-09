@@ -3,6 +3,8 @@ package com.erp.peca;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.fornecedor.repository.FornecedorRepository;
+import com.erp.peca.domain.MotivoBaixaEstoque;
 import com.erp.peca.domain.Peca;
 import com.erp.peca.domain.PecaMovimentacao;
 import com.erp.peca.domain.TipoPeca;
@@ -11,6 +13,8 @@ import com.erp.peca.domain.enums.TipoMovimentacaoPecaEnum;
 import com.erp.peca.dto.AdicionarEstoquePecaRequest;
 import com.erp.peca.dto.PecaRequest;
 import com.erp.peca.dto.PecaResponse;
+import com.erp.peca.dto.SubtrairEstoquePecaRequest;
+import com.erp.peca.repository.MotivoBaixaEstoqueRepository;
 import com.erp.peca.repository.PecaMovimentacaoRepository;
 import com.erp.peca.repository.PecaRepository;
 import com.erp.peca.repository.TipoPecaRepository;
@@ -51,6 +55,12 @@ class PecaServiceTest {
 
   @Mock
   private VendaItemRepository vendaItemRepository;
+
+  @Mock
+  private FornecedorRepository fornecedorRepository;
+
+  @Mock
+  private MotivoBaixaEstoqueRepository motivoBaixaEstoqueRepository;
 
   @InjectMocks
   private PecaService pecaService;
@@ -164,5 +174,50 @@ class PecaServiceTest {
     assertThrows(BusinessException.class, () ->
         pecaService.registrarSaidaVenda(5L, new BigDecimal("5"), new BigDecimal("20.00"), 99L, 1L)
     );
+  }
+
+  @Test
+  @DisplayName("Deve registrar subtração manual de estoque com motivo de baixa")
+  void deveSubtrairEstoqueComMotivoBaixa() {
+    Peca peca = Peca.builder()
+        .id(5L)
+        .empresaId(1L)
+        .tipoPeca(tipoPeca)
+        .unidadeMedida(unidadeMedida)
+        .codigo("PEC-00005")
+        .nome("Filtro de Óleo")
+        .estoqueAtual(new BigDecimal("10"))
+        .estoqueMinimo(new BigDecimal("2"))
+        .ultimoCusto(new BigDecimal("18.00"))
+        .precoVenda(new BigDecimal("35.00"))
+        .situacao(SituacaoRegistroEnum.ATIVO)
+        .build();
+
+    MotivoBaixaEstoque motivo = MotivoBaixaEstoque.builder()
+        .id(1L)
+        .nome("Item estragado / danificado")
+        .situacao(SituacaoRegistroEnum.ATIVO)
+        .build();
+
+    when(pecaRepository.findByIdAndEmpresaIdComLock(5L, 1L)).thenReturn(Optional.of(peca));
+    when(motivoBaixaEstoqueRepository.findById(1L)).thenReturn(Optional.of(motivo));
+    when(pecaRepository.save(any(Peca.class))).thenAnswer(inv -> inv.getArgument(0));
+    when(pecaRepository.findWithDetailsByIdAndEmpresaId(5L, 1L)).thenReturn(Optional.of(peca));
+
+    SubtrairEstoquePecaRequest req = SubtrairEstoquePecaRequest.builder()
+        .quantidade(new BigDecimal("3"))
+        .motivoBaixaId(1L)
+        .observacao("Embalagem violada")
+        .build();
+
+    PecaResponse response = pecaService.subtrairEstoque(5L, req);
+
+    assertEquals(new BigDecimal("7"), response.getEstoqueAtual());
+    ArgumentCaptor<PecaMovimentacao> movCaptor = ArgumentCaptor.forClass(PecaMovimentacao.class);
+    verify(movimentacaoRepository).save(movCaptor.capture());
+    assertEquals(TipoMovimentacaoPecaEnum.BAIXA_MANUAL, movCaptor.getValue().getTipo());
+    assertEquals(new BigDecimal("10"), movCaptor.getValue().getSaldoAnterior());
+    assertEquals(new BigDecimal("7"), movCaptor.getValue().getSaldoPosterior());
+    assertEquals(motivo, movCaptor.getValue().getMotivoBaixa());
   }
 }

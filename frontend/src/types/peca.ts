@@ -28,6 +28,7 @@ export interface PecaDadosIniciais {
   situacoes: { id?: number; codigo: string; valor: string; descricao: string }[];
   unidades: { id?: number; codigo: string; valor: string; descricao: string }[];
   tiposPeca: { id?: number; codigo: string; valor: string; descricao: string }[];
+  motivosBaixa: { id?: number; codigo: string; valor: string; descricao: string }[];
 }
 
 export interface PecaMovimentacaoItem {
@@ -41,6 +42,10 @@ export interface PecaMovimentacaoItem {
   precoCustoUnitario: number;
   valorTotal: number;
   vendaId?: number | null;
+  fornecedorId?: number | null;
+  fornecedorNome?: string | null;
+  motivoBaixaId?: number | null;
+  motivoBaixaNome?: string | null;
   observacao?: string | null;
   dataMovimentacao: string;
   criadoPor?: string;
@@ -56,6 +61,7 @@ export interface PecaForm {
   precoVenda: string;
   quantidadeInicial: string;
   precoCustoInicial: string;
+  fornecedorId: string;
   observacaoInicial: string;
   versao?: number;
 }
