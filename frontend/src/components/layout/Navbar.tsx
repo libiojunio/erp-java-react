@@ -15,6 +15,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../../context/AuthContext';
 import { ActiveCompanySelector } from '../common/ActiveCompanySelector';
 import { Render } from '../common/Render';
+import logoDelta from '../../imagens/logo/logo_delta.png';
 
 interface NavbarProps {
   onToggleSidebar: () => void;
@@ -79,7 +80,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                   onClick={handleMenu}
                   color="inherit"
                 >
-                  <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main', fontSize: 14 }}>
+                  <Avatar
+                    src={logoDelta}
+                    alt={usuario!.nome}
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      bgcolor: '#313297',
+                      '& img': {
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        transform: 'scale(0.84)',
+                      },
+                    }}
+                  >
                     {usuario!.nome.charAt(0)}
                   </Avatar>
                 </IconButton>
