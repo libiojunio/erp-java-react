@@ -44,6 +44,10 @@ public class Venda extends AuditableEntity {
   @Column(name = "data_venda", nullable = false)
   private LocalDate dataVenda;
 
+  @Column(name = "quantidade_parcelas", nullable = false, columnDefinition = "NUMBER(3)")
+  @Builder.Default
+  private Integer quantidadeParcelas = 1;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 20)
   @Builder.Default

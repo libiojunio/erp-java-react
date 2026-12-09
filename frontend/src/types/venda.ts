@@ -35,6 +35,8 @@ export interface VendaListagemItem {
   dataVenda: string;
   formaPagamentoId?: number;
   formaPagamentoNome?: string | null;
+  quantidadeParcelas?: number;
+  pagamentoParcelamentoResumo?: string | null;
   status: string;
   statusDescricao?: string;
   quantidadeItens: number;
@@ -56,6 +58,9 @@ export interface VendaDetalhe {
   dataVenda: string;
   formaPagamentoId: number;
   formaPagamentoNome?: string | null;
+  formaPagamentoPermiteParcelamento?: boolean;
+  formaPagamentoMaximoParcelas?: number;
+  quantidadeParcelas?: number;
   status: string;
   statusDescricao?: string;
   valorSubtotal: number;
@@ -66,9 +71,20 @@ export interface VendaDetalhe {
   itens: VendaItemDto[];
 }
 
+export interface FormaPagamentoDetalhe {
+  id: number;
+  nome: string;
+  permiteParcelamento: boolean;
+  maximoParcelas: number;
+  parcelamentoResumo?: string;
+  situacao: string;
+  versao?: number;
+}
+
 export interface VendaDadosIniciais {
   statuses: { id?: number; codigo: string; valor: string; descricao: string }[];
   formasPagamento: { id?: number; codigo: string; valor: string; descricao: string }[];
+  formasPagamentoDetalhes: FormaPagamentoDetalhe[];
 }
 
 export interface VendaForm {
@@ -76,6 +92,7 @@ export interface VendaForm {
   clienteId: string;
   dataVenda: string;
   formaPagamentoId: string;
+  quantidadeParcelas: string;
   valorDesconto: string;
   observacoes: string;
   versao?: number;

@@ -21,6 +21,8 @@ public class VendaMapeador extends AbstractMapeador<Venda> {
   public static final String DATA_VENDA = "dataVenda";
   public static final String FORMA_PAGAMENTO_ID = "formaPagamentoId";
   public static final String FORMA_PAGAMENTO_NOME = "formaPagamentoNome";
+  public static final String QUANTIDADE_PARCELAS = "quantidadeParcelas";
+  public static final String PAGAMENTO_PARCELAMENTO_RESUMO = "pagamentoParcelamentoResumo";
   public static final String STATUS = "status";
   public static final String STATUS_DESCRICAO = "statusDescricao";
   public static final String QUANTIDADE_ITENS = "quantidadeItens";
@@ -51,6 +53,15 @@ public class VendaMapeador extends AbstractMapeador<Venda> {
     add(DATA_VENDA, (contexto, venda) -> venda.getDataVenda());
     add(FORMA_PAGAMENTO_ID, (contexto, venda) -> venda.getFormaPagamento() != null ? venda.getFormaPagamento().getId() : null);
     add(FORMA_PAGAMENTO_NOME, (contexto, venda) -> venda.getFormaPagamento() != null ? venda.getFormaPagamento().getNome() : null);
+    add(QUANTIDADE_PARCELAS, (contexto, venda) -> venda.getQuantidadeParcelas() != null ? venda.getQuantidadeParcelas() : 1);
+    add(PAGAMENTO_PARCELAMENTO_RESUMO, (contexto, venda) -> {
+      String nome = venda.getFormaPagamento() != null ? venda.getFormaPagamento().getNome() : "-";
+      int parcelas = venda.getQuantidadeParcelas() != null ? venda.getQuantidadeParcelas() : 1;
+      if (parcelas > 1) {
+        return nome + " (" + parcelas + "x)";
+      }
+      return nome;
+    });
     add(STATUS, (contexto, venda) -> EnumPersistivelUtils.extrairCodigo(venda.getStatus()));
     add(STATUS_DESCRICAO, (contexto, venda) -> venda.getStatus() != null ? venda.getStatus().getDescricao() : null);
     add(QUANTIDADE_ITENS, (contexto, venda) -> venda.getItens() != null ? venda.getItens().size() : 0);

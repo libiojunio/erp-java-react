@@ -225,4 +225,35 @@ class VendaServiceTest {
     assertEquals("CANCELADA", response.getStatus());
     verify(pecaService).registrarEstornoVenda(100L, new BigDecimal("3"), new BigDecimal("30.00"), 700L, 1L);
   }
+
+  @Test
+  @DisplayName("Deve validar limite máximo de parcelas permitido pela forma de pagamento")
+  void deveValidarMaximoParcelasDaFormaPagamento() {
+    FormaPagamento cartao = FormaPagamento.builder()
+        .id(2L)
+        .nome("Cartão de Crédito")
+        .permiteParcelamento(true)
+        .maximoParcelas(12)
+        .situacao(SituacaoRegistroEnum.ATIVO)
+        .build();
+
+    VendaRequest request = VendaRequest.builder()
+        .veiculoId(50L)
+        .clienteId(10L)
+        .formaPagamentoId(2L)
+        .quantidadeParcelas(15)
+        .dataVenda(LocalDate.now())
+        .itens(List.of(VendaItemRequest.builder()
+            .pecaId(100L)
+            .quantidade(new BigDecimal("1"))
+            .valorUnitario(new BigDecimal("55.00"))
+            .build()))
+        .build();
+
+    when(veiculoRepository.findWithDetailsByIdAndEmpresaId(50L, 1L)).thenReturn(Optional.of(veiculo));
+    when(clienteRepository.findByIdAndEmpresaId(10L, 1L)).thenReturn(Optional.of(clienteVinculado));
+    when(formaPagamentoRepository.findById(2L)).thenReturn(Optional.of(cartao));
+
+    assertThrows(BusinessException.class, () -> vendaService.criar(request));
+  }
 }

@@ -16,4 +16,5 @@ public class VendaDadosIniciaisResponse {
 
   private List<OpcaoSelectDto> statuses;
   private List<OpcaoSelectDto> formasPagamento;
+  private List<FormaPagamentoResponse> formasPagamentoDetalhes;
 }

@@ -40,6 +40,7 @@ import { VendaDadosIniciais, VendaDetalhe, VendaForm, VeiculoBuscaItem } from '.
 import { formatarDocumento } from '../utils/documentos';
 import {
   clonarObjeto,
+  formatarMoeda,
   obterDataAtualIso,
   obterMensagemErroApi,
 } from '../utils/formatadores';
@@ -51,6 +52,7 @@ function criarFormVazio(): VendaForm {
     clienteId: '',
     dataVenda: obterDataAtualIso(),
     formaPagamentoId: '',
+    quantidadeParcelas: '1',
     valorDesconto: '0',
     observacoes: '',
     itens: [],
@@ -137,6 +139,7 @@ export const VendaDetalhesPage: React.FC = () => {
         clienteId: vendaCarregada.clienteId ? String(vendaCarregada.clienteId) : '',
         dataVenda: vendaCarregada.dataVenda ? vendaCarregada.dataVenda.substring(0, 10) : obterDataAtualIso(),
         formaPagamentoId: vendaCarregada.formaPagamentoId ? String(vendaCarregada.formaPagamentoId) : '',
+        quantidadeParcelas: vendaCarregada.quantidadeParcelas ? String(vendaCarregada.quantidadeParcelas) : '1',
         valorDesconto: vendaCarregada.valorDesconto !== undefined && vendaCarregada.valorDesconto !== null
           ? String(vendaCarregada.valorDesconto)
           : '0',
@@ -231,9 +234,47 @@ export const VendaDetalhesPage: React.FC = () => {
     return JSON.stringify(formData) !== JSON.stringify(initialFormData);
   }, [formData, initialFormData]);
 
+  const formaPagamentoSelecionada = useMemo(() => {
+    if (!formData.formaPagamentoId) {
+      return null;
+    }
+    const detalhe = dadosIniciais?.formasPagamentoDetalhes?.find(
+      (f) => String(f.id) === String(formData.formaPagamentoId),
+    );
+    if (detalhe) {
+      return detalhe;
+    }
+    if (vendaCarregada && String(vendaCarregada.formaPagamentoId) === String(formData.formaPagamentoId)) {
+      return {
+        id: vendaCarregada.formaPagamentoId,
+        nome: vendaCarregada.formaPagamentoNome || '',
+        permiteParcelamento: Boolean(vendaCarregada.formaPagamentoPermiteParcelamento),
+        maximoParcelas: vendaCarregada.formaPagamentoMaximoParcelas || 24,
+        situacao: 'ATIVO',
+      };
+    }
+    return null;
+  }, [formData.formaPagamentoId, dadosIniciais?.formasPagamentoDetalhes, vendaCarregada]);
+
+  const permiteParcelamento = Boolean(formaPagamentoSelecionada?.permiteParcelamento);
+  const maximoParcelasPermitido = Math.min(24, Math.max(1, formaPagamentoSelecionada?.maximoParcelas || 24));
+
   const subtotalItens = formData.itens.reduce((acc, item) => acc + Number(item.valorSubtotal || 0), 0);
   const descontoNum = Number(formData.valorDesconto || 0);
   const descontoInvalido = Number.isNaN(descontoNum) || descontoNum < 0 || descontoNum > subtotalItens;
+  const totalLiquidoVenda = Math.max(0, subtotalItens - (Number.isNaN(descontoNum) ? 0 : descontoNum));
+
+  const opcoesParcelas = useMemo<OpcaoCampoSelect[]>(() => {
+    return Array.from({ length: maximoParcelasPermitido }, (_, idx) => {
+      const qtd = idx + 1;
+      const valorParcela = totalLiquidoVenda / qtd;
+      const sufixoValor = totalLiquidoVenda > 0 ? ` de ${formatarMoeda(valorParcela)}` : '';
+      return {
+        valor: String(qtd),
+        descricao: `${qtd}x${sufixoValor}`,
+      };
+    });
+  }, [maximoParcelasPermitido, totalLiquidoVenda]);
 
   const formularioValido = Boolean(
     formData.veiculoId &&
@@ -252,6 +293,7 @@ export const VendaDetalhesPage: React.FC = () => {
         clienteId: Number(formData.clienteId),
         dataVenda: formData.dataVenda,
         formaPagamentoId: Number(formData.formaPagamentoId),
+        quantidadeParcelas: permiteParcelamento ? Number(formData.quantidadeParcelas || 1) : 1,
         valorDesconto: descontoNum || 0,
         observacoes: formData.observacoes.trim() || null,
         finalizar: finalizarAoSalvar,
@@ -562,7 +604,7 @@ export const VendaDetalhesPage: React.FC = () => {
               />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <Grid size={{ xs: 12, sm: permiteParcelamento ? 3 : 6 }}>
               <CampoSelect
                 required
                 visualizando={isVisualizacao || !ehOrcamento}
@@ -574,9 +616,36 @@ export const VendaDetalhesPage: React.FC = () => {
                 rotaPesquisa="/formas-pagamento"
                 textoLinkPesquisa="Abrir tela de formas de pagamento"
                 tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de formas de pagamento"
-                onChange={(val) => setFormData((prev) => ({ ...prev, formaPagamentoId: val }))}
+                onChange={(val) => {
+                  const detalhe = dadosIniciais?.formasPagamentoDetalhes?.find((f) => String(f.id) === String(val));
+                  const maxNova = detalhe?.permiteParcelamento ? Math.min(24, detalhe.maximoParcelas || 24) : 1;
+                  setFormData((prev) => ({
+                    ...prev,
+                    formaPagamentoId: val,
+                    quantidadeParcelas:
+                      !detalhe?.permiteParcelamento
+                        ? '1'
+                        : String(Math.min(Number(prev.quantidadeParcelas || 1), maxNova)),
+                  }));
+                }}
               />
             </Grid>
+
+            <Render podeExibir={permiteParcelamento}>
+              <Grid size={{ xs: 12, sm: 3 }}>
+                <CampoSelect
+                  required
+                  visualizando={isVisualizacao || !ehOrcamento}
+                  label="Quantidade de Parcelas"
+                  valor={formData.quantidadeParcelas}
+                  opcoes={opcoesParcelas}
+                  disabled={carregandoOperacao}
+                  exibirDescricaoNaVisualizacao
+                  limpavel={false}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, quantidadeParcelas: val }))}
+                />
+              </Grid>
+            </Render>
 
             <Grid size={{ xs: 12 }}>
               <CampoTextoMultilinha

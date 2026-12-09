@@ -34,6 +34,9 @@ public class VendaResponse {
   private LocalDate dataVenda;
   private Long formaPagamentoId;
   private String formaPagamentoNome;
+  private Boolean formaPagamentoPermiteParcelamento;
+  private Integer formaPagamentoMaximoParcelas;
+  private Integer quantidadeParcelas;
   private String status;
   private String statusDescricao;
   private BigDecimal valorSubtotal;
@@ -128,6 +131,16 @@ public class VendaResponse {
         .dataVenda(entidade.getDataVenda())
         .formaPagamentoId(entidade.getFormaPagamento() != null ? entidade.getFormaPagamento().getId() : null)
         .formaPagamentoNome(entidade.getFormaPagamento() != null ? entidade.getFormaPagamento().getNome() : null)
+        .formaPagamentoPermiteParcelamento(
+            entidade.getFormaPagamento() != null
+                && Boolean.TRUE.equals(entidade.getFormaPagamento().getPermiteParcelamento())
+        )
+        .formaPagamentoMaximoParcelas(
+            entidade.getFormaPagamento() != null && entidade.getFormaPagamento().getMaximoParcelas() != null
+                ? entidade.getFormaPagamento().getMaximoParcelas()
+                : 1
+        )
+        .quantidadeParcelas(entidade.getQuantidadeParcelas() != null ? entidade.getQuantidadeParcelas() : 1)
         .status(EnumPersistivelUtils.extrairCodigo(entidade.getStatus()))
         .statusDescricao(entidade.getStatus() != null ? entidade.getStatus().getDescricao() : null)
         .valorSubtotal(entidade.getValorSubtotal())

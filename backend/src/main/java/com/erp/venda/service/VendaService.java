@@ -16,6 +16,7 @@ import com.erp.venda.domain.FormaPagamento;
 import com.erp.venda.domain.Venda;
 import com.erp.venda.domain.VendaItem;
 import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.dto.FormaPagamentoResponse;
 import com.erp.venda.dto.VendaDadosIniciaisResponse;
 import com.erp.venda.dto.VendaFiltroForm;
 import com.erp.venda.dto.VendaItemRequest;
@@ -64,6 +65,8 @@ public class VendaService {
         VendaMapeador.CLIENTE_NOME,
         VendaMapeador.FORMA_PAGAMENTO_ID,
         VendaMapeador.FORMA_PAGAMENTO_NOME,
+        VendaMapeador.QUANTIDADE_PARCELAS,
+        VendaMapeador.PAGAMENTO_PARCELAMENTO_RESUMO,
         VendaMapeador.QUANTIDADE_ITENS,
         VendaMapeador.VALOR_TOTAL,
         VendaMapeador.STATUS,
@@ -81,8 +84,9 @@ public class VendaService {
         .map(OpcaoSelectDto::de)
         .collect(Collectors.toList());
 
-    List<OpcaoSelectDto> formas = formaPagamentoRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
-        .stream()
+    List<FormaPagamento> formasAtivas = formaPagamentoRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO);
+
+    List<OpcaoSelectDto> formas = formasAtivas.stream()
         .map(fp -> OpcaoSelectDto.builder()
             .id(fp.getId().intValue())
             .codigo(String.valueOf(fp.getId()))
@@ -91,9 +95,14 @@ public class VendaService {
             .build())
         .collect(Collectors.toList());
 
+    List<FormaPagamentoResponse> formasDetalhes = formasAtivas.stream()
+        .map(FormaPagamentoResponse::fromEntity)
+        .collect(Collectors.toList());
+
     return VendaDadosIniciaisResponse.builder()
         .statuses(statuses)
         .formasPagamento(formas)
+        .formasPagamentoDetalhes(formasDetalhes)
         .build();
   }
 
@@ -111,12 +120,14 @@ public class VendaService {
     Veiculo veiculo = validarEBuscarVeiculo(request.getVeiculoId(), empresaId);
     Cliente cliente = validarEBuscarClienteVinculado(veiculo, request.getClienteId(), empresaId);
     FormaPagamento formaPagamento = buscarFormaPagamento(request.getFormaPagamentoId());
+    int parcelas = resolverQuantidadeParcelas(formaPagamento, request.getQuantidadeParcelas());
 
     Venda venda = Venda.builder()
         .empresaId(empresaId)
         .veiculo(veiculo)
         .cliente(cliente)
         .formaPagamento(formaPagamento)
+        .quantidadeParcelas(parcelas)
         .dataVenda(request.getDataVenda())
         .status(StatusVendaEnum.ORCAMENTO)
         .observacoes(normalizarObservacoes(request.getObservacoes()))
@@ -150,10 +161,12 @@ public class VendaService {
     Veiculo veiculo = validarEBuscarVeiculo(request.getVeiculoId(), empresaId);
     Cliente cliente = validarEBuscarClienteVinculado(veiculo, request.getClienteId(), empresaId);
     FormaPagamento formaPagamento = buscarFormaPagamento(request.getFormaPagamentoId());
+    int parcelas = resolverQuantidadeParcelas(formaPagamento, request.getQuantidadeParcelas());
 
     venda.setVeiculo(veiculo);
     venda.setCliente(cliente);
     venda.setFormaPagamento(formaPagamento);
+    venda.setQuantidadeParcelas(parcelas);
     venda.setDataVenda(request.getDataVenda());
     venda.setObservacoes(normalizarObservacoes(request.getObservacoes()));
 
@@ -326,6 +339,20 @@ public class VendaService {
   private FormaPagamento buscarFormaPagamento(Long formaPagamentoId) {
     return formaPagamentoRepository.findById(formaPagamentoId)
         .orElseThrow(() -> new BusinessException("Forma de pagamento não encontrada com ID: " + formaPagamentoId));
+  }
+
+  private int resolverQuantidadeParcelas(FormaPagamento formaPagamento, Integer informado) {
+    if (!Boolean.TRUE.equals(formaPagamento.getPermiteParcelamento())) {
+      return 1;
+    }
+    int maxPermitido = formaPagamento.getMaximoParcelas() != null ? formaPagamento.getMaximoParcelas() : 24;
+    int parcelas = informado != null ? informado : 1;
+    if (parcelas < 1 || parcelas > maxPermitido) {
+      throw new BusinessException(
+          "Quantidade de parcelas inválida para '" + formaPagamento.getNome() + "'. Permitido: 1x até " + maxPermitido + "x."
+      );
+    }
+    return parcelas;
   }
 
   private String normalizarObservacoes(String observacoes) {

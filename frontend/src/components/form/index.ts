@@ -7,6 +7,7 @@ export * from './CampoCidade';
 export * from './CampoUfCidade';
 export * from './CampoData';
 export * from './CampoNumero';
+export * from './CampoMonetario';
 export * from './CampoCep';
 export * from './CampoTelefone';
 export * from './CampoAnexo';

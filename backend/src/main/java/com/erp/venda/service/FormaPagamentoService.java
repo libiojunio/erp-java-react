@@ -40,6 +40,9 @@ public class FormaPagamentoService {
     FormaPagamentoMapeador mapeador = new FormaPagamentoMapeador(
         FormaPagamentoMapeador.ID,
         FormaPagamentoMapeador.NOME,
+        FormaPagamentoMapeador.PERMITE_PARCELAMENTO,
+        FormaPagamentoMapeador.MAXIMO_PARCELAS,
+        FormaPagamentoMapeador.PARCELAMENTO_RESUMO,
         FormaPagamentoMapeador.SITUACAO
     );
 
@@ -86,8 +89,13 @@ public class FormaPagamentoService {
       throw new BusinessException("Já existe uma forma de pagamento cadastrada com o nome '" + nomeLimpo + "'.");
     }
 
+    boolean permite = Boolean.TRUE.equals(request.getPermiteParcelamento());
+    int maxParcelas = resolverMaximoParcelas(permite, request.getMaximoParcelas());
+
     FormaPagamento entidade = FormaPagamento.builder()
         .nome(nomeLimpo)
+        .permiteParcelamento(permite)
+        .maximoParcelas(maxParcelas)
         .situacao(SituacaoRegistroEnum.ATIVO)
         .build();
 
@@ -108,7 +116,12 @@ public class FormaPagamentoService {
       throw new BusinessException("Já existe outra forma de pagamento cadastrada com o nome '" + nomeLimpo + "'.");
     }
 
+    boolean permite = Boolean.TRUE.equals(request.getPermiteParcelamento());
+    int maxParcelas = resolverMaximoParcelas(permite, request.getMaximoParcelas());
+
     entidade.setNome(nomeLimpo);
+    entidade.setPermiteParcelamento(permite);
+    entidade.setMaximoParcelas(maxParcelas);
     return FormaPagamentoResponse.fromEntity(formaPagamentoRepository.save(entidade));
   }
 
@@ -136,6 +149,17 @@ public class FormaPagamentoService {
     }
 
     formaPagamentoRepository.delete(entidade);
+  }
+
+  private int resolverMaximoParcelas(boolean permite, Integer informado) {
+    if (!permite) {
+      return 1;
+    }
+    int max = informado != null ? informado : 24;
+    if (max < 1 || max > 24) {
+      throw new BusinessException("O máximo de parcelas deve ficar entre 1 e 24.");
+    }
+    return max;
   }
 
   private String normalizarNome(String nome) {

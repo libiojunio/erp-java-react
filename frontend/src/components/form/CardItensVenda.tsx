@@ -18,6 +18,7 @@ import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
 import { CampoPeca } from './CampoPeca';
 import { CampoTexto } from './CampoTexto';
+import { CampoMonetario } from './CampoMonetario';
 import { BotaoTooltip } from '../common/BotaoTooltip';
 import { Alerta } from '../common/Alerta';
 import { Render } from '../common/Render';
@@ -252,12 +253,10 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                     />
                   </Grid>
                   <Grid size={{ xs: 6, sm: 2.5 }}>
-                    <CampoTexto
+                    <CampoMonetario
                       size="small"
-                      type="number"
-                      label="Valor Unit. (R$)"
+                      label="Valor Unit."
                       valor={editValorUnitario}
-                      slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                       onChange={setEditValorUnitario}
                     />
                   </Grid>
@@ -398,13 +397,11 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                 />
               </Grid>
               <Grid size={{ xs: 6, sm: 2.5 }}>
-                <CampoTexto
+                <CampoMonetario
                   size="small"
-                  type="number"
-                  label="Valor Unit. (R$)"
+                  label="Valor Unit."
                   valor={valorUnitario}
                   disabled={disabled}
-                  slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                   onChange={setValorUnitario}
                 />
               </Grid>
@@ -482,15 +479,13 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2.5, flexWrap: 'wrap' }}>
-            <Box sx={{ width: { xs: '100%', sm: 160 } }}>
-              <CampoTexto
+            <Box sx={{ width: { xs: '100%', sm: 170 } }}>
+              <CampoMonetario
                 visualizando={visualizando}
                 size="small"
-                type="number"
-                label="Desconto (R$)"
-                valor={visualizando ? formatarMoeda(descontoEfetivo) : valorDesconto}
+                label="Desconto"
+                valor={visualizando ? descontoEfetivo : valorDesconto}
                 disabled={disabled}
-                slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                 onChange={onChangeDesconto}
               />
             </Box>

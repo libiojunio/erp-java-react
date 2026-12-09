@@ -37,6 +37,7 @@ import { criarColunaTexto } from '../components/table/colunasTabela';
 import {
   CampoTexto,
   CampoTextoMultilinha,
+  CampoMonetario,
   CampoSelect,
 } from '../components/form';
 import { SituacaoEnum } from '../enums/SituacaoEnum';
@@ -588,14 +589,12 @@ export const PecaDetalhesPage: React.FC = () => {
               </Grid>
 
               <Grid size={{ xs: 12, sm: 6 }}>
-                <CampoTexto
+                <CampoMonetario
                   required
                   visualizando={isVisualizacao}
-                  type="number"
-                  label="Preço de Venda Sugerido (R$)"
-                  valor={isVisualizacao ? formatarMoeda(formData.precoVenda) : formData.precoVenda}
+                  label="Preço de Venda Sugerido"
+                  valor={formData.precoVenda}
                   disabled={salvarMutation.isPending}
-                  slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                   onChange={(val) => setFormData((prev) => ({ ...prev, precoVenda: val }))}
                 />
               </Grid>
@@ -666,13 +665,11 @@ export const PecaDetalhesPage: React.FC = () => {
                           />
                         </Grid>
                         <Grid size={{ xs: 12, sm: 4 }}>
-                          <CampoTexto
+                          <CampoMonetario
                             size="small"
                             required={precisaCustoInicial}
-                            type="number"
-                            label="Preço Pago Unitário (R$)"
+                            label="Preço Pago Unitário"
                             valor={formData.precoCustoInicial}
-                            slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                             onChange={(val) => setFormData((prev) => ({ ...prev, precoCustoInicial: val }))}
                           />
                         </Grid>
@@ -763,23 +760,19 @@ export const PecaDetalhesPage: React.FC = () => {
               />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
-              <CampoTexto
+              <CampoMonetario
                 required
                 size="small"
-                type="number"
-                label="Preço Pago Unitário (R$)"
+                label="Preço Pago Unitário"
                 valor={custoPagoEntrada}
-                slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                 onChange={setCustoPagoEntrada}
               />
             </Grid>
             <Grid size={{ xs: 12 }}>
-              <CampoTexto
+              <CampoMonetario
                 size="small"
-                type="number"
-                label="Atualizar Preço de Venda Sugerido (Opcional - R$)"
+                label="Atualizar Preço de Venda Sugerido (Opcional)"
                 valor={novoPrecoVendaEntrada}
-                slotProps={{ htmlInput: { min: 0, step: '0.01' } }}
                 onChange={setNovoPrecoVendaEntrada}
               />
             </Grid>

@@ -177,10 +177,10 @@ export const VendasPage: React.FC<VendasPageProps> = ({
       align: 'center',
     }),
     criarColunaTexto<VendaListagemItem>({
-      field: 'formaPagamentoNome',
+      field: 'pagamentoParcelamentoResumo',
       headerName: 'Pagamento',
-      flex: 0.9,
-      minWidth: 90,
+      flex: 1,
+      minWidth: 100,
     }),
     criarColunaTexto<VendaListagemItem>({
       field: 'valorTotal',
