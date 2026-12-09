@@ -1,3 +1,32 @@
+﻿-- ============================================================================
+-- V2__dados_iniciais.sql
+-- Delta Lubrificantes - Carga inicial do sistema (Perfis, Empresa única,
+-- Administrador inicial e catálogo básico de marcas, modelos e cores)
+-- ============================================================================
+
+-- 1. Perfis de Acesso
+INSERT INTO perfil (nome, descricao, situacao, criado_por)
+VALUES ('ROLE_ADMIN', 'Administrador do Sistema', 1, 'SISTEMA');
+
+INSERT INTO perfil (nome, descricao, situacao, criado_por)
+VALUES ('ROLE_OPERADOR', 'Operador do Sistema', 1, 'SISTEMA');
+
+-- 2. Empresa Inicial (única)
+INSERT INTO empresa (razao_social, nome_fantasia, situacao, criado_por)
+VALUES ('DELTA LUBRIFICANTES', 'Delta Lubrificantes', 1, 'SISTEMA');
+
+-- 3. Usuário Administrador Inicial (sincronizado com BCrypt no DataInitializer)
+INSERT INTO usuario (nome, email, senha, situacao, email_confirmado, confirmado_em, tentativas_login_falhas, criado_por)
+VALUES ('Administrador', 'libiojss@gmail.com', 'PENDENTE_BCRYPT', 1, 1, CURRENT_TIMESTAMP, 0, 'SISTEMA');
+
+INSERT INTO usuario_perfil (usuario_id, perfil_id)
+SELECT u.id, p.id FROM usuario u, perfil p
+WHERE u.email = 'libiojss@gmail.com' AND p.nome = 'ROLE_ADMIN';
+
+INSERT INTO usuario_empresa (usuario_id, empresa_id, padrao)
+SELECT u.id, e.id, 1 FROM usuario u, empresa e
+WHERE u.email = 'libiojss@gmail.com' AND e.razao_social = 'DELTA LUBRIFICANTES';
+
 -- ============================================================================
 -- V9__seed_marcas_modelos_cores.sql
 -- Carga inicial de Cores básicas e Marcas/Modelos populares no Brasil (1990-2026)
@@ -267,3 +296,4 @@ INSERT INTO modelo (marca_id, nome) SELECT id, 'R 500' FROM marca WHERE nome = '
 INSERT INTO modelo (marca_id, nome) SELECT id, 'Daily' FROM marca WHERE nome = 'Iveco';
 INSERT INTO modelo (marca_id, nome) SELECT id, 'Stralis' FROM marca WHERE nome = 'Iveco';
 INSERT INTO modelo (marca_id, nome) SELECT id, 'Tector' FROM marca WHERE nome = 'Iveco';
+

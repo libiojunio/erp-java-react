@@ -20,7 +20,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@Tag(name = "Autenticação", description = "Endpoints para autenticação e gestão de sessão multiempresa")
+@Tag(name = "Autenticação", description = "Endpoints para autenticação e gestão de sessão")
 public class AuthController {
 
   private final AuthService authService;

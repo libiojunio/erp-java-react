@@ -23,6 +23,7 @@ import com.erp.seguranca.mapper.UsuarioMapeador;
 import com.erp.seguranca.repository.PerfilRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
 import com.erp.seguranca.repository.UsuarioSpecification;
+import com.erp.seguranca.validation.SenhaForteValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -115,9 +116,7 @@ public class UsuarioService {
     if (request.getSenha() == null || request.getSenha().isBlank()) {
       throw new BusinessException("A senha é obrigatória para cadastrar um novo usuário.");
     }
-    if (request.getSenha().length() < 6) {
-      throw new BusinessException("A senha deve ter pelo menos 6 caracteres.");
-    }
+    SenhaForteValidator.validar(request.getSenha());
 
     if (usuarioRepository.existsByEmailIgnoreCase(emailLimpo)) {
       throw new BusinessException("Já existe um usuário cadastrado com o e-mail: " + emailLimpo);
@@ -206,9 +205,7 @@ public class UsuarioService {
 
   @Transactional
   public UsuarioResponse alterarSenha(Long id, AlterarSenhaUsuarioRequest request) {
-    if (request.getNovaSenha() == null || request.getNovaSenha().isBlank() || request.getNovaSenha().length() < 6) {
-      throw new BusinessException("A nova senha deve ter pelo menos 6 caracteres.");
-    }
+    SenhaForteValidator.validar(request.getNovaSenha());
 
     if (request.getConfirmarNovaSenha() != null && !request.getNovaSenha().equals(request.getConfirmarNovaSenha())) {
       throw new BusinessException("A confirmação da nova senha não confere.");

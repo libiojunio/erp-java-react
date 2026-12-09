@@ -28,7 +28,7 @@ public class UsuarioRequest {
   @Size(max = 150, message = "O e-mail deve ter no máximo 150 caracteres")
   private String email;
 
-  @Size(min = 6, max = 100, message = "A senha deve ter entre 6 e 100 caracteres")
+  @Size(min = 8, max = 100, message = "A senha deve ter entre 8 e 100 caracteres")
   @Schema(description = "Obrigatória no cadastro; ignorada na edição (use endpoint específico de alteração de senha)")
   private String senha;
 

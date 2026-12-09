@@ -46,6 +46,7 @@ import { SituacaoUsuarioEnum } from '../enums/SituacaoUsuarioEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import { obterMensagemErroApi, clonarObjeto } from '../utils/formatadores';
 import { LIMITES_CAMPOS, mascaraEmail } from '../utils/mascaras';
+import { REQUISITOS_SENHA_FORTE, validarSenhaForte } from '../utils/validacoes';
 
 interface UsuarioFormState {
   nome: string;
@@ -190,7 +191,8 @@ export const UsuarioDetalhesPage: React.FC = () => {
     usuarioLogado?.id && id && String(usuarioLogado.id) === String(id),
   );
 
-  const senhaCurta = isNovo && formData.senha.length > 0 && formData.senha.length < 6;
+  const erroSenhaForte = isNovo && formData.senha.length > 0 ? validarSenhaForte(formData.senha) : null;
+  const senhaForteValida = validarSenhaForte(formData.senha) === null;
   const senhasDivergem = isNovo && formData.confirmarSenha.length > 0 && formData.senha !== formData.confirmarSenha;
 
   const camposBasicosValidos = Boolean(
@@ -200,7 +202,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
     && formData.empresasIds.length > 0,
   );
 
-  const senhaNovaValida = !isNovo || (formData.senha.length >= 6 && formData.senha === formData.confirmarSenha);
+  const senhaNovaValida = !isNovo || (senhaForteValida && formData.senha === formData.confirmarSenha);
   const formularioValido = camposBasicosValidos && senhaNovaValida;
 
   const salvarMutation = useMutation({
@@ -486,9 +488,9 @@ export const UsuarioDetalhesPage: React.FC = () => {
     corBotaoDialogoSituacao = 'error';
   }
 
-  let helperSenha: string | undefined;
-  if (senhaCurta) {
-    helperSenha = 'A senha deve ter no mínimo 6 caracteres.';
+  let helperSenha: string = REQUISITOS_SENHA_FORTE;
+  if (erroSenhaForte) {
+    helperSenha = erroSenhaForte;
   }
 
   let helperConfirmarSenha: string | undefined;
@@ -738,9 +740,9 @@ export const UsuarioDetalhesPage: React.FC = () => {
                 label="Senha Inicial"
                 valor={formData.senha}
                 maxLength={100}
-                error={senhaCurta}
+                error={Boolean(erroSenhaForte)}
                 helperText={helperSenha}
-                helperTextErro={senhaCurta}
+                helperTextErro={Boolean(erroSenhaForte)}
                 onChange={(val) => setFormData((prev) => ({ ...prev, senha: val }))}
               />
             </Grid>

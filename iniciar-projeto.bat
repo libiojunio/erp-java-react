@@ -1,10 +1,10 @@
 @echo off
 chcp 65001 >nul
-title Inicializador do ERP Multiempresa (WSL - Ubuntu)
+title Inicializador Delta Lubrificantes (WSL - Ubuntu)
 color 0b
 
 echo =====================================================================
-echo         INICIALIZADOR DO ERP MULTIEMPRESA (WSL - Ubuntu)
+echo         INICIALIZADOR DELTA LUBRIFICANTES (WSL - Ubuntu)
 echo =====================================================================
 echo.
 

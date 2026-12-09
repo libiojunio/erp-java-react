@@ -170,11 +170,11 @@ class UsuarioPerfilServiceTest {
         .perfis(Set.of(perfilOperador))
         .build();
     when(usuarioRepository.findDetalhesById(15L)).thenReturn(Optional.of(salvo));
-    when(passwordEncoder.encode("NovaSenha123")).thenReturn("hash_nova");
+    when(passwordEncoder.encode("NovaSenha123!")).thenReturn("hash_nova");
 
     UsuarioResponse altResponse = usuarioService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
-        .novaSenha("NovaSenha123")
-        .confirmarNovaSenha("NovaSenha123")
+        .novaSenha("NovaSenha123!")
+        .confirmarNovaSenha("NovaSenha123!")
         .build());
 
     assertEquals("hash_inicial", salvo.getSenha());
@@ -257,14 +257,14 @@ class UsuarioPerfilServiceTest {
 
     when(usuarioRepository.findDetalhesById(15L)).thenReturn(Optional.of(usuario));
     when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
-    when(passwordEncoder.encode("NovaSenha123")).thenReturn("hash_nova");
+    when(passwordEncoder.encode("NovaSenha123!")).thenReturn("hash_nova");
     doThrow(new BusinessException("Falha de autenticação SMTP"))
         .when(emailService).enviarEmailConfirmacaoAlteracaoSenha(anyString(), anyString(), anyString());
 
     BusinessException ex = assertThrows(BusinessException.class, () ->
         usuarioService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
-            .novaSenha("NovaSenha123")
-            .confirmarNovaSenha("NovaSenha123")
+            .novaSenha("NovaSenha123!")
+            .confirmarNovaSenha("NovaSenha123!")
             .build()));
 
     assertTrue(ex.getMessage().contains("Falha de autenticação SMTP"));
@@ -389,5 +389,24 @@ class UsuarioPerfilServiceTest {
 
     assertThrows(BusinessException.class, () -> usuarioService.cancelarAlteracaoSenha(40L));
     assertThrows(BusinessException.class, () -> usuarioService.cancelarAlteracaoEmail(40L));
+  }
+
+  @Test
+  @DisplayName("Deve rejeitar senhas fracas que não atendem à política mínima de segurança")
+  void deveRejeitarSenhasFracas() {
+    List<String> senhasFracas = List.of(
+        "Abc1!",
+        "semmaiuscula1!",
+        "SemNumero!!",
+        "SemEspecial123"
+    );
+
+    for (String senhaFraca : senhasFracas) {
+      assertThrows(BusinessException.class, () ->
+          usuarioService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
+              .novaSenha(senhaFraca)
+              .confirmarNovaSenha(senhaFraca)
+              .build()));
+    }
   }
 }

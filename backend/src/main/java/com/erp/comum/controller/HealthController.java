@@ -21,7 +21,7 @@ public class HealthController {
     Map<String, Object> status = Map.of(
         "status", "UP",
         "versao", "0.1.0",
-        "modulo", "ERP Multiempresa - Base"
+        "modulo", "Delta Lubrificantes - Base"
     );
     return ResponseEntity.ok(ApiResponse.sucesso("API operacional", status));
   }

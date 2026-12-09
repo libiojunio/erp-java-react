@@ -1,9 +1,9 @@
 # =====================================================================
-# Script PowerShell para iniciar o ERP Multiempresa no WSL (-d Ubuntu)
+# Script PowerShell para iniciar o sistema Delta Lubrificantes no WSL (-d Ubuntu)
 # =====================================================================
 
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "     INICIALIZADOR DO ERP MULTIEMPRESA (WSL -d Ubuntu)" -ForegroundColor Cyan
+Write-Host "     INICIALIZADOR DELTA LUBRIFICANTES (WSL -d Ubuntu)" -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host ""
 

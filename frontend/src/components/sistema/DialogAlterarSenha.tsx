@@ -16,6 +16,7 @@ import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 import { alterarSenhaUsuario } from '../../services/sistemaService';
 import { obterMensagemErroApi } from '../../utils/formatadores';
 import { LABEL_CANCELAR } from '../../constants/textos';
+import { REQUISITOS_SENHA_FORTE, validarSenhaForte } from '../../utils/validacoes';
 
 export interface DialogAlterarSenhaProps {
   open: boolean;
@@ -47,9 +48,10 @@ export const DialogAlterarSenha: React.FC<DialogAlterarSenhaProps> = ({
     }
   }, [open, usuarioId]);
 
-  const senhaCurta = novaSenha.length > 0 && novaSenha.length < 6;
+  const erroSenhaForte = novaSenha.length > 0 ? validarSenhaForte(novaSenha) : null;
+  const senhaValida = validarSenhaForte(novaSenha) === null;
   const senhasDivergem = confirmarNovaSenha.length > 0 && novaSenha !== confirmarNovaSenha;
-  const formularioValido = novaSenha.length >= 6 && novaSenha === confirmarNovaSenha;
+  const formularioValido = senhaValida && novaSenha === confirmarNovaSenha;
 
   const handleConfirmar = async () => {
     if (!usuarioId || !formularioValido) {
@@ -69,9 +71,9 @@ export const DialogAlterarSenha: React.FC<DialogAlterarSenhaProps> = ({
     }
   };
 
-  let textoHelperNovaSenha: string | undefined;
-  if (senhaCurta) {
-    textoHelperNovaSenha = 'A senha deve ter no mínimo 6 caracteres.';
+  let textoHelperNovaSenha: string = REQUISITOS_SENHA_FORTE;
+  if (erroSenhaForte) {
+    textoHelperNovaSenha = erroSenhaForte;
   }
 
   let textoHelperConfirmacao: string | undefined;
@@ -111,9 +113,9 @@ export const DialogAlterarSenha: React.FC<DialogAlterarSenhaProps> = ({
             label="Nova Senha"
             valor={novaSenha}
             maxLength={100}
-            error={senhaCurta}
+            error={Boolean(erroSenhaForte)}
             helperText={textoHelperNovaSenha}
-            helperTextErro={senhaCurta}
+            helperTextErro={Boolean(erroSenhaForte)}
             onChange={(val) => setNovaSenha(val)}
           />
           <CampoTexto

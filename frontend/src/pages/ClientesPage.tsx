@@ -200,7 +200,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
     <Box>
       <PageHeader
         title="Cadastro de Clientes"
-        subtitle="Gestão unificada de clientes (Pessoa Física e Jurídica) com isolamento multiempresa"
+        subtitle="Gestão unificada de clientes (Pessoa Física e Jurídica) — Delta Lubrificantes"
         actions={
           <>
             <BotaoTooltip

@@ -1,13 +1,13 @@
 #!/bin/bash
 # =====================================================================
-# Script Bash para iniciar o ERP Multiempresa no WSL / Linux
+# Script Bash para iniciar o sistema Delta Lubrificantes no WSL / Linux
 # =====================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 echo "====================================================================="
-echo "          INICIALIZADOR DO ERP MULTIEMPRESA (WSL Ubuntu)"
+echo "          INICIALIZADOR DELTA LUBRIFICANTES (WSL Ubuntu)"
 echo "====================================================================="
 echo ""
 

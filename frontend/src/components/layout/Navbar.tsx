@@ -63,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
             fontSize: { xs: '0.95rem', sm: '1.25rem' },
           }}
         >
-          ERP MULTIEMPRESA
+          DELTA LUBRIFICANTES
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.75, sm: 2 }, flexShrink: 0 }}>

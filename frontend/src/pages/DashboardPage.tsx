@@ -78,7 +78,7 @@ export const DashboardPage: React.FC = () => {
 
   const labelEmpresaChip = formatarEmpresaComCnpj(empresaAtiva);
 
-  let subtituloCardClientes = 'Isolamento multiempresa';
+  let subtituloCardClientes = 'Delta Lubrificantes';
   if (empresaAtiva) {
     subtituloCardClientes = `Na empresa ${obterNomeExibicaoEmpresa(empresaAtiva)}`;
   }
@@ -159,7 +159,7 @@ export const DashboardPage: React.FC = () => {
                   {totalEmpresas}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  Multiempresa ativo
+                  Delta Lubrificantes
                 </Typography>
               </Box>
             </CardContent>

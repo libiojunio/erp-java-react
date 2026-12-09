@@ -54,7 +54,7 @@ public class EmailService {
           perfisDescricao,
           empresaPadrao,
           linkConfirmacao);
-      enviarEmailHtml(emailDestino, "Confirme seu cadastro de acesso ao ERP", corpoHtml);
+      enviarEmailHtml(emailDestino, "Confirme seu cadastro de acesso - Delta Lubrificantes", corpoHtml);
     } catch (BusinessException ex) {
       throw ex;
     } catch (Exception ex) {
@@ -75,7 +75,7 @@ public class EmailService {
           nomeUsuario,
           emailDestino,
           linkConfirmacao);
-      enviarEmailHtml(emailDestino, "Confirme a alteração da sua senha no ERP", corpoHtml);
+      enviarEmailHtml(emailDestino, "Confirme a alteração da sua senha - Delta Lubrificantes", corpoHtml);
     } catch (BusinessException ex) {
       throw ex;
     } catch (Exception ex) {
@@ -98,7 +98,7 @@ public class EmailService {
           emailAntigoDestino,
           novoEmail,
           linkConfirmacao);
-      enviarEmailHtml(emailAntigoDestino, "Confirme a alteração do seu e-mail no ERP", corpoHtml);
+      enviarEmailHtml(emailAntigoDestino, "Confirme a alteração do seu e-mail - Delta Lubrificantes", corpoHtml);
     } catch (BusinessException ex) {
       throw ex;
     } catch (Exception ex) {

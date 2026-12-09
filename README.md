@@ -1,6 +1,6 @@
-# ERP Multiempresa — Módulo de Cadastro (Clientes)
+# Delta Lubrificantes — Sistema ERP
 
-Sistema ERP multiempresa construído com **Spring Boot 3 (Java 21)**, **Oracle Database Free** e **React + Vite + TypeScript + Material UI**.
+Sistema ERP da **Delta Lubrificantes** construído com **Spring Boot 3 (Java 21)**, **Oracle Database Free** e **React + Vite + TypeScript + Material UI**.
 
 ---
 

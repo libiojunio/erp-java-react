@@ -22,8 +22,8 @@ export const LoginPage: React.FC = () => {
   const location = useLocation();
   const { login } = useAuth();
 
-  const [email, setEmail] = useState('admin@erp.com');
-  const [senha, setSenha] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
@@ -74,7 +74,7 @@ export const LoginPage: React.FC = () => {
             <LockOutlinedIcon />
           </Box>
           <Typography component="h1" variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-            ERP Multiempresa
+            Delta Lubrificantes
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Acesse o sistema com suas credenciais
@@ -123,10 +123,6 @@ export const LoginPage: React.FC = () => {
             >
               {conteudoBotaoEntrar}
             </Button>
-
-            <Typography variant="caption" color="text.secondary" display="block" align="center">
-              Credenciais padrão: <strong>admin@erp.com</strong> / <strong>admin123</strong>
-            </Typography>
           </Box>
         </Box>
       </Paper>
