@@ -13,6 +13,8 @@ public interface PecaMovimentacaoRepository extends JpaRepository<PecaMovimentac
   @EntityGraph(attributePaths = {"fornecedor", "motivoBaixa"})
   Page<PecaMovimentacao> findByPecaIdAndEmpresaId(Long pecaId, Long empresaId, Pageable pageable);
 
+  boolean existsByPecaId(Long pecaId);
+
   boolean existsByMotivoBaixaId(Long motivoBaixaId);
 
   boolean existsByFornecedorId(Long fornecedorId);

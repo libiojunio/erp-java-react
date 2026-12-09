@@ -1,14 +1,22 @@
 package com.erp.empresa;
 
+import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.exception.BusinessException;
+import com.erp.comum.multitenancy.TenantContext;
 import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.empresa.service.EmpresaService;
+import com.erp.fornecedor.repository.FornecedorRepository;
+import com.erp.peca.repository.PecaRepository;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
+import com.erp.veiculo.repository.VeiculoRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +47,21 @@ class EmpresaServiceTest {
   @Mock
   private com.erp.arquivo.service.ArquivoService arquivoService;
 
+  @Mock
+  private ClienteRepository clienteRepository;
+
+  @Mock
+  private FornecedorRepository fornecedorRepository;
+
+  @Mock
+  private VeiculoRepository veiculoRepository;
+
+  @Mock
+  private PecaRepository pecaRepository;
+
+  @Mock
+  private VendaRepository vendaRepository;
+
   @InjectMocks
   private EmpresaService empresaService;
 
@@ -53,6 +76,29 @@ class EmpresaServiceTest {
         .cnpj("12345678000195")
         .situacao(SituacaoEmpresaEnum.ATIVO)
         .build();
+  }
+
+  @AfterEach
+  void tearDown() {
+    TenantContext.clear();
+  }
+
+  @Test
+  @DisplayName("Deve impedir exclusão e inativação de empresa ativa no contexto ou com vínculos em andamento")
+  void deveImpedirExclusaoOuInativacaoEmpresaComVinculos() {
+    when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+
+    TenantContext.setTenantId(1L);
+    assertThrows(BusinessException.class, () -> empresaService.alterarSituacao(1L, "INATIVO"));
+    assertThrows(BusinessException.class, () -> empresaService.deletar(1L));
+
+    TenantContext.clear();
+    when(vendaRepository.existsByEmpresaIdAndStatus(1L, StatusVendaEnum.ORCAMENTO)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> empresaService.alterarSituacao(1L, "INATIVO"));
+
+    when(usuarioEmpresaRepository.existsByEmpresaId(1L)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> empresaService.deletar(1L));
+    verify(empresaRepository, never()).delete(any(Empresa.class));
   }
 
   @Test

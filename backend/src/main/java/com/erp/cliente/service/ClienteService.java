@@ -19,6 +19,9 @@ import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.comum.validation.CnpjValidator;
 import com.erp.comum.validation.CpfValidator;
+import com.erp.veiculo.repository.VeiculoRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -39,6 +42,8 @@ public class ClienteService {
 
   private final ClienteRepository clienteRepository;
   private final ArquivoService arquivoService;
+  private final VeiculoRepository veiculoRepository;
+  private final VendaRepository vendaRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(ClienteFiltroForm filtroForm, Pageable pageable) {
@@ -277,6 +282,11 @@ public class ClienteService {
     Cliente cliente = clienteRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
 
+    if (SituacaoClienteEnum.INATIVO.equals(situacaoEnum)
+        && vendaRepository.existsByClienteIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar este cliente pois existe venda/orçamento em andamento vinculado a ele.");
+    }
+
     cliente.setSituacao(situacaoEnum);
     Cliente salvo = clienteRepository.save(cliente);
     log.info("Situação do cliente ID={} alterada para: {}", id, salvo.getSituacao());
@@ -288,6 +298,13 @@ public class ClienteService {
     Long empresaId = obterEmpresaAtivaId();
     Cliente cliente = clienteRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
+
+    if (veiculoRepository.existsByClienteId(id)) {
+      throw new BusinessException("Não é possível excluir este cliente pois existem veículos vinculados a ele. Utilize a inativação.");
+    }
+    if (vendaRepository.existsByClienteId(id)) {
+      throw new BusinessException("Não é possível excluir este cliente pois existem vendas/orçamentos vinculados a ele. Utilize a inativação.");
+    }
 
     Long arquivoId = cliente.getArquivoId();
     cliente.setArquivoId(null);

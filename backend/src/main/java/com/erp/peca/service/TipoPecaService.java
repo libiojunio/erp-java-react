@@ -13,6 +13,8 @@ import com.erp.peca.mapper.TipoPecaMapeador;
 import com.erp.peca.repository.PecaRepository;
 import com.erp.peca.repository.TipoPecaRepository;
 import com.erp.peca.repository.TipoPecaSpecification;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaItemRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,7 @@ public class TipoPecaService {
 
   private final TipoPecaRepository tipoPecaRepository;
   private final PecaRepository pecaRepository;
+  private final VendaItemRepository vendaItemRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(TipoPecaFiltroForm filtro, Pageable pageable) {
@@ -127,6 +130,11 @@ public class TipoPecaService {
     SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
     if (situacao == null) {
       throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
+    }
+
+    if (SituacaoRegistroEnum.INATIVO.equals(situacao)
+        && vendaItemRepository.existsByPecaTipoPecaIdAndVendaStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar este tipo de produto pois existe venda/orçamento em andamento para produto vinculado a ele.");
     }
 
     tipo.setSituacao(situacao);

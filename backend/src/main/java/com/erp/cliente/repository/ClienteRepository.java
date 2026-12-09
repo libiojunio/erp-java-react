@@ -27,6 +27,8 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
 
   Optional<Cliente> findByIdAndEmpresaId(Long id, Long empresaId);
 
+  boolean existsByEmpresaId(Long empresaId);
+
   @EntityGraph(attributePaths = {"enderecos", "contatos"})
   @Query("SELECT c FROM Cliente c WHERE c.id = :id AND c.empresaId = :empresaId")
   Optional<Cliente> findWithDetailsByIdAndEmpresaId(@Param("id") Long id, @Param("empresaId") Long empresaId);

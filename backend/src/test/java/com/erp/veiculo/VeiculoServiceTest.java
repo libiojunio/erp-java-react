@@ -207,4 +207,21 @@ class VeiculoServiceTest {
     assertNull(response.getCorId());
     assertEquals(1, response.getClientes().size());
   }
+
+  @Test
+  @DisplayName("Deve impedir exclusão de veículo vinculado a venda e inativação com orçamento em andamento")
+  void deveImpedirExclusaoOuInativacaoQuandoHouverVendaOuOrcamento() {
+    Veiculo veiculo = Veiculo.builder().id(7L).empresaId(1L).placa("ABC1D23").build();
+
+    when(veiculoRepository.findByIdAndEmpresaId(7L, 1L)).thenReturn(Optional.of(veiculo));
+    when(vendaRepository.existsByVeiculoId(7L)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> veiculoService.deletar(7L));
+    verify(veiculoRepository, never()).delete(any(Veiculo.class));
+
+    when(veiculoRepository.findWithDetailsByIdAndEmpresaId(7L, 1L)).thenReturn(Optional.of(veiculo));
+    when(vendaRepository.existsByVeiculoIdAndStatus(7L, com.erp.venda.domain.enums.StatusVendaEnum.ORCAMENTO))
+        .thenReturn(true);
+    assertThrows(BusinessException.class, () -> veiculoService.alterarSituacao(7L, "INATIVO"));
+    verify(veiculoRepository, never()).save(any(Veiculo.class));
+  }
 }

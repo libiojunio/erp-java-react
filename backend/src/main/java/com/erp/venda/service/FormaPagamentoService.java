@@ -6,6 +6,7 @@ import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.venda.domain.FormaPagamento;
+import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.dto.FormaPagamentoFiltroForm;
 import com.erp.venda.dto.FormaPagamentoRequest;
 import com.erp.venda.dto.FormaPagamentoResponse;
@@ -133,6 +134,11 @@ public class FormaPagamentoService {
     SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
     if (situacao == null) {
       throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
+    }
+
+    if (SituacaoRegistroEnum.INATIVO.equals(situacao)
+        && vendaRepository.existsByFormaPagamentoIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar esta forma de pagamento pois existe venda/orçamento em andamento vinculado a ela.");
     }
 
     entidade.setSituacao(situacao);

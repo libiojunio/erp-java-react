@@ -23,6 +23,7 @@ import com.erp.veiculo.repository.MarcaRepository;
 import com.erp.veiculo.repository.ModeloRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.veiculo.repository.VeiculoSpecification;
+import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -234,6 +235,11 @@ public class VeiculoService {
     Veiculo veiculo = veiculoRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
 
+    if (SituacaoVeiculoEnum.INATIVO.equals(situacaoEnum)
+        && vendaRepository.existsByVeiculoIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar este veículo pois existe venda/orçamento em andamento vinculado a ele.");
+    }
+
     veiculo.setSituacao(situacaoEnum);
     Veiculo salvo = veiculoRepository.save(veiculo);
     log.info("Situação do veículo ID={} alterada para: {}", id, salvo.getSituacao());
@@ -245,6 +251,10 @@ public class VeiculoService {
     Long empresaId = obterEmpresaAtivaId();
     Veiculo veiculo = veiculoRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
+
+    if (vendaRepository.existsByVeiculoId(id)) {
+      throw new BusinessException("Não é possível excluir este veículo pois existem vendas/orçamentos vinculados a ele. Utilize a inativação.");
+    }
 
     veiculoRepository.delete(veiculo);
     log.info("Veículo ID={} da empresa ID={} excluído com sucesso", id, empresaId);

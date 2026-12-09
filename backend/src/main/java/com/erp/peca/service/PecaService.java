@@ -27,6 +27,7 @@ import com.erp.peca.repository.PecaRepository;
 import com.erp.peca.repository.PecaSpecification;
 import com.erp.peca.repository.TipoPecaRepository;
 import com.erp.peca.repository.UnidadeMedidaRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.repository.VendaItemRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -453,6 +454,11 @@ public class PecaService {
       throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
     }
 
+    if (SituacaoRegistroEnum.INATIVO.equals(situacao)
+        && vendaItemRepository.existsByPecaIdAndVendaStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar este produto pois existe venda/orçamento em andamento vinculado a ele.");
+    }
+
     peca.setSituacao(situacao);
     return PecaResponse.fromEntity(pecaRepository.save(peca));
   }
@@ -465,6 +471,9 @@ public class PecaService {
 
     if (vendaItemRepository.existsByPecaId(id)) {
       throw new BusinessException("Não é possível excluir este produto pois existem vendas vinculadas a ele. Utilize a inativação.");
+    }
+    if (movimentacaoRepository.existsByPecaId(id)) {
+      throw new BusinessException("Não é possível excluir este produto pois existem movimentações de estoque vinculadas a ele. Utilize a inativação.");
     }
 
     pecaRepository.delete(peca);

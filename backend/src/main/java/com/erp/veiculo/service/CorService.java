@@ -13,6 +13,8 @@ import com.erp.veiculo.mapper.CorMapeador;
 import com.erp.veiculo.repository.CorRepository;
 import com.erp.veiculo.repository.CorSpecification;
 import com.erp.veiculo.repository.VeiculoRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,7 @@ public class CorService {
 
   private final CorRepository corRepository;
   private final VeiculoRepository veiculoRepository;
+  private final VendaRepository vendaRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(CorFiltroForm filtro, Pageable pageable) {
@@ -128,6 +131,11 @@ public class CorService {
 
     Cor cor = corRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Cor não encontrada com ID: " + id));
+
+    if (SituacaoRegistroEnum.INATIVO.equals(situacaoEnum)
+        && vendaRepository.existsByVeiculoCorIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar esta cor pois existe venda/orçamento em andamento para veículo vinculado a ela.");
+    }
 
     cor.setSituacao(situacaoEnum);
     Cor salva = corRepository.save(cor);

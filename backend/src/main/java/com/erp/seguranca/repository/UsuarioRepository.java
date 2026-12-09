@@ -1,12 +1,15 @@
 package com.erp.seguranca.repository;
 
 import com.erp.seguranca.domain.Usuario;
+import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -41,4 +44,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long>, JpaSpec
 
   @EntityGraph(attributePaths = {"perfis"})
   Optional<Usuario> findByTokenAlteracaoEmail(String tokenAlteracaoEmail);
+
+  @Query("SELECT COUNT(DISTINCT u.id) FROM Usuario u JOIN u.perfis p WHERE UPPER(p.nome) = 'ROLE_ADMIN' AND u.situacao = :situacao")
+  long countByPerfilAdminAndSituacao(@Param("situacao") SituacaoUsuarioEnum situacao);
 }

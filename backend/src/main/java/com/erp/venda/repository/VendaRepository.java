@@ -1,6 +1,7 @@
 package com.erp.venda.repository;
 
 import com.erp.venda.domain.Venda;
+import com.erp.venda.domain.enums.StatusVendaEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -31,6 +32,26 @@ public interface VendaRepository extends JpaRepository<Venda, Long>, JpaSpecific
   Optional<Venda> findWithDetailsByIdAndEmpresaId(@Param("id") Long id, @Param("empresaId") Long empresaId);
 
   boolean existsByFormaPagamentoId(Long formaPagamentoId);
+
+  boolean existsByFormaPagamentoIdAndStatus(Long formaPagamentoId, StatusVendaEnum status);
+
+  boolean existsByVeiculoId(Long veiculoId);
+
+  boolean existsByVeiculoIdAndStatus(Long veiculoId, StatusVendaEnum status);
+
+  boolean existsByClienteId(Long clienteId);
+
+  boolean existsByClienteIdAndStatus(Long clienteId, StatusVendaEnum status);
+
+  boolean existsByEmpresaId(Long empresaId);
+
+  boolean existsByEmpresaIdAndStatus(Long empresaId, StatusVendaEnum status);
+
+  boolean existsByVeiculoCorIdAndStatus(Long corId, StatusVendaEnum status);
+
+  boolean existsByVeiculoMarcaIdAndStatus(Long marcaId, StatusVendaEnum status);
+
+  boolean existsByVeiculoModeloIdAndStatus(Long modeloId, StatusVendaEnum status);
 
   long countByVeiculoIdAndEmpresaId(Long veiculoId, Long empresaId);
 }

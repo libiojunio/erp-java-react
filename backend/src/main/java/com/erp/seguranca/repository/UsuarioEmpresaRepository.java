@@ -19,4 +19,6 @@ public interface UsuarioEmpresaRepository extends JpaRepository<UsuarioEmpresa, 
 
   @EntityGraph(attributePaths = {"empresa"})
   Optional<UsuarioEmpresa> findByUsuarioIdAndPadrao(Long usuarioId, Integer padrao);
+
+  boolean existsByEmpresaId(Long empresaId);
 }

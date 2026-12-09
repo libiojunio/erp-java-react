@@ -18,6 +18,8 @@ import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.veiculo.service.CorService;
 import com.erp.veiculo.service.MarcaService;
 import com.erp.veiculo.service.ModeloService;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,6 +47,9 @@ class CadastrosVeiculoAuxiliaresTest {
 
   @Mock
   private VeiculoRepository veiculoRepository;
+
+  @Mock
+  private VendaRepository vendaRepository;
 
   @InjectMocks
   private MarcaService marcaService;
@@ -117,5 +122,25 @@ class CadastrosVeiculoAuxiliaresTest {
 
     assertThrows(BusinessException.class, () -> corService.deletar(5L));
     verify(corRepository, never()).delete(any(Cor.class));
+  }
+
+  @Test
+  @DisplayName("Deve impedir inativação de cor, marca e modelo quando houver orçamento em andamento")
+  void deveImpedirInativacaoQuandoHouverOrcamentoEmAndamento() {
+    Cor cor = Cor.builder().id(5L).nome("Azul").situacao(SituacaoRegistroEnum.ATIVO).build();
+    Marca marca = Marca.builder().id(1L).nome("Honda").situacao(SituacaoRegistroEnum.ATIVO).build();
+    Modelo modelo = Modelo.builder().id(10L).marca(marca).nome("Civic").situacao(SituacaoRegistroEnum.ATIVO).build();
+
+    when(corRepository.findById(5L)).thenReturn(Optional.of(cor));
+    when(vendaRepository.existsByVeiculoCorIdAndStatus(5L, StatusVendaEnum.ORCAMENTO)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> corService.alterarSituacao(5L, "INATIVO"));
+
+    when(marcaRepository.findById(1L)).thenReturn(Optional.of(marca));
+    when(vendaRepository.existsByVeiculoMarcaIdAndStatus(1L, StatusVendaEnum.ORCAMENTO)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> marcaService.alterarSituacao(1L, "INATIVO"));
+
+    when(modeloRepository.findWithMarcaById(10L)).thenReturn(Optional.of(modelo));
+    when(vendaRepository.existsByVeiculoModeloIdAndStatus(10L, StatusVendaEnum.ORCAMENTO)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> modeloService.alterarSituacao(10L, "INATIVO"));
   }
 }

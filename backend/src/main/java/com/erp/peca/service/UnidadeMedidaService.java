@@ -13,6 +13,8 @@ import com.erp.peca.mapper.UnidadeMedidaMapeador;
 import com.erp.peca.repository.PecaRepository;
 import com.erp.peca.repository.UnidadeMedidaRepository;
 import com.erp.peca.repository.UnidadeMedidaSpecification;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaItemRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -32,6 +34,7 @@ public class UnidadeMedidaService {
 
   private final UnidadeMedidaRepository unidadeMedidaRepository;
   private final PecaRepository pecaRepository;
+  private final VendaItemRepository vendaItemRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(UnidadeMedidaFiltroForm filtro, Pageable pageable) {
@@ -121,6 +124,11 @@ public class UnidadeMedidaService {
     SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
     if (situacao == null) {
       throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
+    }
+
+    if (SituacaoRegistroEnum.INATIVO.equals(situacao)
+        && vendaItemRepository.existsByPecaUnidadeMedidaIdAndVendaStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar esta unidade de medida pois existe venda/orçamento em andamento para produto vinculado a ela.");
     }
 
     entidade.setSituacao(situacao);

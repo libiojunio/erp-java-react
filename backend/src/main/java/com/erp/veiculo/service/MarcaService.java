@@ -14,6 +14,8 @@ import com.erp.veiculo.repository.MarcaRepository;
 import com.erp.veiculo.repository.MarcaSpecification;
 import com.erp.veiculo.repository.ModeloRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -34,6 +36,7 @@ public class MarcaService {
   private final MarcaRepository marcaRepository;
   private final ModeloRepository modeloRepository;
   private final VeiculoRepository veiculoRepository;
+  private final VendaRepository vendaRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(MarcaFiltroForm filtro, Pageable pageable) {
@@ -130,6 +133,11 @@ public class MarcaService {
 
     Marca marca = marcaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Marca não encontrada com ID: " + id));
+
+    if (SituacaoRegistroEnum.INATIVO.equals(situacaoEnum)
+        && vendaRepository.existsByVeiculoMarcaIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
+      throw new BusinessException("Não é possível inativar esta marca pois existe venda/orçamento em andamento para veículo vinculado a ela.");
+    }
 
     marca.setSituacao(situacaoEnum);
     Marca salva = marcaRepository.save(marca);

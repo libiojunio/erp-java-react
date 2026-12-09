@@ -409,4 +409,39 @@ class UsuarioPerfilServiceTest {
               .build()));
     }
   }
+
+  @Test
+  @DisplayName("Deve impedir inativação ou exclusão com alteração pendente ou sendo único administrador ativo")
+  void deveImpedirInativacaoOuExclusaoQuandoPendenteOuUnicoAdmin() {
+    Usuario usuarioPendente = Usuario.builder()
+        .id(50L)
+        .nome("Usuário Pendente")
+        .email("pendente@empresa.com.br")
+        .situacao(SituacaoUsuarioEnum.ATIVO)
+        .tokenAlteracaoEmail("tok-email")
+        .perfis(Set.of())
+        .build();
+
+    when(usuarioRepository.findDetalhesById(50L)).thenReturn(Optional.of(usuarioPendente));
+    when(usuarioRepository.findById(50L)).thenReturn(Optional.of(usuarioPendente));
+    assertThrows(BusinessException.class, () -> usuarioService.alterarSituacao(50L, "INATIVO"));
+    assertThrows(BusinessException.class, () -> usuarioService.deletar(50L));
+
+    Perfil adminPerfil = Perfil.builder().id(1L).nome("ROLE_ADMIN").build();
+    Usuario ultimoAdmin = Usuario.builder()
+        .id(51L)
+        .nome("Admin Único")
+        .email("admin2@empresa.com.br")
+        .situacao(SituacaoUsuarioEnum.ATIVO)
+        .perfis(Set.of(adminPerfil))
+        .build();
+
+    when(usuarioRepository.findDetalhesById(51L)).thenReturn(Optional.of(ultimoAdmin));
+    when(usuarioRepository.findById(51L)).thenReturn(Optional.of(ultimoAdmin));
+    when(usuarioRepository.countByPerfilAdminAndSituacao(SituacaoUsuarioEnum.ATIVO)).thenReturn(1L);
+
+    assertThrows(BusinessException.class, () -> usuarioService.alterarSituacao(51L, "INATIVO"));
+    assertThrows(BusinessException.class, () -> usuarioService.deletar(51L));
+    verify(usuarioRepository, never()).delete(any(Usuario.class));
+  }
 }

@@ -30,6 +30,11 @@ public interface VeiculoRepository extends JpaRepository<Veiculo, Long>, JpaSpec
 
   boolean existsByEmpresaIdAndPlacaAndIdNot(Long empresaId, String placa, Long id);
 
+  boolean existsByEmpresaId(Long empresaId);
+
+  @Query("SELECT CASE WHEN COUNT(vc) > 0 THEN true ELSE false END FROM VeiculoCliente vc WHERE vc.cliente.id = :clienteId")
+  boolean existsByClienteId(@Param("clienteId") Long clienteId);
+
   boolean existsByMarcaId(Long marcaId);
 
   boolean existsByModeloId(Long modeloId);

@@ -29,6 +29,8 @@ public interface PecaRepository extends JpaRepository<Peca, Long>, JpaSpecificat
 
   Optional<Peca> findByIdAndEmpresaId(Long id, Long empresaId);
 
+  boolean existsByEmpresaId(Long empresaId);
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT p FROM Peca p WHERE p.id = :id AND p.empresaId = :empresaId")
   Optional<Peca> findByIdAndEmpresaIdComLock(@Param("id") Long id, @Param("empresaId") Long empresaId);

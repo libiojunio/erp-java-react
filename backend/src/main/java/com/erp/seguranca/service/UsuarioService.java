@@ -340,6 +340,17 @@ public class UsuarioService {
       throw new BusinessException("Não é permitido inativar ou bloquear o próprio usuário autenticado.");
     }
 
+    if (!SituacaoUsuarioEnum.ATIVO.equals(situacaoEnum)) {
+      if (possuiSolicitacaoEmAndamento(usuario)) {
+        throw new BusinessException("Não é possível inativar ou bloquear este usuário pois existe solicitação de alteração de senha ou e-mail pendente de confirmação.");
+      }
+      if (SituacaoUsuarioEnum.ATIVO.equals(usuario.getSituacao())
+          && possuiPerfilAdmin(usuario)
+          && usuarioRepository.countByPerfilAdminAndSituacao(SituacaoUsuarioEnum.ATIVO) <= 1) {
+        throw new BusinessException("Não é possível inativar ou bloquear o único administrador ativo do sistema.");
+      }
+    }
+
     if (SituacaoUsuarioEnum.BLOQUEADO.equals(usuario.getSituacao()) && SituacaoUsuarioEnum.ATIVO.equals(situacaoEnum)) {
       throw new BusinessException("Para desbloquear um usuário com acesso bloqueado, utilize a ação específica 'Desbloquear Acesso'.");
     }
@@ -410,6 +421,16 @@ public class UsuarioService {
 
     if (ehProprioUsuarioLogado(usuario)) {
       throw new BusinessException("Não é permitido excluir o próprio usuário autenticado.");
+    }
+
+    if (possuiSolicitacaoEmAndamento(usuario)) {
+      throw new BusinessException("Não é possível excluir este usuário pois existe solicitação de alteração de senha ou e-mail pendente de confirmação.");
+    }
+
+    if (SituacaoUsuarioEnum.ATIVO.equals(usuario.getSituacao())
+        && possuiPerfilAdmin(usuario)
+        && usuarioRepository.countByPerfilAdminAndSituacao(SituacaoUsuarioEnum.ATIVO) <= 1) {
+      throw new BusinessException("Não é possível excluir o único administrador ativo do sistema.");
     }
 
     usuarioRepository.delete(usuario);
@@ -532,6 +553,15 @@ public class UsuarioService {
   private boolean ehProprioUsuarioLogado(Usuario usuario) {
     String emailLogado = ContextoErp.atual().getUsuarioEmail();
     return emailLogado != null && usuario.getEmail() != null && emailLogado.equalsIgnoreCase(usuario.getEmail());
+  }
+
+  private boolean possuiSolicitacaoEmAndamento(Usuario usuario) {
+    return usuario.getTokenAlteracaoSenha() != null || usuario.getTokenAlteracaoEmail() != null;
+  }
+
+  private boolean possuiPerfilAdmin(Usuario usuario) {
+    return usuario.getPerfis() != null && usuario.getPerfis().stream()
+        .anyMatch(perfil -> perfil.getNome() != null && "ROLE_ADMIN".equalsIgnoreCase(perfil.getNome()));
   }
 
   private String normalizarNome(String nome) {

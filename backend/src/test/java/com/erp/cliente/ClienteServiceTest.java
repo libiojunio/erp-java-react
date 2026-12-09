@@ -10,6 +10,9 @@ import com.erp.cliente.repository.ClienteRepository;
 import com.erp.cliente.service.ClienteService;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.veiculo.repository.VeiculoRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +37,12 @@ class ClienteServiceTest {
 
   @Mock
   private com.erp.arquivo.service.ArquivoService arquivoService;
+
+  @Mock
+  private VeiculoRepository veiculoRepository;
+
+  @Mock
+  private VendaRepository vendaRepository;
 
   @InjectMocks
   private ClienteService clienteService;
@@ -223,5 +233,31 @@ class ClienteServiceTest {
     assertEquals(20L, response.getId());
     assertNull(response.getDocumento());
     verify(clienteRepository, never()).existsByEmpresaIdAndDocumento(any(), any());
+  }
+
+  @Test
+  @DisplayName("Deve impedir exclusão de cliente vinculado a veículo ou venda e inativação com orçamento em andamento")
+  void deveImpedirExclusaoOuInativacaoQuandoHouverVinculos() {
+    Cliente cliente = Cliente.builder()
+        .id(30L)
+        .empresaId(1L)
+        .tipoPessoa(TipoPessoaEnum.PF)
+        .nomeRazaoSocial("MARIA SOUZA")
+        .situacao(SituacaoClienteEnum.ATIVO)
+        .build();
+
+    when(clienteRepository.findByIdAndEmpresaId(30L, 1L)).thenReturn(Optional.of(cliente));
+    when(veiculoRepository.existsByClienteId(30L)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> clienteService.deletar(30L));
+    verify(clienteRepository, never()).delete(any(Cliente.class));
+
+    when(veiculoRepository.existsByClienteId(30L)).thenReturn(false);
+    when(vendaRepository.existsByClienteId(30L)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> clienteService.deletar(30L));
+    verify(clienteRepository, never()).delete(any(Cliente.class));
+
+    when(vendaRepository.existsByClienteIdAndStatus(30L, StatusVendaEnum.ORCAMENTO)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> clienteService.alterarSituacao(30L, "INATIVO"));
+    verify(clienteRepository, never()).save(any(Cliente.class));
   }
 }

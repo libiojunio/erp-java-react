@@ -2,10 +2,12 @@ package com.erp.empresa.service;
 
 import com.erp.arquivo.dto.ArquivoDto;
 import com.erp.arquivo.service.ArquivoService;
+import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.domain.enums.UfEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.multitenancy.TenantContext;
 import com.erp.comum.validation.CnpjValidator;
 import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
@@ -16,10 +18,15 @@ import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.mapper.EmpresaMapeador;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.empresa.repository.EmpresaSpecification;
+import com.erp.fornecedor.repository.FornecedorRepository;
+import com.erp.peca.repository.PecaRepository;
 import com.erp.seguranca.domain.Usuario;
 import com.erp.seguranca.domain.UsuarioEmpresa;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
+import com.erp.veiculo.repository.VeiculoRepository;
+import com.erp.venda.domain.enums.StatusVendaEnum;
+import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -43,6 +50,11 @@ public class EmpresaService {
   private final UsuarioRepository usuarioRepository;
   private final UsuarioEmpresaRepository usuarioEmpresaRepository;
   private final ArquivoService arquivoService;
+  private final ClienteRepository clienteRepository;
+  private final FornecedorRepository fornecedorRepository;
+  private final VeiculoRepository veiculoRepository;
+  private final PecaRepository pecaRepository;
+  private final VendaRepository vendaRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listar(EmpresaFiltroForm form) {
@@ -210,6 +222,15 @@ public class EmpresaService {
     Empresa empresa = empresaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
 
+    if (SituacaoEmpresaEnum.INATIVO.equals(situacaoEnum)) {
+      if (id.equals(TenantContext.getTenantId())) {
+        throw new BusinessException("Não é possível inativar a empresa que está ativa na sessão atual.");
+      }
+      if (vendaRepository.existsByEmpresaIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
+        throw new BusinessException("Não é possível inativar esta empresa pois existem vendas/orçamentos em andamento vinculados a ela.");
+      }
+    }
+
     empresa.setSituacao(situacaoEnum);
     empresa = empresaRepository.save(empresa);
     log.info("Situação da empresa ID {} alterada para: {}", empresa.getId(), empresa.getSituacao());
@@ -221,6 +242,28 @@ public class EmpresaService {
   public void deletar(Long id) {
     Empresa empresa = empresaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
+
+    if (id.equals(TenantContext.getTenantId())) {
+      throw new BusinessException("Não é possível excluir a empresa que está ativa na sessão atual.");
+    }
+    if (usuarioEmpresaRepository.existsByEmpresaId(id)) {
+      throw new BusinessException("Não é possível excluir esta empresa pois existem usuários vinculados a ela. Utilize a inativação.");
+    }
+    if (clienteRepository.existsByEmpresaId(id)) {
+      throw new BusinessException("Não é possível excluir esta empresa pois existem clientes vinculados a ela. Utilize a inativação.");
+    }
+    if (fornecedorRepository.existsByEmpresaId(id)) {
+      throw new BusinessException("Não é possível excluir esta empresa pois existem fornecedores vinculados a ela. Utilize a inativação.");
+    }
+    if (veiculoRepository.existsByEmpresaId(id)) {
+      throw new BusinessException("Não é possível excluir esta empresa pois existem veículos vinculados a ela. Utilize a inativação.");
+    }
+    if (pecaRepository.existsByEmpresaId(id)) {
+      throw new BusinessException("Não é possível excluir esta empresa pois existem produtos vinculados a ela. Utilize a inativação.");
+    }
+    if (vendaRepository.existsByEmpresaId(id)) {
+      throw new BusinessException("Não é possível excluir esta empresa pois existem vendas/orçamentos vinculados a ela. Utilize a inativação.");
+    }
 
     Long arquivoId = empresa.getArquivoId();
     empresa.setArquivoId(null);

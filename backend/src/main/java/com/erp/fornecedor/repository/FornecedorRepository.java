@@ -17,6 +17,8 @@ public interface FornecedorRepository extends JpaRepository<Fornecedor, Long>, J
 
   Optional<Fornecedor> findByIdAndEmpresaId(Long id, Long empresaId);
 
+  boolean existsByEmpresaId(Long empresaId);
+
   boolean existsByEmpresaIdAndDocumento(Long empresaId, String documento);
 
   boolean existsByEmpresaIdAndDocumentoAndIdNot(Long empresaId, String documento, Long id);

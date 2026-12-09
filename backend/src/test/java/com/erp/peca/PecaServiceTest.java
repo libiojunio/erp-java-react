@@ -220,4 +220,30 @@ class PecaServiceTest {
     assertEquals(new BigDecimal("7"), movCaptor.getValue().getSaldoPosterior());
     assertEquals(motivo, movCaptor.getValue().getMotivoBaixa());
   }
+
+  @Test
+  @DisplayName("Deve impedir exclusão de produto com movimentação de estoque e inativação com orçamento em andamento")
+  void deveImpedirExclusaoComMovimentacaoOuInativacaoComOrcamento() {
+    Peca peca = Peca.builder()
+        .id(5L)
+        .empresaId(1L)
+        .tipoPeca(tipoPeca)
+        .unidadeMedida(unidadeMedida)
+        .codigo("PEC-00005")
+        .nome("Filtro de Óleo")
+        .situacao(SituacaoRegistroEnum.ATIVO)
+        .build();
+
+    when(pecaRepository.findByIdAndEmpresaId(5L, 1L)).thenReturn(Optional.of(peca));
+    when(vendaItemRepository.existsByPecaId(5L)).thenReturn(false);
+    when(movimentacaoRepository.existsByPecaId(5L)).thenReturn(true);
+    assertThrows(BusinessException.class, () -> pecaService.deletar(5L));
+    verify(pecaRepository, never()).delete(any(Peca.class));
+
+    when(pecaRepository.findWithDetailsByIdAndEmpresaId(5L, 1L)).thenReturn(Optional.of(peca));
+    when(vendaItemRepository.existsByPecaIdAndVendaStatus(5L, com.erp.venda.domain.enums.StatusVendaEnum.ORCAMENTO))
+        .thenReturn(true);
+    assertThrows(BusinessException.class, () -> pecaService.alterarSituacao(5L, "INATIVO"));
+    verify(pecaRepository, never()).save(any(Peca.class));
+  }
 }
