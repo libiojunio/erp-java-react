@@ -3,16 +3,16 @@ import { CadastroSimplesPage } from '../components/common/CadastroSimplesPage';
 import { STORAGE_KEYS } from '../constants/textos';
 import { LIMITES_CAMPOS } from '../utils/mascaras';
 
-export const TiposPecaPage: React.FC = () => {
+export const TiposProdutoPage: React.FC = () => {
   return (
     <CadastroSimplesPage
-      titulo="Cadastro de Tipos de Peças"
-      subtitulo="Gerenciamento das categorias e tipos de peças e produtos"
-      textoBotaoNovo="Novo Tipo de Peça"
-      tituloColunaNome="Tipo de Peça"
-      labelCampoNome="Nome do Tipo de Peça"
+      titulo="Cadastro de Tipos de Produtos"
+      subtitulo="Gerenciamento das categorias e tipos de produtos"
+      textoBotaoNovo="Novo Tipo de Produto"
+      tituloColunaNome="Tipo de Produto"
+      labelCampoNome="Nome do Tipo de Produto"
       maxLengthNome={LIMITES_CAMPOS.TIPO_PECA}
-      rotaBase="/tipos-peca"
+      rotaBase="/tipos-produto"
       endpointBase="/tipos-peca"
       storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_TIPOS_PECA}
       storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_TIPOS_PECA}
@@ -20,4 +20,4 @@ export const TiposPecaPage: React.FC = () => {
   );
 };
 
-export default TiposPecaPage;
+export default TiposProdutoPage;

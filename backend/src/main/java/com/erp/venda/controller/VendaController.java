@@ -24,7 +24,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/vendas")
 @RequiredArgsConstructor
-@Tag(name = "Vendas", description = "Endpoints para gerenciamento de vendas de peças vinculadas a veículos e clientes")
+@Tag(name = "Vendas", description = "Endpoints para gerenciamento de vendas de produtos vinculadas a veículos e clientes")
 public class VendaController {
 
   private final VendaService vendaService;

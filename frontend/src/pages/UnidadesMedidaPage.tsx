@@ -7,7 +7,7 @@ export const UnidadesMedidaPage: React.FC = () => {
   return (
     <CadastroSimplesPage
       titulo="Cadastro de Unidades de Medida"
-      subtitulo="Gerenciamento das unidades de medida utilizadas no cadastro de peças"
+      subtitulo="Gerenciamento das unidades de medida utilizadas no cadastro de produtos"
       textoBotaoNovo="Nova Unidade"
       tituloColunaNome="Unidade de Medida"
       labelCampoNome="Nome da Unidade de Medida"

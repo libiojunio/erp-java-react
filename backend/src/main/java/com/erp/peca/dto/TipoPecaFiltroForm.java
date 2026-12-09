@@ -16,10 +16,10 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Formulário com filtros de pesquisa e paginação para tipos de peça")
+@Schema(description = "Formulário com filtros de pesquisa e paginação para tipos de produto")
 public class TipoPecaFiltroForm extends PaginacaoFiltroForm {
 
-  @Schema(description = "Nome do tipo de peça (total ou parcial)")
+  @Schema(description = "Nome do tipo de produto (total ou parcial)")
   private String nome;
 
   @Schema(description = "Situações cadastrais (ATIVO, INATIVO)")

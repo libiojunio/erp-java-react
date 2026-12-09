@@ -76,8 +76,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
 
   const rotaPertenceAoModuloFornecedores = location.pathname.startsWith('/fornecedores');
 
-  const rotaPertenceAoModuloPecas =
+  const rotaPertenceAoModuloProdutos =
+    location.pathname.startsWith('/produtos') ||
     location.pathname.startsWith('/pecas') ||
+    location.pathname.startsWith('/tipos-produto') ||
     location.pathname.startsWith('/tipos-peca') ||
     location.pathname.startsWith('/unidades-medida') ||
     location.pathname.startsWith('/motivos-baixa-estoque');
@@ -94,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     Clientes: rotaPertenceAoModuloClientes,
     Veículos: rotaPertenceAoModuloVeiculos,
     Fornecedores: rotaPertenceAoModuloFornecedores,
-    Peças: rotaPertenceAoModuloPecas,
+    Produtos: rotaPertenceAoModuloProdutos,
     Vendas: rotaPertenceAoModuloVendas,
     Sistema: rotaPertenceAoModuloSistema,
   });
@@ -118,10 +120,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   }, [rotaPertenceAoModuloFornecedores]);
 
   useEffect(() => {
-    if (rotaPertenceAoModuloPecas) {
-      setGruposAbertos((prev) => ({ ...prev, Peças: true }));
+    if (rotaPertenceAoModuloProdutos) {
+      setGruposAbertos((prev) => ({ ...prev, Produtos: true }));
     }
-  }, [rotaPertenceAoModuloPecas]);
+  }, [rotaPertenceAoModuloProdutos]);
 
   useEffect(() => {
     if (rotaPertenceAoModuloVendas) {
@@ -191,16 +193,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       ],
     },
     {
-      text: 'Peças',
+      text: 'Produtos',
       icon: <BuildIcon />,
       corClaro: '#0d9488',
       corEscuro: '#2dd4bf',
       corSelecionado: '#0f766e',
       submenus: [
-        { text: 'Cadastro de tipos de peças', icon: <CategoryIcon fontSize="small" />, path: '/tipos-peca' },
+        { text: 'Cadastro de tipos de produtos', icon: <CategoryIcon fontSize="small" />, path: '/tipos-produto' },
         { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida' },
         { text: 'Cadastro de motivos de baixa', icon: <RemoveShoppingCartIcon fontSize="small" />, path: '/motivos-baixa-estoque' },
-        { text: 'Cadastro de peças', icon: <BuildIcon fontSize="small" />, path: '/pecas' },
+        { text: 'Cadastro de produtos', icon: <BuildIcon fontSize="small" />, path: '/produtos' },
       ],
     },
     {

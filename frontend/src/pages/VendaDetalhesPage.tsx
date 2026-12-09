@@ -327,7 +327,7 @@ export const VendaDetalhesPage: React.FC = () => {
       navigate(`/vendas/visualizar/${salvoId}`, { replace: true });
     },
     onError: (err: any) => {
-      setFormErro(obterMensagemErroApi(err, 'Erro ao salvar a venda. Verifique os dados e o estoque das peças.'));
+      setFormErro(obterMensagemErroApi(err, 'Erro ao salvar a venda. Verifique os dados e o estoque dos produtos.'));
     },
   });
 
@@ -383,14 +383,14 @@ export const VendaDetalhesPage: React.FC = () => {
   const carregandoOperacao =
     salvarMutation.isPending || finalizarMutation.isPending || cancelarMutation.isPending;
 
-  let tituloPagina = 'Nova Venda de Peças';
-  let subtituloPagina = 'Selecione a placa do veículo, o cliente vinculado e adicione as peças';
+  let tituloPagina = 'Nova Venda de Produtos';
+  let subtituloPagina = 'Selecione a placa do veículo, o cliente vinculado e adicione os produtos';
   if (isVisualizacao) {
     tituloPagina = `Venda #${id} — ${veiculoSelecionado?.placa || ''}`;
-    subtituloPagina = 'Detalhes da venda de peças e situação no estoque';
+    subtituloPagina = 'Detalhes da venda de produtos e situação no estoque';
   } else if (isEdicao) {
     tituloPagina = `Alterando Venda #${id}`;
-    subtituloPagina = 'Edição dos dados e peças do orçamento';
+    subtituloPagina = 'Edição dos dados e produtos do orçamento';
   }
 
   let corStatusChip: 'warning' | 'success' | 'error' = 'warning';
@@ -678,7 +678,7 @@ export const VendaDetalhesPage: React.FC = () => {
         conteudo={
           <Typography variant="body1">
             {ehFinalizada
-              ? `Deseja cancelar a Venda #${id}? As quantidades das peças serão estornadas automaticamente para o estoque.`
+              ? `Deseja cancelar a Venda #${id}? As quantidades dos produtos serão estornadas automaticamente para o estoque.`
               : `Deseja cancelar o orçamento #${id}?`}
           </Typography>
         }

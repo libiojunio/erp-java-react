@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Dados para adição de estoque em uma peça informando o preço pago")
+@Schema(description = "Dados para adição de estoque em um produto informando o preço pago")
 public class AdicionarEstoquePecaRequest {
 
   @NotNull(message = "Quantidade é obrigatória.")

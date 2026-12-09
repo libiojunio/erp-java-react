@@ -240,7 +240,7 @@ public class VendaService {
 
   private VendaResponse finalizarInterno(Venda venda) {
     if (venda.getItens() == null || venda.getItens().isEmpty()) {
-      throw new BusinessException("Adicione pelo menos uma peça antes de finalizar a venda.");
+      throw new BusinessException("Adicione pelo menos um produto antes de finalizar a venda.");
     }
 
     for (VendaItem item : venda.getItens()) {
@@ -260,7 +260,7 @@ public class VendaService {
 
   private void preencherItensETotais(Venda venda, VendaRequest request, Long empresaId) {
     if (request.getItens() == null || request.getItens().isEmpty()) {
-      throw new BusinessException("Adicione pelo menos uma peça à venda.");
+      throw new BusinessException("Adicione pelo menos um produto à venda.");
     }
 
     venda.limparItens();
@@ -268,16 +268,16 @@ public class VendaService {
 
     for (VendaItemRequest itemReq : request.getItens()) {
       Peca peca = pecaRepository.findByIdAndEmpresaId(itemReq.getPecaId(), empresaId)
-          .orElseThrow(() -> new BusinessException("Peça ID " + itemReq.getPecaId() + " não encontrada na empresa ativa."));
+          .orElseThrow(() -> new BusinessException("Produto ID " + itemReq.getPecaId() + " não encontrado na empresa ativa."));
 
       BigDecimal quantidade = itemReq.getQuantidade();
       if (quantidade == null || quantidade.compareTo(BigDecimal.ZERO) <= 0) {
-        throw new BusinessException("A quantidade da peça '" + peca.getNome() + "' deve ser maior que zero.");
+        throw new BusinessException("A quantidade do produto '" + peca.getNome() + "' deve ser maior que zero.");
       }
 
       BigDecimal valorUnitario = itemReq.getValorUnitario();
       if (valorUnitario == null || valorUnitario.compareTo(BigDecimal.ZERO) < 0) {
-        throw new BusinessException("Valor unitário inválido para a peça '" + peca.getNome() + "'.");
+        throw new BusinessException("Valor unitário inválido para o produto '" + peca.getNome() + "'.");
       }
       valorUnitario = valorUnitario.setScale(2, RoundingMode.HALF_UP);
 

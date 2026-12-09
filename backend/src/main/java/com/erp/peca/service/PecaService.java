@@ -165,7 +165,7 @@ public class PecaService {
   public PecaResponse buscarPorId(Long id) {
     Long empresaId = obterEmpresaAtivaId();
     Peca peca = pecaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + id));
     return PecaResponse.fromEntity(peca);
   }
 
@@ -173,7 +173,7 @@ public class PecaService {
   public Page<Map<String, Object>> listarMovimentacoes(Long pecaId, Pageable pageable) {
     Long empresaId = obterEmpresaAtivaId();
     pecaRepository.findByIdAndEmpresaId(pecaId, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + pecaId));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + pecaId));
 
     Pageable paginacao = pageable;
     if (paginacao == null || paginacao.getSort().isUnsorted()) {
@@ -242,7 +242,7 @@ public class PecaService {
       Fornecedor fornecedorInicial = buscarFornecedorAtivo(request.getFornecedorId(), empresaId);
       String obs = normalizarTextoOpcional(request.getObservacaoInicial());
       if (obs == null) {
-        obs = "Saldo inicial informado no cadastro da peça";
+        obs = "Saldo inicial informado no cadastro do produto";
       }
       registrarMovimentacao(
           salva,
@@ -259,7 +259,7 @@ public class PecaService {
       );
     }
 
-    log.info("Peça cadastrada com sucesso: ID={}, SKU={}, EmpresaID={}", salva.getId(), salva.getCodigo(), empresaId);
+    log.info("Produto cadastrado com sucesso: ID={}, SKU={}, EmpresaID={}", salva.getId(), salva.getCodigo(), empresaId);
     return PecaResponse.fromEntity(salva);
   }
 
@@ -267,7 +267,7 @@ public class PecaService {
   public PecaResponse atualizar(Long id, PecaRequest request) {
     Long empresaId = obterEmpresaAtivaId();
     Peca peca = pecaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + id));
 
     if (request.getVersao() != null && !request.getVersao().equals(peca.getVersao())) {
       throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
@@ -288,7 +288,7 @@ public class PecaService {
     peca.setPrecoVenda(valorNaoNegativo(request.getPrecoVenda()).setScale(2, RoundingMode.HALF_UP));
 
     Peca atualizada = pecaRepository.save(peca);
-    log.info("Peça atualizada com sucesso: ID={}, SKU={}, EmpresaID={}", atualizada.getId(), atualizada.getCodigo(), empresaId);
+    log.info("Produto atualizado com sucesso: ID={}, SKU={}, EmpresaID={}", atualizada.getId(), atualizada.getCodigo(), empresaId);
     return PecaResponse.fromEntity(atualizada);
   }
 
@@ -296,7 +296,7 @@ public class PecaService {
   public PecaResponse adicionarEstoque(Long id, AdicionarEstoquePecaRequest request) {
     Long empresaId = obterEmpresaAtivaId();
     Peca peca = pecaRepository.findByIdAndEmpresaIdComLock(id, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + id));
 
     BigDecimal qtdEntrada = request.getQuantidade();
     if (qtdEntrada == null || qtdEntrada.compareTo(BigDecimal.ZERO) <= 0) {
@@ -340,7 +340,7 @@ public class PecaService {
   public PecaResponse subtrairEstoque(Long id, SubtrairEstoquePecaRequest request) {
     Long empresaId = obterEmpresaAtivaId();
     Peca peca = pecaRepository.findByIdAndEmpresaIdComLock(id, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + id));
 
     BigDecimal qtdSaida = request.getQuantidade();
     if (qtdSaida == null || qtdSaida.compareTo(BigDecimal.ZERO) <= 0) {
@@ -382,12 +382,12 @@ public class PecaService {
   @Transactional
   public void registrarSaidaVenda(Long pecaId, BigDecimal quantidade, BigDecimal custoUnitario, Long vendaId, Long empresaId) {
     Peca peca = pecaRepository.findByIdAndEmpresaIdComLock(pecaId, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + pecaId));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + pecaId));
 
     BigDecimal saldoAnterior = valorNaoNegativo(peca.getEstoqueAtual());
     if (saldoAnterior.compareTo(quantidade) < 0) {
       throw new BusinessException(
-          "Estoque insuficiente para a peça '" + peca.getNome() + "'. Disponível: "
+          "Estoque insuficiente para o produto '" + peca.getNome() + "'. Disponível: "
               + saldoAnterior.stripTrailingZeros().toPlainString()
               + ", solicitado: " + quantidade.stripTrailingZeros().toPlainString() + "."
       );
@@ -415,7 +415,7 @@ public class PecaService {
   @Transactional
   public void registrarEstornoVenda(Long pecaId, BigDecimal quantidade, BigDecimal custoUnitario, Long vendaId, Long empresaId) {
     Peca peca = pecaRepository.findByIdAndEmpresaIdComLock(pecaId, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + pecaId));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + pecaId));
 
     BigDecimal saldoAnterior = valorNaoNegativo(peca.getEstoqueAtual());
     BigDecimal saldoPosterior = saldoAnterior.add(quantidade);
@@ -441,7 +441,7 @@ public class PecaService {
   public PecaResponse alterarSituacao(Long id, String novaSituacao) {
     Long empresaId = obterEmpresaAtivaId();
     Peca peca = pecaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + id));
 
     SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
     if (situacao == null) {
@@ -456,10 +456,10 @@ public class PecaService {
   public void deletar(Long id) {
     Long empresaId = obterEmpresaAtivaId();
     Peca peca = pecaRepository.findByIdAndEmpresaId(id, empresaId)
-        .orElseThrow(() -> new ResourceNotFoundException("Peça não encontrada com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Produto não encontrado com ID: " + id));
 
     if (vendaItemRepository.existsByPecaId(id)) {
-      throw new BusinessException("Não é possível excluir esta peça pois existem vendas vinculadas a ela. Utilize a inativação.");
+      throw new BusinessException("Não é possível excluir este produto pois existem vendas vinculadas a ele. Utilize a inativação.");
     }
 
     pecaRepository.delete(peca);
@@ -537,7 +537,7 @@ public class PecaService {
 
   private TipoPeca buscarTipoPeca(Long tipoPecaId) {
     return tipoPecaRepository.findById(tipoPecaId)
-        .orElseThrow(() -> new BusinessException("Tipo de peça não encontrado com ID: " + tipoPecaId));
+        .orElseThrow(() -> new BusinessException("Tipo de produto não encontrado com ID: " + tipoPecaId));
   }
 
   private UnidadeMedida buscarUnidadeMedida(Long unidadeMedidaId) {
@@ -547,7 +547,7 @@ public class PecaService {
 
   private String normalizarNome(String nome) {
     if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome da peça é obrigatório.");
+      throw new BusinessException("Nome do produto é obrigatório.");
     }
     return nome.trim();
   }

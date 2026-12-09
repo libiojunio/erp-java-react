@@ -133,7 +133,7 @@ public class UnidadeMedidaService {
         .orElseThrow(() -> new ResourceNotFoundException("Unidade de medida não encontrada com ID: " + id));
 
     if (pecaRepository.existsByUnidadeMedidaId(id)) {
-      throw new BusinessException("Não é possível excluir esta unidade de medida pois existem peças vinculadas a ela. Utilize a inativação.");
+      throw new BusinessException("Não é possível excluir esta unidade de medida pois existem produtos vinculados a ela. Utilize a inativação.");
     }
 
     unidadeMedidaRepository.delete(entidade);

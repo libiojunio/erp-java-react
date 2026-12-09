@@ -78,7 +78,7 @@ public class TipoPecaService {
   @Transactional(readOnly = true)
   public TipoPecaResponse buscarPorId(Long id) {
     TipoPeca tipo = tipoPecaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Tipo de peça não encontrado com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Tipo de produto não encontrado com ID: " + id));
     return TipoPecaResponse.fromEntity(tipo);
   }
 
@@ -86,7 +86,7 @@ public class TipoPecaService {
   public TipoPecaResponse criar(TipoPecaRequest request) {
     String nomeLimpo = normalizarNome(request.getNome());
     if (tipoPecaRepository.existsByNomeIgnoreCase(nomeLimpo)) {
-      throw new BusinessException("Já existe um tipo de peça cadastrado com o nome '" + nomeLimpo + "'.");
+      throw new BusinessException("Já existe um tipo de produto cadastrado com o nome '" + nomeLimpo + "'.");
     }
 
     TipoPeca tipo = TipoPeca.builder()
@@ -95,14 +95,14 @@ public class TipoPecaService {
         .build();
 
     TipoPeca salvo = tipoPecaRepository.save(tipo);
-    log.info("Tipo de peça cadastrado com sucesso: ID={}, Nome={}", salvo.getId(), salvo.getNome());
+    log.info("Tipo de produto cadastrado com sucesso: ID={}, Nome={}", salvo.getId(), salvo.getNome());
     return TipoPecaResponse.fromEntity(salvo);
   }
 
   @Transactional
   public TipoPecaResponse atualizar(Long id, TipoPecaRequest request) {
     TipoPeca tipo = tipoPecaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Tipo de peça não encontrado com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Tipo de produto não encontrado com ID: " + id));
 
     if (request.getVersao() != null && !request.getVersao().equals(tipo.getVersao())) {
       throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
@@ -110,19 +110,19 @@ public class TipoPecaService {
 
     String nomeLimpo = normalizarNome(request.getNome());
     if (tipoPecaRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
-      throw new BusinessException("Já existe outro tipo de peça cadastrado com o nome '" + nomeLimpo + "'.");
+      throw new BusinessException("Já existe outro tipo de produto cadastrado com o nome '" + nomeLimpo + "'.");
     }
 
     tipo.setNome(nomeLimpo);
     TipoPeca atualizado = tipoPecaRepository.save(tipo);
-    log.info("Tipo de peça atualizado com sucesso: ID={}, Nome={}", atualizado.getId(), atualizado.getNome());
+    log.info("Tipo de produto atualizado com sucesso: ID={}, Nome={}", atualizado.getId(), atualizado.getNome());
     return TipoPecaResponse.fromEntity(atualizado);
   }
 
   @Transactional
   public TipoPecaResponse alterarSituacao(Long id, String novaSituacao) {
     TipoPeca tipo = tipoPecaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Tipo de peça não encontrado com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Tipo de produto não encontrado com ID: " + id));
 
     SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
     if (situacao == null) {
@@ -137,10 +137,10 @@ public class TipoPecaService {
   @Transactional
   public void deletar(Long id) {
     TipoPeca tipo = tipoPecaRepository.findById(id)
-        .orElseThrow(() -> new ResourceNotFoundException("Tipo de peça não encontrado com ID: " + id));
+        .orElseThrow(() -> new ResourceNotFoundException("Tipo de produto não encontrado com ID: " + id));
 
     if (pecaRepository.existsByTipoPecaId(id)) {
-      throw new BusinessException("Não é possível excluir este tipo de peça pois existem peças vinculadas a ele. Utilize a inativação.");
+      throw new BusinessException("Não é possível excluir este tipo de produto pois existem produtos vinculados a ele. Utilize a inativação.");
     }
 
     tipoPecaRepository.delete(tipo);
@@ -148,7 +148,7 @@ public class TipoPecaService {
 
   private String normalizarNome(String nome) {
     if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome do tipo de peça é obrigatório.");
+      throw new BusinessException("Nome do tipo de produto é obrigatório.");
     }
     return nome.trim();
   }

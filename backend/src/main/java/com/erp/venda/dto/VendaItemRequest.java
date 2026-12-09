@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class VendaItemRequest {
 
-  @NotNull(message = "Peça é obrigatória.")
+  @NotNull(message = "Produto é obrigatório.")
   private Long pecaId;
 
   @NotNull(message = "Quantidade é obrigatória.")

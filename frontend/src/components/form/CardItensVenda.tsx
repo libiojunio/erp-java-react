@@ -16,7 +16,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import CheckIcon from '@mui/icons-material/Check';
 import CloseIcon from '@mui/icons-material/Close';
-import { CampoPeca } from './CampoPeca';
+import { CampoProduto } from './CampoProduto';
 import { CampoTexto } from './CampoTexto';
 import { CampoMonetario } from './CampoMonetario';
 import { BotaoTooltip } from '../common/BotaoTooltip';
@@ -202,10 +202,10 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
   const totalUnidades = itens.reduce((acc, item) => acc + Number(item.quantidade || 0), 0);
 
   let severidadeSemItens = SeveridadeAlertaEnum.INFO;
-  let textoSemItens = 'Nenhuma peça vinculada à venda.';
+  let textoSemItens = 'Nenhum produto vinculado à venda.';
   if (!visualizando) {
     severidadeSemItens = SeveridadeAlertaEnum.ERROR;
-    textoSemItens = 'É obrigatório adicionar pelo menos uma peça à venda.';
+    textoSemItens = 'É obrigatório adicionar pelo menos um produto à venda.';
   }
 
   let conteudoLista: React.ReactNode = (
@@ -239,7 +239,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {item.pecaCodigo ? `Código: ${item.pecaCodigo} · ` : ''}
-                      {item.tipoPecaNome || 'Peça'}
+                      {item.tipoPecaNome || 'Produto'}
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 6, sm: 2.5 }}>
@@ -341,7 +341,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                       onClick={() => handleIniciarEdicao(idx)}
                     />
                     <BotaoTooltip
-                      titulo="Excluir peça da venda"
+                      titulo="Excluir produto da venda"
                       icone={<DeleteOutlineIcon fontSize="small" />}
                       size="small"
                       color="error"
@@ -362,7 +362,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
     <Card elevation={1}>
       <CardHeader
         avatar={<BuildIcon color="primary" />}
-        title={`Peças / Produtos da Venda (${itens.length})`}
+        title={`Produtos da Venda (${itens.length})`}
         slotProps={{ title: { variant: 'h6', fontWeight: 600, fontSize: '1.05rem' } }}
         sx={{
           bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
@@ -376,7 +376,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
           <Box sx={{ mb: 2.5 }}>
             <Grid container spacing={1.5} alignItems="flex-start">
               <Grid size={{ xs: 12, sm: 5 }}>
-                <CampoPeca
+                <CampoProduto
                   size="small"
                   valor={pecaId}
                   pecaSelecionadaInicial={pecaObjeto}
@@ -470,7 +470,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
             </Box>
             <Box>
               <Typography variant="caption" color="text.secondary" display="block">
-                Subtotal das Peças
+                Subtotal dos Produtos
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {formatarMoeda(subtotalGeral)}

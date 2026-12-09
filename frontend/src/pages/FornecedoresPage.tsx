@@ -211,7 +211,7 @@ export const FornecedoresPage: React.FC<FornecedoresPageProps> = ({
     <Box>
       <PageHeader
         title="Cadastro de Fornecedores"
-        subtitle="Gestão de fornecedores vinculados às entradas e compras de peças — Delta Lubrificantes"
+        subtitle="Gestão de fornecedores vinculados às entradas e compras de produtos — Delta Lubrificantes"
         actions={
           <>
             <BotaoTooltip

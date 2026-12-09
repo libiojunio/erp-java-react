@@ -2,20 +2,14 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Box,
   Typography,
-  Button,
   Paper,
   CircularProgress,
   Tabs,
   Tab,
-  Card,
-  CardContent,
-  CardHeader,
   ToggleButtonGroup,
   ToggleButton,
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import AddIcon from '@mui/icons-material/Add';
 import PersonIcon from '@mui/icons-material/Person';
 import BusinessIcon from '@mui/icons-material/Business';
 import HomeIcon from '@mui/icons-material/Home';
@@ -26,33 +20,30 @@ import { api } from '../services/api';
 import { CampoVisualizacao } from '../components/common/CampoVisualizacao';
 import { Alerta } from '../components/common/Alerta';
 import { Render } from '../components/common/Render';
-import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
 import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
 import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioDetalhes';
 import { DetalhesHeader } from '../components/layout/DetalhesHeader';
+import { TabEnderecosCliente } from '../components/cliente/TabEnderecosCliente';
+import { TabContatosCliente } from '../components/cliente/TabContatosCliente';
 import {
   CampoTexto,
   CampoData,
   CampoTelefone,
   CampoAnexo,
-  CamposEndereco,
 } from '../components/form';
-import { ClienteForm, EnderecoForm, ContatoForm, ClienteDadosIniciais } from '../types/cliente';
+import { ClienteForm, ClienteDadosIniciais } from '../types/cliente';
 import { SituacaoEnum } from '../enums/SituacaoEnum';
 import { TipoPessoaEnum } from '../enums/TipoPessoaEnum';
-import { TipoEnderecoEnum } from '../enums/TipoEnderecoEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
   LABEL_CNPJ,
   LABEL_CPF,
-  LABEL_EMAIL,
   LABEL_NOME_FANTASIA,
 } from '../constants/textos';
 import {
   formatarCpf,
   formatarCnpj,
-  formatarCep,
   formatarTelefone,
   validarCpf,
   validarCnpj,
@@ -77,19 +68,6 @@ const formVazio: ClienteForm = {
   telefone: '',
   arquivoId: null,
   arquivo: null,
-  enderecos: [
-    {
-      tipo: TipoEnderecoEnum.PRINCIPAL,
-      cep: '',
-      logradouro: '',
-      numero: '',
-      complemento: '',
-      bairro: '',
-      cidade: '',
-      uf: '',
-    },
-  ],
-  contatos: [],
 };
 
 export const ClienteDetalhesPage: React.FC = () => {
@@ -103,6 +81,10 @@ export const ClienteDetalhesPage: React.FC = () => {
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [abaAtiva, setAbaAtiva] = useState(0);
+  const [totalEnderecos, setTotalEnderecos] = useState(0);
+  const [totalContatos, setTotalContatos] = useState(0);
+  const [editandoEnderecos, setEditandoEnderecos] = useState(false);
+  const [editandoContatos, setEditandoContatos] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [situacaoCliente, setSituacaoCliente] = useState<string>(SituacaoEnum.ATIVO);
   const [formData, setFormData] = useState<ClienteForm>(formVazio);
@@ -155,6 +137,9 @@ export const ClienteDetalhesPage: React.FC = () => {
 
   useEffect(() => {
     if (isNovo) {
+      setAbaAtiva(0);
+      setTotalEnderecos(0);
+      setTotalContatos(0);
       setFormData(formVazio);
       setInitialFormData(clonarObjeto(formVazio));
       setSituacaoCliente(SituacaoEnum.ATIVO);
@@ -165,6 +150,8 @@ export const ClienteDetalhesPage: React.FC = () => {
 
     if (clienteCarregado) {
       setSituacaoCliente(clienteCarregado.situacao || SituacaoEnum.ATIVO);
+      setTotalEnderecos(Array.isArray(clienteCarregado.enderecos) ? clienteCarregado.enderecos.length : 0);
+      setTotalContatos(Array.isArray(clienteCarregado.contatos) ? clienteCarregado.contatos.length : 0);
 
       let tipo = TipoPessoaEnum.PJ;
       let docFormatado = formatarCnpj(clienteCarregado.documento || '');
@@ -190,24 +177,6 @@ export const ClienteDetalhesPage: React.FC = () => {
         versao: clienteCarregado.versao,
         arquivoId: clienteCarregado.arquivoId || null,
         arquivo: clienteCarregado.arquivo || null,
-        enderecos: (clienteCarregado.enderecos || []).map((end: any) => ({
-          id: end.id,
-          tipo: end.tipo || TipoEnderecoEnum.PRINCIPAL,
-          cep: formatarCep(end.cep || ''),
-          logradouro: end.logradouro || '',
-          numero: end.numero || '',
-          complemento: end.complemento || '',
-          bairro: end.bairro || '',
-          cidade: end.cidade || '',
-          uf: end.uf || '',
-        })),
-        contatos: (clienteCarregado.contatos || []).map((cto: any) => ({
-          id: cto.id,
-          nome: cto.nome || '',
-          cargo: cto.cargo || '',
-          email: cto.email || '',
-          telefone: formatarTelefone(cto.telefone || ''),
-        })),
       };
 
       setFormData(loadedForm);
@@ -220,75 +189,6 @@ export const ClienteDetalhesPage: React.FC = () => {
   useEffect(() => {
     setCarregando(carregandoQuery);
   }, [carregandoQuery]);
-
-  const handleAdicionarEndereco = () => {
-    let novoTipo = TipoEnderecoEnum.PRINCIPAL;
-    if (formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL)) {
-      novoTipo = TipoEnderecoEnum.COBRANCA;
-    }
-
-    setFormData((prev) => ({
-      ...prev,
-      enderecos: [
-        ...prev.enderecos,
-        {
-          tipo: novoTipo,
-          cep: '',
-          logradouro: '',
-          numero: '',
-          complemento: '',
-          bairro: '',
-          cidade: '',
-          uf: '',
-        },
-      ],
-    }));
-  };
-
-  const handleRemoverEndereco = (index: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      enderecos: prev.enderecos.filter((_, i) => i !== index),
-    }));
-  };
-
-  const handleSubstituirEndereco = (index: number, enderecoAtualizado: EnderecoForm) => {
-    setFormData((prev) => {
-      const novos = [...prev.enderecos];
-      novos[index] = enderecoAtualizado;
-      return { ...prev, enderecos: novos };
-    });
-  };
-
-  const handleAdicionarContato = () => {
-    setFormData((prev) => ({
-      ...prev,
-      contatos: [
-        ...prev.contatos,
-        {
-          nome: '',
-          cargo: '',
-          email: '',
-          telefone: '',
-        },
-      ],
-    }));
-  };
-
-  const handleRemoverContato = (index: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      contatos: prev.contatos.filter((_, i) => i !== index),
-    }));
-  };
-
-  const handleAtualizarContato = (index: number, campo: keyof ContatoForm, valor: string) => {
-    setFormData((prev) => {
-      const novos = [...prev.contatos];
-      novos[index] = { ...novos[index], [campo]: valor };
-      return { ...prev, contatos: novos };
-    });
-  };
 
   const isModified = useMemo(() => {
     if (!initialFormData) {
@@ -334,33 +234,8 @@ export const ClienteDetalhesPage: React.FC = () => {
       }
     }
 
-    if (formData.enderecos.length > 0) {
-      const temPrincipal = formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL);
-      if (!temPrincipal) {
-        return false;
-      }
-
-      for (const end of formData.enderecos) {
-        if (
-          !end.cep.trim() ||
-          !end.logradouro.trim() ||
-          !end.bairro.trim() ||
-          !end.cidade.trim() ||
-          !end.uf.trim()
-        ) {
-          return false;
-        }
-      }
-    }
-
     if (!telefoneValido(formData.telefone)) {
       return false;
-    }
-
-    for (const cto of formData.contatos) {
-      if (!cto.nome.trim() || !telefoneValido(cto.telefone)) {
-        return false;
-      }
     }
 
     return true;
@@ -384,14 +259,6 @@ export const ClienteDetalhesPage: React.FC = () => {
         telefone: limparDigitos(formData.telefone) || null,
         versao: formData.versao,
         arquivoId: formData.arquivoId,
-        enderecos: formData.enderecos.map((end) => ({
-          ...end,
-          cep: limparDigitos(end.cep),
-        })),
-        contatos: formData.contatos.map((cto) => ({
-          ...cto,
-          telefone: limparDigitos(cto.telefone),
-        })),
       };
 
       if (!isNovo && id) {
@@ -631,148 +498,8 @@ export const ClienteDetalhesPage: React.FC = () => {
     situacaoMutation.mutate({ novoStatus });
   };
 
-  let conteudoEnderecos: React.ReactNode = (
-    <Alerta severity={SeveridadeAlertaEnum.INFO}>
-      Nenhum endereço adicionado. Clique em &quot;Adicionar Endereço&quot; acima para registrar endereços de entrega, faturamento ou principal.
-    </Alerta>
-  );
-
-  if (formData.enderecos.length > 0) {
-    conteudoEnderecos = (
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {formData.enderecos.map((end, idx) => {
-          let botaoRemoverEndereco: React.ReactNode = undefined;
-          if (!isVisualizacao) {
-            botaoRemoverEndereco = (
-              <BotaoTooltip
-                titulo="Remover endereço"
-                icone={<DeleteOutlineIcon fontSize="small" />}
-                size="small"
-                color="error"
-                onClick={() => handleRemoverEndereco(idx)}
-              />
-            );
-          }
-
-          return (
-            <Card key={idx} variant="outlined">
-              <CardHeader
-                title={`Endereço ${idx + 1}`}
-                slotProps={{ title: { variant: 'subtitle2', fontWeight: 700 } }}
-                action={botaoRemoverEndereco}
-                sx={{
-                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
-                  py: 1,
-                }}
-              />
-              <CardContent sx={{ pt: 2 }}>
-                <CamposEndereco
-                  visualizando={isVisualizacao}
-                  endereco={end}
-                  exibirTipo
-                  obrigatorio
-                  size="small"
-                  tiposEndereco={dadosIniciais?.tiposEndereco || []}
-                  disabled={salvarMutation.isPending}
-                  onChange={(enderecoAtualizado) => handleSubstituirEndereco(idx, enderecoAtualizado)}
-                />
-              </CardContent>
-            </Card>
-          );
-        })}
-      </Box>
-    );
-  }
-
-  let conteudoContatos: React.ReactNode = (
-    <Alerta severity={SeveridadeAlertaEnum.INFO}>
-      Nenhum contato específico cadastrado. Clique no botão acima para adicionar contatos comerciais, financeiros ou de suporte.
-    </Alerta>
-  );
-
-  if (formData.contatos.length > 0) {
-    conteudoContatos = (
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {formData.contatos.map((cto, idx) => {
-          let botaoRemoverContato: React.ReactNode = undefined;
-          if (!isVisualizacao) {
-            botaoRemoverContato = (
-              <BotaoTooltip
-                titulo="Remover contato"
-                icone={<DeleteOutlineIcon fontSize="small" />}
-                size="small"
-                color="error"
-                onClick={() => handleRemoverContato(idx)}
-              />
-            );
-          }
-
-          return (
-            <Card key={idx} variant="outlined">
-              <CardHeader
-                title={`Contato ${idx + 1}`}
-                slotProps={{ title: { variant: 'subtitle2', fontWeight: 700 } }}
-                action={botaoRemoverContato}
-                sx={{
-                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
-                  py: 1,
-                }}
-              />
-              <CardContent sx={{ pt: 2 }}>
-                <Grid container spacing={2}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <CampoTexto
-                      visualizando={isVisualizacao}
-                      required
-                      size="small"
-                      label="Nome do Contato"
-                      valor={cto.nome}
-                      maxLength={LIMITES_CAMPOS.NOME_CONTATO}
-                      disabled={salvarMutation.isPending}
-                      onChange={(val) => handleAtualizarContato(idx, 'nome', val)}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <CampoTexto
-                      visualizando={isVisualizacao}
-                      size="small"
-                      label="Cargo / Função"
-                      valor={cto.cargo}
-                      maxLength={LIMITES_CAMPOS.CARGO}
-                      disabled={salvarMutation.isPending}
-                      onChange={(val) => handleAtualizarContato(idx, 'cargo', val)}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <CampoTexto
-                      visualizando={isVisualizacao}
-                      size="small"
-                      type="email"
-                      label={LABEL_EMAIL}
-                      valor={cto.email}
-                      formatador={mascaraEmail}
-                      maxLength={LIMITES_CAMPOS.EMAIL}
-                      disabled={salvarMutation.isPending}
-                      onChange={(val) => handleAtualizarContato(idx, 'email', val)}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <CampoTelefone
-                      visualizando={isVisualizacao}
-                      size="small"
-                      valor={cto.telefone}
-                      disabled={salvarMutation.isPending}
-                      onChange={(val) => handleAtualizarContato(idx, 'telefone', val)}
-                    />
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </Box>
-    );
-  }
+  const editandoDadosGerais = isNovo || isEdicao;
+  const algumaAbaEditando = editandoDadosGerais || editandoEnderecos || editandoContatos;
 
   return (
     <Box>
@@ -784,21 +511,41 @@ export const ClienteDetalhesPage: React.FC = () => {
         corInativo="error"
         voltarPara="/clientes"
         onVoltar={() => navigate(-1)}
-        acoes={botoesAcao}
+        acoes={abaAtiva === 0 ? botoesAcao : undefined}
       />
 
       <Paper sx={{ mb: 3 }} elevation={1}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 }, pt: 1 }}>
           <Tabs
             value={abaAtiva}
-            onChange={(_, val) => setAbaAtiva(val)}
+            onChange={(_, val) => {
+              if (algumaAbaEditando && val !== abaAtiva) {
+                return;
+              }
+              setAbaAtiva(val);
+            }}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
           >
-            <Tab icon={<PersonIcon />} iconPosition="start" label="Dados Gerais" />
-            <Tab icon={<HomeIcon />} iconPosition="start" label={`Endereços (${formData.enderecos.length})`} />
-            <Tab icon={<ContactPhoneIcon />} iconPosition="start" label={`Contatos (${formData.contatos.length})`} />
+            <Tab
+              icon={<PersonIcon />}
+              iconPosition="start"
+              label="Dados Gerais"
+              disabled={editandoEnderecos || editandoContatos}
+            />
+            <Tab
+              icon={<HomeIcon />}
+              iconPosition="start"
+              label={`Endereços (${totalEnderecos})`}
+              disabled={isNovo || editandoDadosGerais || editandoContatos}
+            />
+            <Tab
+              icon={<ContactPhoneIcon />}
+              iconPosition="start"
+              label={`Contatos (${totalContatos})`}
+              disabled={isNovo || editandoDadosGerais || editandoEnderecos}
+            />
           </Tabs>
         </Box>
 
@@ -911,54 +658,31 @@ export const ClienteDetalhesPage: React.FC = () => {
             )}
           </Render>
 
-          <Render podeExibir={abaAtiva === 1}>
-            {() => (
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    Endereços Cadastrados
-                  </Typography>
-                  <Render podeExibir={!isVisualizacao}>
-                    <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={handleAdicionarEndereco}>
-                      Adicionar Endereço
-                    </Button>
-                  </Render>
-                </Box>
-
-                <Render podeExibir={formData.enderecos.length > 0 && !formData.enderecos.some((e) => e.tipo === TipoEnderecoEnum.PRINCIPAL)}>
-                  <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ mb: 2 }}>
-                    Atenção: É obrigatório que pelo menos um dos endereços seja definido como <strong>{TipoEnderecoEnum.PRINCIPAL}</strong>.
-                  </Alerta>
-                </Render>
-
-                {conteudoEnderecos}
-              </Box>
-            )}
+          <Render podeExibir={abaAtiva === 1 && !isNovo && Boolean(id)}>
+            <TabEnderecosCliente
+              clienteId={id!}
+              tiposEndereco={dadosIniciais?.tiposEndereco || []}
+              onTotalChange={setTotalEnderecos}
+              onEditandoChange={setEditandoEnderecos}
+              onNotificar={(message, severity) => setSnackbar({ open: true, message, severity })}
+            />
           </Render>
 
-          <Render podeExibir={abaAtiva === 2}>
-            {() => (
-              <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                    Contatos Adicionais
-                  </Typography>
-                  <Render podeExibir={!isVisualizacao}>
-                    <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={handleAdicionarContato}>
-                      Adicionar Contato
-                    </Button>
-                  </Render>
-                </Box>
-
-                {conteudoContatos}
-              </Box>
-            )}
+          <Render podeExibir={abaAtiva === 2 && !isNovo && Boolean(id)}>
+            <TabContatosCliente
+              clienteId={id!}
+              onTotalChange={setTotalContatos}
+              onEditandoChange={setEditandoContatos}
+              onNotificar={(message, severity) => setSnackbar({ open: true, message, severity })}
+            />
           </Render>
         </Box>
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, p: { xs: 2, sm: 2.5 }, borderTop: 1, borderColor: 'divider' }}>
-          {botoesAcao}
-        </Box>
+        <Render podeExibir={abaAtiva === 0}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1.5, p: { xs: 2, sm: 2.5 }, borderTop: 1, borderColor: 'divider' }}>
+            {botoesAcao}
+          </Box>
+        </Render>
       </Paper>
 
       <DialogoConfirmacao

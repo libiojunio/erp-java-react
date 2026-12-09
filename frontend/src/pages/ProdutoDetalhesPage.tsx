@@ -71,14 +71,16 @@ const formVazio: PecaForm = {
   observacaoInicial: '',
 };
 
-export const PecaDetalhesPage: React.FC = () => {
+export const ProdutoDetalhesPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  const isNovo = location.pathname.includes('/pecas/novo');
-  const isEdicao = location.pathname.includes('/pecas/editar/');
+  const isNovo =
+    location.pathname.includes('/produtos/novo') || location.pathname.includes('/pecas/novo');
+  const isEdicao =
+    location.pathname.includes('/produtos/editar/') || location.pathname.includes('/pecas/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [abaAtiva, setAbaAtiva] = useState(0);
@@ -247,14 +249,14 @@ export const PecaDetalhesPage: React.FC = () => {
 
       setSnackbar({
         open: true,
-        message: data.mensagem || (isNovo ? 'Peça cadastrada com sucesso!' : 'Peça atualizada com sucesso!'),
+        message: data.mensagem || (isNovo ? 'Produto cadastrado com sucesso!' : 'Produto atualizado com sucesso!'),
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
 
-      navigate(`/pecas/visualizar/${salvoId}`, { replace: true });
+      navigate(`/produtos/visualizar/${salvoId}`, { replace: true });
     },
     onError: (err: any) => {
-      setFormErro(obterMensagemErroApi(err, 'Erro ao salvar a peça.'));
+      setFormErro(obterMensagemErroApi(err, 'Erro ao salvar o produto.'));
     },
   });
 
@@ -392,7 +394,7 @@ export const PecaDetalhesPage: React.FC = () => {
     onError: (err: any) => {
       setSnackbar({
         open: true,
-        message: obterMensagemErroApi(err, 'Erro ao alterar situação da peça.'),
+        message: obterMensagemErroApi(err, 'Erro ao alterar situação do produto.'),
         severity: SeveridadeAlertaEnum.ERROR,
       });
     },
@@ -425,14 +427,14 @@ export const PecaDetalhesPage: React.FC = () => {
     );
   }
 
-  let tituloPagina = 'Novo Cadastro de Peça';
-  let subtituloPagina = 'Preencha os campos para cadastrar uma nova peça ou produto';
+  let tituloPagina = 'Novo Cadastro de Produto';
+  let subtituloPagina = 'Preencha os campos para cadastrar um novo produto';
   if (isVisualizacao) {
-    tituloPagina = `Visualizando: ${formData.nome || `Peça #${id}`}`;
+    tituloPagina = `Visualizando: ${formData.nome || `Produto #${id}`}`;
     subtituloPagina = 'Ficha técnica, estoque atual e histórico de custos';
   } else if (isEdicao) {
-    tituloPagina = `Alterando: ${formData.nome || `Peça #${id}`}`;
-    subtituloPagina = 'Atualização dos dados da peça';
+    tituloPagina = `Alterando: ${formData.nome || `Produto #${id}`}`;
+    subtituloPagina = 'Atualização dos dados do produto';
   }
 
   let desabilitarSalvar = salvarMutation.isPending || !formularioValido;
@@ -445,10 +447,10 @@ export const PecaDetalhesPage: React.FC = () => {
       if (initialFormData) {
         setFormData(clonarObjeto(initialFormData));
       }
-      navigate(`/pecas/visualizar/${id}`, { replace: true });
+      navigate(`/produtos/visualizar/${id}`, { replace: true });
       return;
     }
-    navigate('/pecas');
+    navigate('/produtos');
   };
 
   const botoesAcao = (
@@ -457,14 +459,14 @@ export const PecaDetalhesPage: React.FC = () => {
       isEdicao={isEdicao}
       isNovo={isNovo}
       situacao={situacaoAtual}
-      textoInativar="Inativar peça"
-      textoReativar="Reativar peça"
-      textoSalvar="Salvar Peça"
+      textoInativar="Inativar produto"
+      textoReativar="Reativar produto"
+      textoSalvar="Salvar Produto"
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
-      toIrParaEdicao={`/pecas/editar/${id}`}
-      onIrParaEdicao={() => navigate(`/pecas/editar/${id}`, { replace: true })}
+      toIrParaEdicao={`/produtos/editar/${id}`}
+      onIrParaEdicao={() => navigate(`/produtos/editar/${id}`, { replace: true })}
       onCancelar={handleCancelar}
       onSalvar={() => salvarMutation.mutate()}
     />
@@ -597,22 +599,22 @@ export const PecaDetalhesPage: React.FC = () => {
     }),
   ];
 
-  let tituloDialogoSituacao = 'Reativar Peça';
+  let tituloDialogoSituacao = 'Reativar Produto';
   let textoConfirmarDialogo = 'Confirmar Reativação';
   let corConfirmarDialogo: 'error' | 'success' = 'success';
   let conteudoDialogoSituacao: React.ReactNode = (
     <Typography variant="body1">
-      Deseja reativar a peça <strong>{formData.nome}</strong>?
+      Deseja reativar o produto <strong>{formData.nome}</strong>?
     </Typography>
   );
 
   if (situacaoAtual === SituacaoEnum.ATIVO) {
-    tituloDialogoSituacao = 'Inativar Peça';
+    tituloDialogoSituacao = 'Inativar Produto';
     textoConfirmarDialogo = 'Confirmar Inativação';
     corConfirmarDialogo = 'error';
     conteudoDialogoSituacao = (
       <Typography variant="body1">
-        Deseja inativar a peça <strong>{formData.nome}</strong>?
+        Deseja inativar o produto <strong>{formData.nome}</strong>?
       </Typography>
     );
   }
@@ -625,7 +627,7 @@ export const PecaDetalhesPage: React.FC = () => {
         situacao={situacaoAtual}
         exibirSituacao={!isNovo}
         corInativo="error"
-        voltarPara="/pecas"
+        voltarPara="/produtos"
         onVoltar={() => navigate(-1)}
         acoes={
           <>
@@ -657,17 +659,22 @@ export const PecaDetalhesPage: React.FC = () => {
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 }, pt: 1 }}>
           <Tabs
             value={abaAtiva}
-            onChange={(_, val) => setAbaAtiva(val)}
+            onChange={(_, val) => {
+              if ((isNovo || isEdicao) && val !== abaAtiva) {
+                return;
+              }
+              setAbaAtiva(val);
+            }}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
           >
-            <Tab icon={<BuildIcon />} iconPosition="start" label="Dados da Peça" />
+            <Tab icon={<BuildIcon />} iconPosition="start" label="Dados do Produto" />
             <Tab
               icon={<HistoryIcon />}
               iconPosition="start"
               label="Histórico de Estoque e Preços"
-              disabled={isNovo}
+              disabled={isNovo || isEdicao}
             />
           </Tabs>
         </Box>
@@ -686,7 +693,7 @@ export const PecaDetalhesPage: React.FC = () => {
                   autoFocus={!isVisualizacao}
                   required
                   visualizando={isVisualizacao}
-                  label="Nome da Peça / Produto"
+                  label="Nome do Produto"
                   valor={formData.nome}
                   maxLength={LIMITES_CAMPOS.NOME_PECA}
                   disabled={salvarMutation.isPending}
@@ -708,14 +715,14 @@ export const PecaDetalhesPage: React.FC = () => {
                 <CampoSelect
                   required
                   visualizando={isVisualizacao}
-                  label="Tipo de Peça"
+                  label="Tipo de Produto"
                   valor={formData.tipoPecaId}
                   opcoes={dadosIniciais?.tiposPeca || []}
                   disabled={salvarMutation.isPending}
                   exibirDescricaoNaVisualizacao
-                  rotaPesquisa="/tipos-peca"
-                  textoLinkPesquisa="Abrir tela de tipos de peça"
-                  tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de peça"
+                  rotaPesquisa="/tipos-produto"
+                  textoLinkPesquisa="Abrir tela de tipos de produto"
+                  tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de produto"
                   onChange={(val) => setFormData((prev) => ({ ...prev, tipoPecaId: val }))}
                 />
               </Grid>
@@ -1102,4 +1109,4 @@ export const PecaDetalhesPage: React.FC = () => {
   );
 };
 
-export default PecaDetalhesPage;
+export default ProdutoDetalhesPage;

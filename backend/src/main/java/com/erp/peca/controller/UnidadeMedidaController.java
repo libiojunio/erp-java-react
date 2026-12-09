@@ -28,7 +28,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/unidades-medida")
 @RequiredArgsConstructor
-@Tag(name = "Unidades de Medida", description = "Endpoints para gerenciamento de unidades de medida de peças")
+@Tag(name = "Unidades de Medida", description = "Endpoints para gerenciamento de unidades de medida de produtos")
 public class UnidadeMedidaController {
 
   private final UnidadeMedidaService unidadeMedidaService;

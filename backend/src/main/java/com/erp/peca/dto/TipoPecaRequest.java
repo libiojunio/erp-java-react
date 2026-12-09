@@ -12,11 +12,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "Dados de entrada para criação ou atualização de tipo de peça")
+@Schema(description = "Dados de entrada para criação ou atualização de tipo de produto")
 public class TipoPecaRequest {
 
-  @NotBlank(message = "Nome do tipo de peça é obrigatório.")
-  @Size(max = 100, message = "Nome do tipo de peça deve ter no máximo 100 caracteres.")
+  @NotBlank(message = "Nome do tipo de produto é obrigatório.")
+  @Size(max = 100, message = "Nome do tipo de produto deve ter no máximo 100 caracteres.")
   private String nome;
 
   private Long versao;

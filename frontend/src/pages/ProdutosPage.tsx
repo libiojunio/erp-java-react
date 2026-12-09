@@ -79,7 +79,7 @@ function montarParametrosPesquisa(filtros: PecaFiltrosState): Record<string, any
   return params;
 }
 
-export const PecasPage: React.FC<PecasPageProps> = ({
+export const ProdutosPage: React.FC<PecasPageProps> = ({
   iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
@@ -151,8 +151,8 @@ export const PecasPage: React.FC<PecasPageProps> = ({
 
   const columns: GridColDef<PecaItem>[] = [
     criarColunaId<PecaItem>({
-      rotaVisualizacao: (pecaId) => `/pecas/visualizar/${pecaId}`,
-      tooltip: 'Clique para visualizar a peça e histórico de estoque',
+      rotaVisualizacao: (pecaId) => `/produtos/visualizar/${pecaId}`,
+      tooltip: 'Clique para visualizar o produto e histórico de estoque',
       flex: 0.45,
       minWidth: 55,
     }),
@@ -164,7 +164,7 @@ export const PecasPage: React.FC<PecasPageProps> = ({
     }),
     criarColunaTexto<PecaItem>({
       field: 'nome',
-      headerName: 'Peça / Produto',
+      headerName: 'Produto',
       flex: 1.8,
       minWidth: 140,
     }),
@@ -229,12 +229,12 @@ export const PecasPage: React.FC<PecasPageProps> = ({
   return (
     <Box>
       <PageHeader
-        title="Cadastro de Peças"
-        subtitle="Gestão de peças, produtos, estoque e histórico de custos pagos — Delta Lubrificantes"
+        title="Cadastro de Produtos"
+        subtitle="Gestão de produtos, estoque e histórico de custos pagos — Delta Lubrificantes"
         actions={
           <>
             <BotaoTooltip
-              titulo="Recarregar peças"
+              titulo="Recarregar produtos"
               icone={<RefreshIcon />}
               onClick={() => {
                 setRecarregarChave((prev) => prev + 1);
@@ -242,9 +242,9 @@ export const PecasPage: React.FC<PecasPageProps> = ({
               color="primary"
             />
             <BotaoAcao
-              texto="Nova Peça"
+              texto="Novo Produto"
               icone={<AddIcon />}
-              to="/pecas/novo"
+              to="/produtos/novo"
             />
           </>
         }
@@ -265,7 +265,7 @@ export const PecasPage: React.FC<PecasPageProps> = ({
             <CampoTexto
               autoFocus
               size="small"
-              label="Nome da Peça"
+              label="Nome do Produto"
               valor={filtrosForm.nome}
               maxLength={LIMITES_CAMPOS.NOME_PECA}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, nome: val })}
@@ -283,12 +283,12 @@ export const PecasPage: React.FC<PecasPageProps> = ({
           <Grid size={{ xs: 12, sm: 4 }}>
             <CampoSelect
               size="small"
-              label="Tipo de Peça"
+              label="Tipo de Produto"
               valor={filtrosForm.tipoPecaId}
               opcoes={dadosIniciais?.tiposPeca || []}
-              rotaPesquisa="/tipos-peca"
-              textoLinkPesquisa="Abrir tela de tipos de peça"
-              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de peça"
+              rotaPesquisa="/tipos-produto"
+              textoLinkPesquisa="Abrir tela de tipos de produto"
+              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de produto"
               onChange={(val) => setFiltrosForm({ ...filtrosForm, tipoPecaId: val })}
             />
           </Grid>
@@ -309,7 +309,7 @@ export const PecasPage: React.FC<PecasPageProps> = ({
                   onChange={(e) => setFiltrosForm({ ...filtrosForm, apenasEstoqueBaixo: e.target.checked })}
                 />
               }
-              label="Mostrar apenas peças com estoque baixo ou zerado"
+              label="Mostrar apenas produtos com estoque baixo ou zerado"
             />
           </Grid>
         </Grid>
@@ -331,4 +331,4 @@ export const PecasPage: React.FC<PecasPageProps> = ({
   );
 };
 
-export default PecasPage;
+export default ProdutosPage;

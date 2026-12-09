@@ -9,7 +9,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -42,10 +41,8 @@ public class ClienteRequest {
   private Long versao;
 
   @Valid
-  @Builder.Default
-  private List<ClienteEnderecoDto> enderecos = new ArrayList<>();
+  private List<ClienteEnderecoDto> enderecos;
 
   @Valid
-  @Builder.Default
-  private List<ClienteContatoDto> contatos = new ArrayList<>();
+  private List<ClienteContatoDto> contatos;
 }

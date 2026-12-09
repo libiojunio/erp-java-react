@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@Schema(description = "Formulário com filtros de pesquisa e paginação para peças")
+@Schema(description = "Formulário com filtros de pesquisa e paginação para produtos")
 public class PecaFiltroForm extends PaginacaoFiltroForm {
 
   private String codigo;

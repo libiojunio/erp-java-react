@@ -232,7 +232,7 @@ export const VendasPage: React.FC<VendasPageProps> = ({
     <Box>
       <PageHeader
         title="Cadastro de Vendas"
-        subtitle="Vendas de peças vinculadas ao veículo (placa) e cliente — Delta Lubrificantes"
+        subtitle="Vendas de produtos vinculadas ao veículo (placa) e cliente — Delta Lubrificantes"
         actions={
           <>
             <BotaoTooltip

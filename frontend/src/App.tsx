@@ -16,16 +16,16 @@ import { ModelosPage } from './pages/ModelosPage';
 import { ModeloDetalhesPage } from './pages/ModeloDetalhesPage';
 import { CoresPage } from './pages/CoresPage';
 import { CorDetalhesPage } from './pages/CorDetalhesPage';
-import { TiposPecaPage } from './pages/TiposPecaPage';
-import { TipoPecaDetalhesPage } from './pages/TipoPecaDetalhesPage';
+import { TiposProdutoPage } from './pages/TiposProdutoPage';
+import { TipoProdutoDetalhesPage } from './pages/TipoProdutoDetalhesPage';
 import { UnidadesMedidaPage } from './pages/UnidadesMedidaPage';
 import { UnidadeMedidaDetalhesPage } from './pages/UnidadeMedidaDetalhesPage';
 import { MotivosBaixaEstoquePage } from './pages/MotivosBaixaEstoquePage';
 import { MotivoBaixaEstoqueDetalhesPage } from './pages/MotivoBaixaEstoqueDetalhesPage';
 import { FornecedoresPage } from './pages/FornecedoresPage';
 import { FornecedorDetalhesPage } from './pages/FornecedorDetalhesPage';
-import { PecasPage } from './pages/PecasPage';
-import { PecaDetalhesPage } from './pages/PecaDetalhesPage';
+import { ProdutosPage } from './pages/ProdutosPage';
+import { ProdutoDetalhesPage } from './pages/ProdutoDetalhesPage';
 import { FormasPagamentoPage } from './pages/FormasPagamentoPage';
 import { FormaPagamentoDetalhesPage } from './pages/FormaPagamentoDetalhesPage';
 import { VendasPage } from './pages/VendasPage';
@@ -92,16 +92,26 @@ export const App: React.FC = () => {
         <Route path="fornecedores/visualizar/:id" element={<FornecedorDetalhesPage />} />
         <Route path="fornecedores/editar/:id" element={<FornecedorDetalhesPage />} />
 
-        {/* Rotas de Peças e Tipos de Peça */}
-        <Route path="pecas" element={<PecasPage />} />
-        <Route path="pecas/novo" element={<PecaDetalhesPage />} />
-        <Route path="pecas/visualizar/:id" element={<PecaDetalhesPage />} />
-        <Route path="pecas/editar/:id" element={<PecaDetalhesPage />} />
+        {/* Rotas de Produtos e Tipos de Produto */}
+        <Route path="produtos" element={<ProdutosPage />} />
+        <Route path="produtos/novo" element={<ProdutoDetalhesPage />} />
+        <Route path="produtos/visualizar/:id" element={<ProdutoDetalhesPage />} />
+        <Route path="produtos/editar/:id" element={<ProdutoDetalhesPage />} />
 
-        <Route path="tipos-peca" element={<TiposPecaPage />} />
-        <Route path="tipos-peca/novo" element={<TipoPecaDetalhesPage />} />
-        <Route path="tipos-peca/visualizar/:id" element={<TipoPecaDetalhesPage />} />
-        <Route path="tipos-peca/editar/:id" element={<TipoPecaDetalhesPage />} />
+        <Route path="pecas" element={<Navigate to="/produtos" replace />} />
+        <Route path="pecas/novo" element={<Navigate to="/produtos/novo" replace />} />
+        <Route path="pecas/visualizar/:id" element={<ProdutoDetalhesPage />} />
+        <Route path="pecas/editar/:id" element={<ProdutoDetalhesPage />} />
+
+        <Route path="tipos-produto" element={<TiposProdutoPage />} />
+        <Route path="tipos-produto/novo" element={<TipoProdutoDetalhesPage />} />
+        <Route path="tipos-produto/visualizar/:id" element={<TipoProdutoDetalhesPage />} />
+        <Route path="tipos-produto/editar/:id" element={<TipoProdutoDetalhesPage />} />
+
+        <Route path="tipos-peca" element={<Navigate to="/tipos-produto" replace />} />
+        <Route path="tipos-peca/novo" element={<Navigate to="/tipos-produto/novo" replace />} />
+        <Route path="tipos-peca/visualizar/:id" element={<TipoProdutoDetalhesPage />} />
+        <Route path="tipos-peca/editar/:id" element={<TipoProdutoDetalhesPage />} />
 
         <Route path="unidades-medida" element={<UnidadesMedidaPage />} />
         <Route path="unidades-medida/novo" element={<UnidadeMedidaDetalhesPage />} />

@@ -243,18 +243,18 @@ public class ClienteService {
       }
     }
 
-    // Atualizar endereços (orphanRemoval gerencia a exclusão dos que não estão mais presentes)
-    cliente.getEnderecos().clear();
+    // Atualizar endereços somente quando enviados explicitamente no payload
     if (request.getEnderecos() != null) {
+      cliente.getEnderecos().clear();
       for (ClienteEnderecoDto endDto : request.getEnderecos()) {
         ClienteEndereco end = endDto.toEntity();
         cliente.adicionarEndereco(end);
       }
     }
 
-    // Atualizar contatos
-    cliente.getContatos().clear();
+    // Atualizar contatos somente quando enviados explicitamente no payload
     if (request.getContatos() != null) {
+      cliente.getContatos().clear();
       for (ClienteContatoDto ctoDto : request.getContatos()) {
         ClienteContato cto = ctoDto.toEntity();
         cliente.adicionarContato(cto);

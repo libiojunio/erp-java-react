@@ -48,7 +48,7 @@ public class VendaRequest {
 
   private Long versao;
 
-  @NotEmpty(message = "Adicione pelo menos uma peça à venda.")
+  @NotEmpty(message = "Adicione pelo menos um produto à venda.")
   @Valid
   private List<VendaItemRequest> itens;
 }

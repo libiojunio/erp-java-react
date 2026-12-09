@@ -56,6 +56,4 @@ export interface ClienteForm {
   versao?: number;
   arquivoId?: number | null;
   arquivo?: ArquivoInfo | null;
-  enderecos: EnderecoForm[];
-  contatos: ContatoForm[];
 }

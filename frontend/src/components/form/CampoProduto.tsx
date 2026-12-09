@@ -39,11 +39,11 @@ function formatarDescricaoPeca(peca: PecaItem): string {
 }
 
 /**
- * Select com busca remota de peças ativas por código, nome ou tipo reutilizando CampoSelect.
+ * Select com busca remota de produtos ativos por código, nome ou tipo reutilizando CampoSelect.
  */
-export const CampoPeca: React.FC<CampoPecaProps> = ({
+export const CampoProduto: React.FC<CampoPecaProps> = ({
   visualizando = false,
-  label = 'Pesquisar e selecionar peça',
+  label = 'Pesquisar e selecionar produto',
   valor,
   pecaSelecionadaInicial = null,
   minCaracteres = 2,
@@ -99,7 +99,7 @@ export const CampoPeca: React.FC<CampoPecaProps> = ({
           setResultados(lista);
         }
       } catch (err) {
-        console.error('Erro ao pesquisar peças:', err);
+        console.error('Erro ao pesquisar produtos:', err);
         if (requisicaoIdRef.current === reqId) {
           setResultados([]);
         }
@@ -179,17 +179,18 @@ export const CampoPeca: React.FC<CampoPecaProps> = ({
       filtrarLocalmente={false}
       termoMinimoBusca={minCaracteres}
       textoInstrucaoBusca={`Digite pelo menos ${minCaracteres} caracteres do código, nome ou tipo`}
-      placeholderBusca="Buscar peça..."
+      placeholderBusca="Buscar produto..."
       limiteOpcoesVisiveis={limite}
       onTermoBuscaChange={setTermoBusca}
       carregando={carregando}
-      textoCarregando="Buscando peças..."
-      rotaPesquisa="/pecas"
-      textoLinkPesquisa="Abrir tela de peças"
-      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de peças"
+      textoCarregando="Buscando produtos..."
+      rotaPesquisa="/produtos"
+      textoLinkPesquisa="Abrir tela de produtos"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de produtos"
       sx={sx}
     />
   );
 };
 
-export default CampoPeca;
+export const CampoPeca = CampoProduto;
+export default CampoProduto;
