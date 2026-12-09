@@ -6,8 +6,8 @@ import {
   Typography,
   Button,
   CircularProgress,
+  Avatar,
 } from '@mui/material';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Alerta } from '../components/common/Alerta';
@@ -16,6 +16,7 @@ import { CampoTexto } from '../components/form';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import { LABEL_EMAIL } from '../constants/textos';
 import { LIMITES_CAMPOS, mascaraEmail } from '../utils/mascaras';
+import logoDelta from '../imagens/logo/logo_delta.png';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -70,9 +71,22 @@ export const LoginPage: React.FC = () => {
     <Container component="main" maxWidth="xs" sx={{ minHeight: '100vh', display: 'flex', alignItems: 'center', py: 2 }}>
       <Paper elevation={3} sx={{ p: { xs: 2.5, sm: 4 }, width: '100%', borderRadius: 3 }}>
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <Box sx={{ m: 1, bgcolor: 'primary.main', color: '#fff', p: 1.5, borderRadius: '50%' }}>
-            <LockOutlinedIcon />
-          </Box>
+          <Avatar
+            src={logoDelta}
+            alt="Delta Lubrificantes"
+            sx={{
+              m: 1,
+              width: 64,
+              height: 64,
+              bgcolor: '#313297',
+              '& img': {
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                transform: 'scale(0.84)',
+              },
+            }}
+          />
           <Typography component="h1" variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
             Delta Lubrificantes
           </Typography>

@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   }, [rotaPertenceAoModuloSistema]);
 
   const menuItems: MenuItemConfig[] = [
-    { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
+    { text: 'Inicio', icon: <DashboardIcon />, path: '/' },
     { text: 'Clientes', icon: <PeopleIcon />, path: '/clientes' },
     {
       text: 'Veículos',
