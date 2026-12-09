@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Box,
   Typography,
@@ -67,7 +67,7 @@ import {
 import { clonarObjeto, obterMensagemErroApi } from '../utils/formatadores';
 
 const formVazio: ClienteForm = {
-  tipoPessoa: TipoPessoaEnum.PJ,
+  tipoPessoa: TipoPessoaEnum.PF,
   documento: '',
   nomeRazaoSocial: '',
   nomeFantasia: '',
@@ -108,7 +108,9 @@ export const ClienteDetalhesPage: React.FC = () => {
   const [formData, setFormData] = useState<ClienteForm>(formVazio);
   const [initialFormData, setInitialFormData] = useState<ClienteForm | null>(null);
   const [formErro, setFormErro] = useState<string | null>(null);
+  const [dataNascimentoErro, setDataNascimentoErro] = useState(false);
   const [confirmInativarOpen, setConfirmInativarOpen] = useState(false);
+  const nomeInputRef = useRef<HTMLInputElement | null>(null);
 
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
@@ -156,6 +158,7 @@ export const ClienteDetalhesPage: React.FC = () => {
       setFormData(formVazio);
       setInitialFormData(clonarObjeto(formVazio));
       setSituacaoCliente(SituacaoEnum.ATIVO);
+      setDataNascimentoErro(false);
       setFormErro(null);
       return;
     }
@@ -209,6 +212,7 @@ export const ClienteDetalhesPage: React.FC = () => {
 
       setFormData(loadedForm);
       setInitialFormData(clonarObjeto(loadedForm));
+      setDataNascimentoErro(false);
       setFormErro(null);
     }
   }, [clienteCarregado, isNovo]);
@@ -295,6 +299,9 @@ export const ClienteDetalhesPage: React.FC = () => {
 
   const documentoInvalido = useMemo(() => {
     if (formData.tipoPessoa === TipoPessoaEnum.PF) {
+      if (dataNascimentoErro) {
+        return false;
+      }
       const docLimpo = limparDigitos(formData.documento);
       if (!docLimpo) {
         return false;
@@ -313,6 +320,9 @@ export const ClienteDetalhesPage: React.FC = () => {
       return false;
     }
     if (formData.tipoPessoa === TipoPessoaEnum.PF) {
+      if (dataNascimentoErro) {
+        return false;
+      }
       const docLimpo = limparDigitos(formData.documento);
       if (docLimpo.length > 0 && (docLimpo.length !== 11 || !validarCpf(docLimpo))) {
         return false;
@@ -354,7 +364,7 @@ export const ClienteDetalhesPage: React.FC = () => {
     }
 
     return true;
-  }, [formData]);
+  }, [formData, dataNascimentoErro]);
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
@@ -535,19 +545,23 @@ export const ClienteDetalhesPage: React.FC = () => {
         disabled={salvarMutation.isPending}
         onChange={(_, val) => {
           if (val) {
+            setDataNascimentoErro(false);
             setFormData((prev) => ({
               ...prev,
               tipoPessoa: val,
               documento: '',
             }));
+            requestAnimationFrame(() => {
+              nomeInputRef.current?.focus();
+            });
           }
         }}
       >
-        <ToggleButton value={TipoPessoaEnum.PJ}>
-          <BusinessIcon sx={{ mr: 0.5, fontSize: 18 }} /> Pessoa Jurídica (PJ)
-        </ToggleButton>
         <ToggleButton value={TipoPessoaEnum.PF}>
           <PersonIcon sx={{ mr: 0.5, fontSize: 18 }} /> Pessoa Física (PF)
+        </ToggleButton>
+        <ToggleButton value={TipoPessoaEnum.PJ}>
+          <BusinessIcon sx={{ mr: 0.5, fontSize: 18 }} /> Pessoa Jurídica (PJ)
         </ToggleButton>
       </ToggleButtonGroup>
     </>
@@ -580,6 +594,7 @@ export const ClienteDetalhesPage: React.FC = () => {
         label="Data de Nascimento"
         valor={formData.dataNascimento}
         disabled={salvarMutation.isPending}
+        onErroChange={setDataNascimentoErro}
         onChange={(val) => setFormData({ ...formData, dataNascimento: val })}
       />
     );
@@ -804,6 +819,24 @@ export const ClienteDetalhesPage: React.FC = () => {
                 {campoTipoPessoa}
               </Grid>
 
+              <Grid size={{ xs: 12 }}>
+                <CampoTexto
+                  visualizando={isVisualizacao}
+                  autoFocus={!isVisualizacao}
+                  required
+                  label={labelNomeRazaoSocial}
+                  valor={formData.nomeRazaoSocial}
+                  maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
+                  disabled={salvarMutation.isPending}
+                  slotProps={{
+                    htmlInput: {
+                      ref: nomeInputRef,
+                    },
+                  }}
+                  onChange={(val) => setFormData({ ...formData, nomeRazaoSocial: val })}
+                />
+              </Grid>
+
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CampoTexto
                   visualizando={isVisualizacao}
@@ -820,18 +853,6 @@ export const ClienteDetalhesPage: React.FC = () => {
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 {campoSecundarioDocumento}
-              </Grid>
-
-              <Grid size={{ xs: 12 }}>
-                <CampoTexto
-                  visualizando={isVisualizacao}
-                  required
-                  label={labelNomeRazaoSocial}
-                  valor={formData.nomeRazaoSocial}
-                  maxLength={LIMITES_CAMPOS.RAZAO_SOCIAL}
-                  disabled={salvarMutation.isPending}
-                  onChange={(val) => setFormData({ ...formData, nomeRazaoSocial: val })}
-                />
               </Grid>
 
               <Render podeExibir={isPessoaJuridica}>
