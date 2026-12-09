@@ -16,6 +16,7 @@ export interface BotoesFormularioDetalhesProps {
   textoReativar: string;
   textoSalvar: string;
   corBotaoInativar?: ButtonProps['color'];
+  exibirBotaoSituacao?: boolean;
   salvando: boolean;
   desabilitarSalvar: boolean;
   onAbrirDialogoSituacao: () => void;
@@ -34,6 +35,7 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
   textoReativar,
   textoSalvar,
   corBotaoInativar = 'error',
+  exibirBotaoSituacao = true,
   salvando,
   desabilitarSalvar,
   onAbrirDialogoSituacao,
@@ -79,8 +81,9 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
       );
     }
 
-    return (
-      <>
+    let botaoSituacao: React.ReactNode = null;
+    if (exibirBotaoSituacao) {
+      botaoSituacao = (
         <Button
           variant="contained"
           color={corBotaoSituacao}
@@ -89,6 +92,12 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
         >
           {labelSituacao}
         </Button>
+      );
+    }
+
+    return (
+      <>
+        {botaoSituacao}
         {botaoAlterar}
       </>
     );

@@ -1,6 +1,8 @@
 package com.erp.seguranca.controller;
 
 import com.erp.comum.dto.ApiResponse;
+import com.erp.seguranca.dto.ConfirmacaoCadastroResponse;
+import com.erp.seguranca.dto.ConfirmarCadastroRequest;
 import com.erp.seguranca.dto.EmpresaResumoDto;
 import com.erp.seguranca.dto.LoginRequest;
 import com.erp.seguranca.dto.LoginResponse;
@@ -49,5 +51,29 @@ public class AuthController {
   public ResponseEntity<ApiResponse<List<EmpresaResumoDto>>> listarMinhasEmpresas() {
     List<EmpresaResumoDto> empresas = authService.listarEmpresasDoUsuarioLogado();
     return ResponseEntity.ok(ApiResponse.sucesso(empresas));
+  }
+
+  @PostMapping("/confirmar-cadastro")
+  @Operation(summary = "Confirma o cadastro do usuário utilizando o token recebido por e-mail")
+  public ResponseEntity<ApiResponse<ConfirmacaoCadastroResponse>> confirmarCadastro(
+      @Valid @RequestBody ConfirmarCadastroRequest request) {
+    ConfirmacaoCadastroResponse response = authService.confirmarCadastro(request.getToken());
+    return ResponseEntity.ok(ApiResponse.sucesso("Cadastro confirmado com sucesso!", response));
+  }
+
+  @PostMapping("/confirmar-alteracao-senha")
+  @Operation(summary = "Confirma e efetiva a alteração de senha utilizando o token recebido por e-mail")
+  public ResponseEntity<ApiResponse<ConfirmacaoCadastroResponse>> confirmarAlteracaoSenha(
+      @Valid @RequestBody ConfirmarCadastroRequest request) {
+    ConfirmacaoCadastroResponse response = authService.confirmarAlteracaoSenha(request.getToken());
+    return ResponseEntity.ok(ApiResponse.sucesso("Alteração de senha confirmada com sucesso!", response));
+  }
+
+  @PostMapping("/confirmar-alteracao-email")
+  @Operation(summary = "Confirma e efetiva a alteração de e-mail utilizando o token enviado ao e-mail antigo")
+  public ResponseEntity<ApiResponse<ConfirmacaoCadastroResponse>> confirmarAlteracaoEmail(
+      @Valid @RequestBody ConfirmarCadastroRequest request) {
+    ConfirmacaoCadastroResponse response = authService.confirmarAlteracaoEmail(request.getToken());
+    return ResponseEntity.ok(ApiResponse.sucesso("Alteração de e-mail confirmada com sucesso!", response));
   }
 }

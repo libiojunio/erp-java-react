@@ -21,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -29,23 +30,40 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AuthService {
 
+  private static final int LIMITE_TENTATIVAS_SENHA = 5;
+
   private final UsuarioRepository usuarioRepository;
   private final UsuarioEmpresaRepository usuarioEmpresaRepository;
   private final EmpresaRepository empresaRepository;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
 
-  @Transactional(readOnly = true)
+  @Transactional(noRollbackFor = {BadCredentialsException.class, BusinessException.class})
   public LoginResponse login(LoginRequest request) {
     Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
         .orElseThrow(() -> new BadCredentialsException("Credenciais de acesso inválidas"));
 
+    if (SituacaoUsuarioEnum.BLOQUEADO.equals(usuario.getSituacao())) {
+      throw new BusinessException(
+          "Seu acesso foi bloqueado devido ao limite de tentativas de senha inválidas (ou bloqueio administrativo). Somente um administrador pode desbloquear o acesso."
+      );
+    }
+
     if (!SituacaoUsuarioEnum.ATIVO.equals(usuario.getSituacao())) {
-      throw new BusinessException("Usuário inativo ou bloqueado no sistema");
+      throw new BusinessException("Usuário inativo no sistema");
+    }
+
+    if (!Boolean.TRUE.equals(usuario.getEmailConfirmado())) {
+      throw new BusinessException("Cadastro pendente de confirmação de e-mail. Verifique sua caixa de entrada ou solicite ao administrador o reenvio do link.");
     }
 
     if (!passwordEncoder.matches(request.getSenha(), usuario.getSenha())) {
-      throw new BadCredentialsException("Credenciais de acesso inválidas");
+      registrarTentativaSenhaInvalida(usuario);
+    }
+
+    if (usuario.getTentativasLoginFalhas() != null && usuario.getTentativasLoginFalhas() > 0) {
+      usuario.setTentativasLoginFalhas(0);
+      usuarioRepository.save(usuario);
     }
 
     List<UsuarioEmpresa> vinculos = usuarioEmpresaRepository.findByUsuarioId(usuario.getId());
@@ -83,6 +101,110 @@ public class AuthService {
         .usuario(UsuarioResumoDto.fromEntity(usuario))
         .empresaAtiva(EmpresaResumoDto.fromEntity(empresaAtiva))
         .empresas(empresasDto)
+        .build();
+  }
+
+  @Transactional
+  public ConfirmacaoCadastroResponse confirmarCadastro(String token) {
+    if (token == null || token.trim().isEmpty()) {
+      throw new BusinessException("O token de confirmação é obrigatório.");
+    }
+
+    Usuario usuario = usuarioRepository.findByTokenConfirmacao(token.trim())
+        .orElseThrow(() -> new BusinessException("Link de confirmação inválido ou já utilizado."));
+
+    if (usuario.getTokenConfirmacaoExpiraEm() != null
+        && usuario.getTokenConfirmacaoExpiraEm().isBefore(LocalDateTime.now())) {
+      throw new BusinessException("O link de confirmação expirou. Solicite ao administrador o reenvio do e-mail.");
+    }
+
+    if (SituacaoUsuarioEnum.BLOQUEADO.equals(usuario.getSituacao())) {
+      throw new BusinessException("Usuário bloqueado. Solicite ao administrador o desbloqueio do acesso.");
+    }
+
+    LocalDateTime agora = LocalDateTime.now();
+    usuario.setEmailConfirmado(true);
+    usuario.setConfirmadoEm(agora);
+    usuario.setTokenConfirmacao(null);
+    usuario.setTokenConfirmacaoExpiraEm(null);
+    usuario.setSituacao(SituacaoUsuarioEnum.ATIVO);
+    usuarioRepository.save(usuario);
+
+    return ConfirmacaoCadastroResponse.builder()
+        .nome(usuario.getNome())
+        .email(usuario.getEmail())
+        .confirmadoEm(agora)
+        .build();
+  }
+
+  @Transactional
+  public ConfirmacaoCadastroResponse confirmarAlteracaoSenha(String token) {
+    if (token == null || token.trim().isEmpty()) {
+      throw new BusinessException("O token de confirmação de alteração de senha é obrigatório.");
+    }
+
+    Usuario usuario = usuarioRepository.findByTokenAlteracaoSenha(token.trim())
+        .orElseThrow(() -> new BusinessException("Link de confirmação inválido ou já utilizado."));
+
+    if (usuario.getTokenAlteracaoSenhaExpiraEm() != null
+        && usuario.getTokenAlteracaoSenhaExpiraEm().isBefore(LocalDateTime.now())) {
+      throw new BusinessException("O link de confirmação expirou. Solicite uma nova alteração de senha ao administrador.");
+    }
+
+    if (usuario.getSenhaPendente() == null || usuario.getSenhaPendente().isBlank()) {
+      throw new BusinessException("Não há nenhuma alteração de senha pendente para este usuário.");
+    }
+
+    LocalDateTime agora = LocalDateTime.now();
+    usuario.setSenha(usuario.getSenhaPendente());
+    usuario.setSenhaPendente(null);
+    usuario.setTokenAlteracaoSenha(null);
+    usuario.setTokenAlteracaoSenhaExpiraEm(null);
+    usuarioRepository.save(usuario);
+
+    return ConfirmacaoCadastroResponse.builder()
+        .nome(usuario.getNome())
+        .email(usuario.getEmail())
+        .confirmadoEm(agora)
+        .build();
+  }
+
+  @Transactional
+  public ConfirmacaoCadastroResponse confirmarAlteracaoEmail(String token) {
+    if (token == null || token.trim().isEmpty()) {
+      throw new BusinessException("O token de confirmação de alteração de e-mail é obrigatório.");
+    }
+
+    Usuario usuario = usuarioRepository.findByTokenAlteracaoEmail(token.trim())
+        .orElseThrow(() -> new BusinessException("Link de confirmação inválido ou já utilizado."));
+
+    if (usuario.getTokenAlteracaoEmailExpiraEm() != null
+        && usuario.getTokenAlteracaoEmailExpiraEm().isBefore(LocalDateTime.now())) {
+      throw new BusinessException("O link de confirmação expirou. Solicite uma nova alteração de e-mail ao administrador.");
+    }
+
+    String novoEmail = usuario.getEmailPendente();
+    if (novoEmail == null || novoEmail.isBlank()) {
+      throw new BusinessException("Não há nenhuma alteração de e-mail pendente para este usuário.");
+    }
+
+    if (usuarioRepository.existsByEmailIgnoreCaseAndIdNot(novoEmail, usuario.getId())) {
+      throw new BusinessException("O e-mail informado já está em uso por outro usuário.");
+    }
+
+    LocalDateTime agora = LocalDateTime.now();
+    usuario.setEmail(novoEmail);
+    usuario.setEmailConfirmado(true);
+    usuario.setConfirmadoEm(agora);
+    usuario.setEmailPendente(null);
+    usuario.setTokenAlteracaoEmail(null);
+    usuario.setTokenAlteracaoEmailExpiraEm(null);
+    usuarioRepository.save(usuario);
+
+    return ConfirmacaoCadastroResponse.builder()
+        .nome(usuario.getNome())
+        .email(usuario.getEmail())
+        .confirmadoEm(agora)
         .build();
   }
 
@@ -162,6 +284,31 @@ public class AuthService {
         .filter(v -> v.getEmpresa() != null && SituacaoEmpresaEnum.ATIVO.equals(v.getEmpresa().getSituacao()))
         .map(v -> EmpresaResumoDto.fromEntity(v.getEmpresa()))
         .collect(Collectors.toList());
+  }
+
+  private void registrarTentativaSenhaInvalida(Usuario usuario) {
+    int tentativasAtual = usuario.getTentativasLoginFalhas() != null
+        ? usuario.getTentativasLoginFalhas()
+        : 0;
+    int novasTentativas = tentativasAtual + 1;
+    usuario.setTentativasLoginFalhas(novasTentativas);
+
+    if (novasTentativas >= LIMITE_TENTATIVAS_SENHA) {
+      usuario.setSituacao(SituacaoUsuarioEnum.BLOQUEADO);
+      usuario.setBloqueadoEm(LocalDateTime.now());
+      usuarioRepository.save(usuario);
+      throw new BusinessException(
+          "Limite máximo de " + LIMITE_TENTATIVAS_SENHA
+              + " tentativas inválidas de senha atingido. Seu acesso foi bloqueado e somente um administrador poderá desbloqueá-lo."
+      );
+    }
+
+    usuarioRepository.save(usuario);
+    int restantes = LIMITE_TENTATIVAS_SENHA - novasTentativas;
+    throw new BadCredentialsException(
+        "Credenciais de acesso inválidas. Restam " + restantes
+            + " tentativa(s) antes do bloqueio do acesso."
+    );
   }
 
   private Usuario getUsuarioLogado() {

@@ -18,9 +18,14 @@ import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import CategoryIcon from '@mui/icons-material/Category';
 import PaletteIcon from '@mui/icons-material/Palette';
+import SettingsIcon from '@mui/icons-material/Settings';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
+import SecurityIcon from '@mui/icons-material/Security';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { PerfilEnum } from '../../enums/PerfilEnum';
 
 const drawerWidth = 240;
 
@@ -40,11 +45,13 @@ interface MenuItemConfig {
   text: string;
   icon: React.ReactNode;
   path?: string;
+  requiredRole?: PerfilEnum;
   submenus?: SubmenuItem[];
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClose }) => {
   const location = useLocation();
+  const { usuario } = useAuth();
 
   const rotaPertenceAoModuloVeiculos =
     location.pathname.startsWith('/veiculos') ||
@@ -52,18 +59,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     location.pathname.startsWith('/modelos') ||
     location.pathname.startsWith('/cores');
 
-  const [veiculosAberto, setVeiculosAberto] = useState<boolean>(rotaPertenceAoModuloVeiculos);
+  const rotaPertenceAoModuloSistema =
+    location.pathname.startsWith('/sistema') ||
+    location.pathname.startsWith('/empresas');
+
+  const [gruposAbertos, setGruposAbertos] = useState<Record<string, boolean>>({
+    Veículos: rotaPertenceAoModuloVeiculos,
+    Sistema: rotaPertenceAoModuloSistema,
+  });
 
   useEffect(() => {
     if (rotaPertenceAoModuloVeiculos) {
-      setVeiculosAberto(true);
+      setGruposAbertos((prev) => ({ ...prev, Veículos: true }));
     }
   }, [rotaPertenceAoModuloVeiculos]);
+
+  useEffect(() => {
+    if (rotaPertenceAoModuloSistema) {
+      setGruposAbertos((prev) => ({ ...prev, Sistema: true }));
+    }
+  }, [rotaPertenceAoModuloSistema]);
 
   const menuItems: MenuItemConfig[] = [
     { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
     { text: 'Clientes', icon: <PeopleIcon />, path: '/clientes' },
-    { text: 'Empresas', icon: <BusinessIcon />, path: '/empresas' },
     {
       text: 'Veículos',
       icon: <DirectionsCarIcon />,
@@ -74,7 +93,24 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
         { text: 'Cadastro de cores', icon: <PaletteIcon fontSize="small" />, path: '/cores' },
       ],
     },
+    {
+      text: 'Sistema',
+      icon: <SettingsIcon />,
+      requiredRole: PerfilEnum.ADMIN,
+      submenus: [
+        { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas' },
+        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios' },
+        { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis' },
+      ],
+    },
   ];
+
+  const menuVisivel = menuItems.filter((item) => {
+    if (!item.requiredRole) {
+      return true;
+    }
+    return Boolean(usuario?.perfis?.includes(item.requiredRole));
+  });
 
   let larguraDrawer = 0;
   if (open && !isMobile) {
@@ -91,6 +127,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       return location.pathname === '/';
     }
     return location.pathname.startsWith(path);
+  };
+
+  const alternarGrupo = (nomeGrupo: string) => {
+    setGruposAbertos((prev) => ({
+      ...prev,
+      [nomeGrupo]: !prev[nomeGrupo],
+    }));
   };
 
   return (
@@ -116,9 +159,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
           Módulos
         </Typography>
         <List>
-          {menuItems.map((item) => {
+          {menuVisivel.map((item) => {
             if (item.submenus && item.submenus.length > 0) {
               const algumFilhoAtivo = item.submenus.some((sub) => rotaEstaAtiva(sub.path));
+              const grupoAberto = Boolean(gruposAbertos[item.text]);
               let corGrupo = 'inherit';
               let pesoGrupo = 500;
               if (algumFilhoAtivo) {
@@ -130,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                 <React.Fragment key={item.text}>
                   <ListItem disablePadding sx={{ mb: 0.5 }}>
                     <ListItemButton
-                      onClick={() => setVeiculosAberto((prev) => !prev)}
+                      onClick={() => alternarGrupo(item.text)}
                       sx={{
                         borderRadius: 2,
                         color: corGrupo,
@@ -147,11 +191,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                           </Typography>
                         }
                       />
-                      {veiculosAberto ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                      {grupoAberto ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
                     </ListItemButton>
                   </ListItem>
 
-                  <Collapse in={veiculosAberto} timeout="auto" unmountOnExit>
+                  <Collapse in={grupoAberto} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding>
                       {item.submenus.map((sub) => {
                         const subSelecionado = rotaEstaAtiva(sub.path);

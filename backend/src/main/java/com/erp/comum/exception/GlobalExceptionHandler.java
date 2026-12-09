@@ -66,11 +66,15 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(BadCredentialsException.class)
   public ResponseEntity<ApiErrorResponse> handleBadCredentialsException(BadCredentialsException ex, HttpServletRequest request) {
+    String mensagem = "Credenciais de acesso inválidas";
+    if (ex.getMessage() != null && !ex.getMessage().isBlank()) {
+      mensagem = ex.getMessage();
+    }
     ApiErrorResponse error = ApiErrorResponse.builder()
         .timestamp(LocalDateTime.now())
         .status(HttpStatus.UNAUTHORIZED.value())
         .erro("Não Autorizado")
-        .mensagem("Credenciais de acesso inválidas")
+        .mensagem(mensagem)
         .path(request.getRequestURI())
         .build();
     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);

@@ -69,6 +69,7 @@ class AuthServiceTest {
         .email("admin@erp.com")
         .senha("hash_senha")
         .situacao(SituacaoUsuarioEnum.ATIVO)
+        .emailConfirmado(true)
         .perfis(Set.of(perfil))
         .build();
 
@@ -137,5 +138,54 @@ class AuthServiceTest {
     when(usuarioEmpresaRepository.findByUsuarioId(1L)).thenReturn(Collections.emptyList());
 
     assertThrows(BusinessException.class, () -> authService.login(request));
+  }
+
+  @Test
+  @DisplayName("Deve bloquear usuário após 5 tentativas consecutivas de senha incorreta")
+  void deveBloquearUsuarioAposCincoTentativasInvalidas() {
+    LoginRequest requestErrado = LoginRequest.builder()
+        .email("admin@erp.com")
+        .senha("senha_errada")
+        .build();
+
+    when(usuarioRepository.findByEmail("admin@erp.com")).thenReturn(Optional.of(usuario));
+    when(passwordEncoder.matches("senha_errada", "hash_senha")).thenReturn(false);
+
+    for (int tentativa = 1; tentativa <= 4; tentativa++) {
+      assertThrows(BadCredentialsException.class, () -> authService.login(requestErrado));
+      assertEquals(tentativa, usuario.getTentativasLoginFalhas());
+      assertEquals(SituacaoUsuarioEnum.ATIVO, usuario.getSituacao());
+    }
+
+    assertThrows(BusinessException.class, () -> authService.login(requestErrado));
+    assertEquals(5, usuario.getTentativasLoginFalhas());
+    assertEquals(SituacaoUsuarioEnum.BLOQUEADO, usuario.getSituacao());
+    assertNotNull(usuario.getBloqueadoEm());
+
+    LoginRequest requestCorreto = LoginRequest.builder()
+        .email("admin@erp.com")
+        .senha("admin123")
+        .build();
+    assertThrows(BusinessException.class, () -> authService.login(requestCorreto));
+  }
+
+  @Test
+  @DisplayName("Deve zerar contador de tentativas inválidas após login bem-sucedido")
+  void deveZerarContadorTentativasAoAutenticar() {
+    usuario.setTentativasLoginFalhas(3);
+    LoginRequest request = LoginRequest.builder()
+        .email("admin@erp.com")
+        .senha("admin123")
+        .build();
+
+    when(usuarioRepository.findByEmail("admin@erp.com")).thenReturn(Optional.of(usuario));
+    when(passwordEncoder.matches("admin123", "hash_senha")).thenReturn(true);
+    when(usuarioEmpresaRepository.findByUsuarioId(1L)).thenReturn(List.of(usuarioEmpresa));
+    when(jwtService.gerarToken(any(), anyString(), anyString(), any(), any())).thenReturn("mocked.jwt.token");
+
+    authService.login(request);
+
+    assertEquals(0, usuario.getTentativasLoginFalhas());
+    verify(usuarioRepository, times(1)).save(usuario);
   }
 }

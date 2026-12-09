@@ -23,6 +23,10 @@ if (!window.name) {
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_MODELOS);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_CORES);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_CORES);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_USUARIOS);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_USUARIOS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_PERFIS);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_PERFIS);
 }
 
 const queryClient = new QueryClient({

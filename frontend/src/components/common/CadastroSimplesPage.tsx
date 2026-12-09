@@ -164,6 +164,7 @@ export const CadastroSimplesPage: React.FC<CadastroSimplesPageProps> = ({
         <Grid container spacing={2}>
           <Grid size={{ xs: 12 }}>
             <CampoTexto
+              autoFocus
               size="small"
               label={labelCampoNome}
               valor={filtrosForm.nome}

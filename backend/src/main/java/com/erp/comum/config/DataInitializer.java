@@ -22,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.Set;
 
@@ -88,17 +89,28 @@ public class DataInitializer implements CommandLineRunner {
           .email("admin@erp.com")
           .senha(passwordEncoder.encode("admin123"))
           .situacao(SituacaoUsuarioEnum.ATIVO)
+          .emailConfirmado(true)
+          .confirmadoEm(LocalDateTime.now())
           .perfis(Set.of(adminPerfil))
           .build();
       adminUsuario = usuarioRepository.save(adminUsuario);
       log.info("Usuário inicial criado: admin@erp.com (senha: admin123)");
     } else {
       adminUsuario = usuarioOpt.get();
+      boolean precisaSalvar = false;
       // Garante que a senha bate com admin123 para o hash do encoder ativo
       if (!passwordEncoder.matches("admin123", adminUsuario.getSenha())) {
         adminUsuario.setSenha(passwordEncoder.encode("admin123"));
-        adminUsuario = usuarioRepository.save(adminUsuario);
+        precisaSalvar = true;
         log.info("Senha do usuário admin@erp.com sincronizada para admin123");
+      }
+      if (!Boolean.TRUE.equals(adminUsuario.getEmailConfirmado())) {
+        adminUsuario.setEmailConfirmado(true);
+        adminUsuario.setConfirmadoEm(LocalDateTime.now());
+        precisaSalvar = true;
+      }
+      if (precisaSalvar) {
+        adminUsuario = usuarioRepository.save(adminUsuario);
       }
     }
 

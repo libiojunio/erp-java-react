@@ -1,5 +1,7 @@
 package com.erp.seguranca.domain;
 
+import com.erp.comum.audit.AuditableEntity;
+import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -10,7 +12,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Perfil {
+public class Perfil extends AuditableEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,4 +23,14 @@ public class Perfil {
 
   @Column(length = 255)
   private String descricao;
+
+  @Convert(converter = SituacaoRegistroEnum.JpaConverter.class)
+  @Column(nullable = false, columnDefinition = "NUMBER(3)")
+  @Builder.Default
+  private SituacaoRegistroEnum situacao = SituacaoRegistroEnum.ATIVO;
+
+  @Version
+  @Builder.Default
+  @Column(nullable = false)
+  private Long versao = 0L;
 }

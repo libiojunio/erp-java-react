@@ -58,6 +58,9 @@ public class SecurityConfig {
             // Endpoints públicos de autenticação inicial, documentação e saúde
             .requestMatchers(
                 "/api/auth/login",
+                "/api/auth/confirmar-cadastro",
+                "/api/auth/confirmar-alteracao-senha",
+                "/api/auth/confirmar-alteracao-email",
                 "/api/status",
                 "/api/arquivos/*/conteudo",
                 "/v3/api-docs/**",

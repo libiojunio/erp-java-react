@@ -242,6 +242,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
+              autoFocus
               size="small"
               label="Nome"
               valor={filtrosForm.nome}

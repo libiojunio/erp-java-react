@@ -1,17 +1,44 @@
 package com.erp.seguranca.repository;
 
 import com.erp.seguranca.domain.Usuario;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
+public interface UsuarioRepository extends JpaRepository<Usuario, Long>, JpaSpecificationExecutor<Usuario> {
 
   @EntityGraph(attributePaths = {"perfis"})
   Optional<Usuario> findByEmail(String email);
 
+  @EntityGraph(attributePaths = {"perfis"})
+  Optional<Usuario> findByEmailIgnoreCase(String email);
+
+  @EntityGraph(attributePaths = {"perfis", "usuarioEmpresas", "usuarioEmpresas.empresa"})
+  Optional<Usuario> findDetalhesById(Long id);
+
+  @EntityGraph(attributePaths = {"perfis"})
+  @Override
+  Page<Usuario> findAll(Specification<Usuario> spec, Pageable pageable);
+
   boolean existsByEmail(String email);
+
+  boolean existsByEmailIgnoreCase(String email);
+
+  boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
+
+  @EntityGraph(attributePaths = {"perfis"})
+  Optional<Usuario> findByTokenConfirmacao(String tokenConfirmacao);
+
+  @EntityGraph(attributePaths = {"perfis"})
+  Optional<Usuario> findByTokenAlteracaoSenha(String tokenAlteracaoSenha);
+
+  @EntityGraph(attributePaths = {"perfis"})
+  Optional<Usuario> findByTokenAlteracaoEmail(String tokenAlteracaoEmail);
 }

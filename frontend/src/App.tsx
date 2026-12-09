@@ -16,12 +16,22 @@ import { ModelosPage } from './pages/ModelosPage';
 import { ModeloDetalhesPage } from './pages/ModeloDetalhesPage';
 import { CoresPage } from './pages/CoresPage';
 import { CorDetalhesPage } from './pages/CorDetalhesPage';
+import { UsuariosPage } from './pages/UsuariosPage';
+import { UsuarioDetalhesPage } from './pages/UsuarioDetalhesPage';
+import { PerfisPage } from './pages/PerfisPage';
+import { PerfilDetalhesPage } from './pages/PerfilDetalhesPage';
+import { ConfirmarCadastroPage } from './pages/ConfirmarCadastroPage';
+import { ConfirmarAlteracaoSenhaPage } from './pages/ConfirmarAlteracaoSenhaPage';
+import { ConfirmarAlteracaoEmailPage } from './pages/ConfirmarAlteracaoEmailPage';
 import { PerfilEnum } from './enums/PerfilEnum';
 
 export const App: React.FC = () => {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/confirmar-cadastro" element={<ConfirmarCadastroPage />} />
+      <Route path="/confirmar-alteracao-senha" element={<ConfirmarAlteracaoSenhaPage />} />
+      <Route path="/confirmar-alteracao-email" element={<ConfirmarAlteracaoEmailPage />} />
       <Route
         path="/"
         element={
@@ -92,6 +102,73 @@ export const App: React.FC = () => {
           element={
             <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
               <EmpresaDetalhesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Rotas do Módulo Sistema (Restritas a Administradores) */}
+        <Route
+          path="sistema/usuarios"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <UsuariosPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sistema/usuarios/novo"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <UsuarioDetalhesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sistema/usuarios/visualizar/:id"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <UsuarioDetalhesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sistema/usuarios/editar/:id"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <UsuarioDetalhesPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="sistema/perfis"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <PerfisPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sistema/perfis/novo"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <PerfilDetalhesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sistema/perfis/visualizar/:id"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <PerfilDetalhesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="sistema/perfis/editar/:id"
+          element={
+            <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+              <PerfilDetalhesPage />
             </ProtectedRoute>
           }
         />

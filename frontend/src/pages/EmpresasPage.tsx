@@ -171,6 +171,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto
+              autoFocus
               size="small"
               label="Razão Social"
               valor={filtrosForm.razaoSocial}
