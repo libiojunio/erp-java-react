@@ -168,7 +168,12 @@ export const CardClientesVinculados: React.FC<CardClientesVinculadosProps> = ({
         avatar={<PeopleIcon color="primary" />}
         title={`Clientes Vinculados (${clientes.length})`}
         slotProps={{ title: { variant: 'h6', fontWeight: 600, fontSize: '1.05rem' } }}
-        sx={{ bgcolor: 'grey.50', borderBottom: 1, borderColor: 'divider', py: 1.5 }}
+        sx={{
+          bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
+          borderBottom: 1,
+          borderColor: 'divider',
+          py: 1.5,
+        }}
       />
       <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
         <Render podeExibir={!visualizando}>

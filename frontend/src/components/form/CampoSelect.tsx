@@ -449,10 +449,10 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   let formHelperTextSlot: Record<string, any> | undefined = undefined;
   if (helperTextErro) {
     formHelperTextSlot = {
-      sx: {
-        color: '#d32f2f !important',
+      sx: (theme: any) => ({
+        color: `${theme.palette.error.main} !important`,
         fontWeight: 500,
-      },
+      }),
     };
   }
 

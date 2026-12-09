@@ -645,7 +645,10 @@ export const ClienteDetalhesPage: React.FC = () => {
                 title={`Endereço ${idx + 1}`}
                 slotProps={{ title: { variant: 'subtitle2', fontWeight: 700 } }}
                 action={botaoRemoverEndereco}
-                sx={{ bgcolor: 'grey.50', py: 1 }}
+                sx={{
+                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
+                  py: 1,
+                }}
               />
               <CardContent sx={{ pt: 2 }}>
                 <CamposEndereco
@@ -695,7 +698,10 @@ export const ClienteDetalhesPage: React.FC = () => {
                 title={`Contato ${idx + 1}`}
                 slotProps={{ title: { variant: 'subtitle2', fontWeight: 700 } }}
                 action={botaoRemoverContato}
-                sx={{ bgcolor: 'grey.50', py: 1 }}
+                sx={{
+                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
+                  py: 1,
+                }}
               />
               <CardContent sx={{ pt: 2 }}>
                 <Grid container spacing={2}>

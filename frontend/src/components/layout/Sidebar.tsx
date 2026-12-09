@@ -148,8 +148,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
         '& .MuiDrawer-paper': {
           width: drawerWidth,
           boxSizing: 'border-box',
-          bgcolor: '#ffffff',
-          borderRight: '1px solid rgba(0, 0, 0, 0.08)',
+          bgcolor: 'background.paper',
+          borderRight: '1px solid',
+          borderColor: 'divider',
         },
       }}
     >
@@ -216,10 +217,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                                 pl: 3.5,
                                 borderRadius: 2,
                                 '&.Mui-selected': {
-                                  bgcolor: 'primary.main',
+                                  bgcolor: (t) => (t.palette.mode === 'dark' ? 'primary.dark' : 'primary.main'),
                                   color: '#ffffff',
                                   '& .MuiListItemIcon-root': { color: '#ffffff' },
-                                  '&:hover': { bgcolor: 'primary.dark' },
+                                  '&:hover': {
+                                    bgcolor: (t) => (t.palette.mode === 'dark' ? '#25267a' : 'primary.dark'),
+                                  },
                                 },
                               }}
                             >
@@ -261,10 +264,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                   sx={{
                     borderRadius: 2,
                     '&.Mui-selected': {
-                      bgcolor: 'primary.main',
+                      bgcolor: (t) => (t.palette.mode === 'dark' ? 'primary.dark' : 'primary.main'),
                       color: '#ffffff',
                       '& .MuiListItemIcon-root': { color: '#ffffff' },
-                      '&:hover': { bgcolor: 'primary.dark' },
+                      '&:hover': {
+                        bgcolor: (t) => (t.palette.mode === 'dark' ? '#25267a' : 'primary.dark'),
+                      },
                     },
                   }}
                 >

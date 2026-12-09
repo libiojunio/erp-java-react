@@ -295,9 +295,9 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
       return <FolderZipIcon sx={{ fontSize: 44, color: '#ed6c02' }} />;
     }
     if (ext === 'txt' || ext === 'doc' || ext === 'docx') {
-      return <DescriptionIcon sx={{ fontSize: 44, color: '#313297' }} />;
+      return <DescriptionIcon sx={{ fontSize: 44, color: 'primary.main' }} />;
     }
-    return <InsertDriveFileIcon sx={{ fontSize: 44, color: '#757575' }} />;
+    return <InsertDriveFileIcon sx={{ fontSize: 44, color: 'text.secondary' }} />;
   };
 
   let conteudoPrincipal: React.ReactNode = null;
@@ -311,9 +311,10 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          bgcolor: '#ffffff',
+          bgcolor: 'background.paper',
           borderRadius: 1.5,
-          border: '1px solid #e0e0e0',
+          border: '1px solid',
+          borderColor: 'divider',
         }}
       >
         {renderIconeArquivo()}
@@ -331,8 +332,9 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
             height: { xs: 48, sm: 64 },
             objectFit: 'cover',
             borderRadius: 1.5,
-            border: '1px solid #e0e0e0',
-            bgcolor: '#ffffff',
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
             flexShrink: 0,
           }}
         />
@@ -348,7 +350,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
           alignItems: 'center',
           flexWrap: { xs: 'wrap', sm: 'nowrap' },
           gap: { xs: 1.5, sm: 2 },
-          bgcolor: 'grey.50',
+          bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
           borderColor: 'divider',
           borderRadius: 2,
         }}
@@ -403,7 +405,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
       </Paper>
     );
   } else {
-    let corBorda = 'grey.400';
+    let corBorda = 'divider';
     let corFundo = 'background.paper';
     let textoDrop = 'Arraste o arquivo ou clique para selecionar';
     if (isDragActive) {
@@ -417,7 +419,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
     let corFundoHover = 'action.hover';
     if (disabled) {
       cursorDrop = 'default';
-      corBordaHover = 'grey.400';
+      corBordaHover = 'divider';
       corFundoHover = 'background.paper';
     }
 

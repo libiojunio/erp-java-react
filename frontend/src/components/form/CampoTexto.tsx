@@ -127,10 +127,10 @@ export const CampoTexto: React.FC<CampoTextoProps> = ({
       ...slotPropsFinais,
       formHelperText: {
         ...helperPropsAtual,
-        sx: {
-          color: '#d32f2f !important',
+        sx: (theme: any) => ({
+          color: `${theme.palette.error.main} !important`,
           fontWeight: 500,
-        },
+        }),
       },
     };
   }

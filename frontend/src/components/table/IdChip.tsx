@@ -1,5 +1,5 @@
 import React from 'react';
-import { Chip, Tooltip } from '@mui/material';
+import { Chip, Tooltip, Theme } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 
 interface IdChipProps {
@@ -16,8 +16,10 @@ export const IdChip: React.FC<IdChipProps> = ({
   tooltip = 'Clique para visualizar detalhes do registro',
 }) => {
   const chipSx = {
-    bgcolor: '#e0e0e0',
-    color: '#424242',
+    bgcolor: (theme: Theme) =>
+      theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : '#e0e0e0',
+    color: (theme: Theme) =>
+      theme.palette.mode === 'dark' ? theme.palette.text.primary : '#424242',
     fontWeight: 700,
     borderRadius: '16px',
     minWidth: 32,
@@ -29,7 +31,8 @@ export const IdChip: React.FC<IdChipProps> = ({
       paddingRight: '15px',
     },
     '&:hover': {
-      bgcolor: '#bdbdbd',
+      bgcolor: (theme: Theme) =>
+        theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.2)' : '#bdbdbd',
     },
   };
 

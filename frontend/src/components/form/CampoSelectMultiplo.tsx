@@ -237,10 +237,10 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
 
   let sxHelperText = undefined;
   if (helperTextErro) {
-    sxHelperText = {
-      color: '#d32f2f !important',
+    sxHelperText = (theme: any) => ({
+      color: `${theme.palette.error.main} !important`,
       fontWeight: 500,
-    };
+    });
   }
 
   return (

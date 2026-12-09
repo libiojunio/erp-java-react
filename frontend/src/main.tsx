@@ -1,11 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import { ThemeProvider, CssBaseline } from '@mui/material';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
-import { theme } from './theme/theme';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeModeProvider } from './context/ThemeContext';
 import { STORAGE_KEYS } from './constants/textos';
 
 if (!window.name) {
@@ -41,14 +40,13 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
+      <ThemeModeProvider>
         <AuthProvider>
           <BrowserRouter>
             <App />
           </BrowserRouter>
         </AuthProvider>
-      </ThemeProvider>
+      </ThemeModeProvider>
     </QueryClientProvider>
   </React.StrictMode>,
 );

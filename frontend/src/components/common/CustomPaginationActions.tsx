@@ -66,6 +66,10 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
 
   const hasMoreThan6Pages = totalPages > maxButtons;
 
+  const isDark = theme.palette.mode === 'dark';
+  const borderColorNormal = isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.23)';
+  const corErroPrincipal = theme.palette.error.main;
+
   const buttonStyle = {
     minWidth: { xs: 28, sm: 32 },
     height: { xs: 28, sm: 32 },
@@ -74,29 +78,29 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
     fontSize: { xs: '0.78rem', sm: '0.85rem' },
     fontWeight: 600,
     borderRadius: 0,
-    borderColor: 'rgba(0, 0, 0, 0.23)',
-    color: '#d32f2f',
-    bgcolor: '#ffffff',
+    borderColor: borderColorNormal,
+    color: corErroPrincipal,
+    bgcolor: 'background.paper',
     '&:hover': {
-      bgcolor: 'rgba(211, 47, 47, 0.08)',
-      borderColor: '#d32f2f',
+      bgcolor: isDark ? 'rgba(239, 83, 80, 0.12)' : 'rgba(211, 47, 47, 0.08)',
+      borderColor: corErroPrincipal,
     },
     '&.Mui-disabled': {
-      color: 'rgba(0, 0, 0, 0.26)',
-      borderColor: 'rgba(0, 0, 0, 0.12)',
-      bgcolor: '#fafafa',
+      color: 'text.disabled',
+      borderColor: 'divider',
+      bgcolor: 'action.disabledBackground',
     },
   };
 
   const activeButtonStyle = {
     ...buttonStyle,
-    bgcolor: '#d32f2f',
-    color: '#ffffff',
-    borderColor: '#d32f2f',
+    bgcolor: corErroPrincipal,
+    color: 'error.contrastText',
+    borderColor: corErroPrincipal,
     fontWeight: 700,
     '&:hover': {
-      bgcolor: '#b71c1c',
-      borderColor: '#b71c1c',
+      bgcolor: 'error.dark',
+      borderColor: 'error.dark',
     },
   };
 
@@ -107,7 +111,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
         alignItems: 'center',
         flexWrap: 'nowrap',
         whiteSpace: 'nowrap',
-        border: '1px solid rgba(0, 0, 0, 0.23)',
+        border: `1px solid ${borderColorNormal}`,
         borderRadius: 1,
         overflow: 'hidden',
         ml: { xs: 0, sm: 1.5 },
@@ -122,7 +126,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
           disabled={page === 0}
           sx={{
             ...buttonStyle,
-            borderRight: '1px solid rgba(0, 0, 0, 0.23)',
+            borderRight: `1px solid ${borderColorNormal}`,
           }}
           title="Primeira página"
         >
@@ -137,7 +141,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
         disabled={page === 0}
         sx={{
           ...buttonStyle,
-          borderRight: '1px solid rgba(0, 0, 0, 0.23)',
+          borderRight: `1px solid ${borderColorNormal}`,
         }}
         title="Página anterior"
       >
@@ -157,7 +161,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
             }}
             sx={{
               ...(isActive ? activeButtonStyle : buttonStyle),
-              borderRight: isLastInGroup ? 'none' : '1px solid rgba(0, 0, 0, 0.23)',
+              borderRight: isLastInGroup ? 'none' : `1px solid ${borderColorNormal}`,
             }}
           >
             {p}
@@ -172,7 +176,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
         disabled={page >= totalPages - 1}
         sx={{
           ...buttonStyle,
-          borderLeft: '1px solid rgba(0, 0, 0, 0.23)',
+          borderLeft: `1px solid ${borderColorNormal}`,
         }}
         title="Próxima página"
       >
@@ -187,7 +191,7 @@ export const CustomPaginationActions: React.FC<CustomPaginationActionsProps> = (
           disabled={page >= totalPages - 1}
           sx={{
             ...buttonStyle,
-            borderLeft: '1px solid rgba(0, 0, 0, 0.23)',
+            borderLeft: `1px solid ${borderColorNormal}`,
           }}
           title="Última página"
         >

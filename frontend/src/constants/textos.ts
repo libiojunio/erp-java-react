@@ -21,6 +21,7 @@ export const ROTULO_EMPRESA_ATIVA = 'Empresa Ativa: ';
 export const SEM_EMPRESA_SELECIONADA = 'Nenhuma selecionada';
 
 export const STORAGE_KEYS = {
+  MODO_ESCURO: 'erp_modo_escuro',
   TOKEN: 'erp_token',
   USER: 'erp_user',
   EMPRESA_ATIVA: 'erp_empresa_ativa',

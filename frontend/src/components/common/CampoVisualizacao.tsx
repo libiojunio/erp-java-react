@@ -63,7 +63,7 @@ export const CampoVisualizacao: React.FC<CampoVisualizacaoProps> = ({
       <Typography
         variant="body1"
         sx={{
-          color: '#000000',
+          color: 'text.primary',
           fontWeight: 500,
           wordBreak: 'break-word',
           minHeight: '24px',

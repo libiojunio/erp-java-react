@@ -9,10 +9,13 @@ import {
   MenuItem,
   Avatar,
   Divider,
+  Switch,
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
 import { useAuth } from '../../context/AuthContext';
+import { useThemeMode } from '../../context/ThemeContext';
 import { ActiveCompanySelector } from '../common/ActiveCompanySelector';
 import { Render } from '../common/Render';
 import logoDelta from '../../imagens/logo/logo_delta.png';
@@ -23,6 +26,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   const { usuario, logout } = useAuth();
+  const { modoEscuro, alternarModoEscuro } = useThemeMode();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -112,6 +116,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                     <Typography variant="caption" color="text.secondary">{usuario!.email}</Typography>
                   </Box>
                   <Divider />
+                  <MenuItem onClick={alternarModoEscuro}>
+                    <DarkModeIcon sx={{ mr: 1, fontSize: 20, color: modoEscuro ? 'primary.main' : 'inherit' }} />
+                    <Box sx={{ flexGrow: 1, mr: 1.5 }}>Modo escuro</Box>
+                    <Switch
+                      size="small"
+                      checked={modoEscuro}
+                      tabIndex={-1}
+                      disableRipple
+                      sx={{ pointerEvents: 'none' }}
+                    />
+                  </MenuItem>
                   <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
                     <LogoutIcon sx={{ mr: 1, fontSize: 20 }} /> Sair
                   </MenuItem>

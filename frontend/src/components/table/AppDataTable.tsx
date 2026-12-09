@@ -357,6 +357,15 @@ export const AppDataTable = <T extends GridValidRowModel>({
         sx={{
           minHeight: { xs: 420, sm: minHeight },
           border: 'none',
+          '--DataGrid-containerBackground': (theme: Theme) =>
+            theme.palette.mode === 'dark' ? '#1b1d1e' : theme.palette.background.paper,
+          '& .MuiDataGrid-columnHeaders, & .MuiDataGrid-container--top [role="row"], & .MuiDataGrid-columnHeader': {
+            bgcolor: (theme: Theme) =>
+              theme.palette.mode === 'dark' ? '#1b1d1e' : undefined,
+          },
+          '& .MuiDataGrid-withBorderColor': {
+            borderColor: 'divider',
+          },
           '& .MuiDataGrid-cell': {
             display: 'flex',
             alignItems: 'center',

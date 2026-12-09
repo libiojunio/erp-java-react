@@ -60,7 +60,7 @@ export const DrawerLateral: React.FC<DrawerLateralProps> = ({
           display: 'flex',
           alignItems: 'center',
           gap: 1.5,
-          bgcolor: 'primary.main',
+          bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'primary.dark' : 'primary.main'),
           color: 'primary.contrastText',
           boxShadow: 1,
         }}

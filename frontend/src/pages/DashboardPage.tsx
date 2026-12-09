@@ -127,7 +127,15 @@ export const DashboardPage: React.FC = () => {
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card elevation={2}>
             <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
-              <Box sx={{ p: 2, bgcolor: 'primary.main', borderRadius: 2, color: '#ffffff', mr: 2 }}>
+              <Box
+                sx={{
+                  p: 2,
+                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'primary.dark' : 'primary.main'),
+                  borderRadius: 2,
+                  color: '#ffffff',
+                  mr: 2,
+                }}
+              >
                 <PeopleAltIcon fontSize="large" />
               </Box>
               <Box>
@@ -148,7 +156,15 @@ export const DashboardPage: React.FC = () => {
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card elevation={2}>
             <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
-              <Box sx={{ p: 2, bgcolor: 'secondary.light', borderRadius: 2, color: '#ffffff', mr: 2 }}>
+              <Box
+                sx={{
+                  p: 2,
+                  bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'secondary.dark' : 'secondary.light'),
+                  borderRadius: 2,
+                  color: '#ffffff',
+                  mr: 2,
+                }}
+              >
                 <BusinessIcon fontSize="large" />
               </Box>
               <Box>
@@ -169,7 +185,20 @@ export const DashboardPage: React.FC = () => {
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Card elevation={2}>
             <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
-              <Box sx={{ p: 2, bgcolor: corStatusIcone, borderRadius: 2, color: '#ffffff', mr: 2 }}>
+              <Box
+                sx={{
+                  p: 2,
+                  bgcolor: (theme) => {
+                    if (theme.palette.mode === 'dark') {
+                      return backendStatus === 'UP' ? 'success.dark' : 'warning.dark';
+                    }
+                    return corStatusIcone;
+                  },
+                  borderRadius: 2,
+                  color: '#ffffff',
+                  mr: 2,
+                }}
+              >
                 <CheckCircleIcon fontSize="large" />
               </Box>
               <Box>
