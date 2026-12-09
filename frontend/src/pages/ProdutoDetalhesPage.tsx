@@ -64,6 +64,7 @@ const formVazio: PecaForm = {
   nome: '',
   descricao: '',
   estoqueMinimo: '0',
+  ultimoCusto: '',
   precoVenda: '',
   quantidadeInicial: '0',
   precoCustoInicial: '',
@@ -171,6 +172,9 @@ export const ProdutoDetalhesPage: React.FC = () => {
         estoqueMinimo: pecaCarregada.estoqueMinimo !== undefined && pecaCarregada.estoqueMinimo !== null
           ? String(pecaCarregada.estoqueMinimo)
           : '0',
+        ultimoCusto: pecaCarregada.ultimoCusto !== undefined && pecaCarregada.ultimoCusto !== null
+          ? String(pecaCarregada.ultimoCusto)
+          : '0',
         precoVenda: pecaCarregada.precoVenda !== undefined && pecaCarregada.precoVenda !== null
           ? String(pecaCarregada.precoVenda)
           : '0',
@@ -204,6 +208,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const qtdInicialNum = Number(formData.quantidadeInicial || 0);
   const precisaCustoInicial = isNovo && qtdInicialNum > 0;
   const precoVendaNum = Number(formData.precoVenda);
+  const ultimoCustoNum = Number(formData.ultimoCusto || 0);
 
   const formularioValido = Boolean(
     formData.nome.trim() &&
@@ -212,6 +217,8 @@ export const ProdutoDetalhesPage: React.FC = () => {
       formData.precoVenda !== '' &&
       !Number.isNaN(precoVendaNum) &&
       precoVendaNum >= 0 &&
+      !Number.isNaN(ultimoCustoNum) &&
+      ultimoCustoNum >= 0 &&
       (!precisaCustoInicial || (formData.precoCustoInicial !== '' && Number(formData.precoCustoInicial) >= 0)),
   );
 
@@ -223,6 +230,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
         nome: formData.nome.trim(),
         descricao: formData.descricao.trim() || null,
         estoqueMinimo: Number(formData.estoqueMinimo || 0),
+        ultimoCusto: formData.ultimoCusto !== '' ? Number(formData.ultimoCusto) : 0,
         precoVenda: Number(formData.precoVenda || 0),
         versao: formData.versao,
       };
@@ -285,6 +293,9 @@ export const ProdutoDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Estoque adicionado com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (id && !isVisualizacao) {
+        navigate(`/produtos/visualizar/${id}`, { replace: true });
+      }
     },
     onError: (err: any) => {
       setErroEntrada(obterMensagemErroApi(err, 'Erro ao registrar entrada de estoque.'));
@@ -363,6 +374,9 @@ export const ProdutoDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Baixa de estoque registrada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (id && !isVisualizacao) {
+        navigate(`/produtos/visualizar/${id}`, { replace: true });
+      }
     },
     onError: (err: any) => {
       setErroSaida(obterMensagemErroApi(err, 'Erro ao registrar baixa de estoque.'));
@@ -390,6 +404,9 @@ export const ProdutoDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Situação alterada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (id && !isVisualizacao) {
+        navigate(`/produtos/visualizar/${id}`, { replace: true });
+      }
     },
     onError: (err: any) => {
       setSnackbar({
@@ -744,9 +761,18 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
               <Grid size={{ xs: 12, sm: 6 }}>
                 <CampoMonetario
+                  visualizando={isVisualizacao}
+                  label="Preço de Custo"
+                  valor={formData.ultimoCusto}
+                  disabled={salvarMutation.isPending}
+                  onChange={(val) => setFormData((prev) => ({ ...prev, ultimoCusto: val }))}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <CampoMonetario
                   required
                   visualizando={isVisualizacao}
-                  label="Preço de Venda Sugerido"
+                  label="Preço de Venda"
                   valor={formData.precoVenda}
                   disabled={salvarMutation.isPending}
                   onChange={(val) => setFormData((prev) => ({ ...prev, precoVenda: val }))}
@@ -765,20 +791,12 @@ export const ProdutoDetalhesPage: React.FC = () => {
               </Grid>
 
               <Render podeExibir={!isNovo}>
-                <>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <CampoVisualizacao
-                      label="Estoque Atual em Loja"
-                      valor={`${formatarQuantidade(estoqueAtual)} ${unidadeNomeAtual}`.trim()}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <CampoVisualizacao
-                      label="Último Preço de Custo Pago"
-                      valor={formatarMoeda(ultimoCusto)}
-                    />
-                  </Grid>
-                </>
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <CampoVisualizacao
+                    label="Estoque Atual em Loja"
+                    valor={`${formatarQuantidade(estoqueAtual)} ${unidadeNomeAtual}`.trim()}
+                  />
+                </Grid>
               </Render>
 
               <Grid size={{ xs: 12 }}>

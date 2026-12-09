@@ -1,5 +1,5 @@
-import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
@@ -39,9 +39,76 @@ import { ConfirmarAlteracaoSenhaPage } from './pages/ConfirmarAlteracaoSenhaPage
 import { ConfirmarAlteracaoEmailPage } from './pages/ConfirmarAlteracaoEmailPage';
 import { PerfilEnum } from './enums/PerfilEnum';
 
+const ROTAS_FIXAS_TITULO: Record<string, string> = {
+  '/': 'Início',
+  '/login': 'Login',
+  '/confirmar-cadastro': 'Confirmação de cadastro',
+  '/confirmar-alteracao-senha': 'Confirmação de senha',
+  '/confirmar-alteracao-email': 'Confirmação de e-mail',
+};
+
+const MODULOS_TITULO: { prefixo: string; nome: string }[] = [
+  { prefixo: '/clientes', nome: 'Clientes' },
+  { prefixo: '/veiculos', nome: 'Veículos' },
+  { prefixo: '/marcas', nome: 'Marcas' },
+  { prefixo: '/modelos', nome: 'Modelos' },
+  { prefixo: '/cores', nome: 'Cores' },
+  { prefixo: '/fornecedores', nome: 'Fornecedores' },
+  { prefixo: '/produtos', nome: 'Produtos' },
+  { prefixo: '/pecas', nome: 'Produtos' },
+  { prefixo: '/tipos-produto', nome: 'Tipos de produtos' },
+  { prefixo: '/tipos-peca', nome: 'Tipos de produtos' },
+  { prefixo: '/unidades-medida', nome: 'Unidades de medida' },
+  { prefixo: '/motivos-baixa-estoque', nome: 'Motivos de baixa' },
+  { prefixo: '/formas-pagamento', nome: 'Formas de pagamento' },
+  { prefixo: '/vendas', nome: 'Vendas' },
+  { prefixo: '/empresas', nome: 'Empresas' },
+  { prefixo: '/sistema/usuarios', nome: 'Usuários' },
+  { prefixo: '/sistema/perfis', nome: 'Perfis' },
+];
+
+function obterTituloAbaPorRota(pathname: string): string {
+  const tituloFixo = ROTAS_FIXAS_TITULO[pathname];
+  if (tituloFixo) {
+    return `Delta - ${tituloFixo}`;
+  }
+
+  for (const modulo of MODULOS_TITULO) {
+    if (pathname === modulo.prefixo) {
+      return `Delta - ${modulo.nome} pesquisa`;
+    }
+    if (pathname.startsWith(`${modulo.prefixo}/novo`)) {
+      return `Delta - ${modulo.nome} cadastro`;
+    }
+    if (pathname.startsWith(`${modulo.prefixo}/visualizar/`)) {
+      return `Delta - ${modulo.nome} visualização`;
+    }
+    if (pathname.startsWith(`${modulo.prefixo}/editar/`)) {
+      return `Delta - ${modulo.nome} edição`;
+    }
+    if (pathname.startsWith(`${modulo.prefixo}/`)) {
+      return `Delta - ${modulo.nome}`;
+    }
+  }
+
+  return 'Delta';
+}
+
+const TituloNavegador: React.FC = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    document.title = obterTituloAbaPorRota(location.pathname);
+  }, [location.pathname]);
+
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
-    <Routes>
+    <>
+      <TituloNavegador />
+      <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/confirmar-cadastro" element={<ConfirmarCadastroPage />} />
       <Route path="/confirmar-alteracao-senha" element={<ConfirmarAlteracaoSenhaPage />} />
@@ -237,6 +304,7 @@ export const App: React.FC = () => {
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 };
 

@@ -40,6 +40,9 @@ public class PecaRequest {
   @DecimalMin(value = "0.0", message = "Preço de venda não pode ser negativo.")
   private BigDecimal precoVenda;
 
+  @DecimalMin(value = "0.0", message = "Preço de custo não pode ser negativo.")
+  private BigDecimal ultimoCusto;
+
   @DecimalMin(value = "0.0", message = "Quantidade inicial não pode ser negativa.")
   private BigDecimal quantidadeInicial;
 

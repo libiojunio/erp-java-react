@@ -109,7 +109,6 @@ public class PecaService {
         PecaMapeador.TIPO_PECA_NOME,
         PecaMapeador.UNIDADE_MEDIDA_NOME,
         PecaMapeador.ESTOQUE_ATUAL,
-        PecaMapeador.ULTIMO_CUSTO,
         PecaMapeador.PRECO_VENDA,
         PecaMapeador.SITUACAO
     );
@@ -219,6 +218,9 @@ public class PecaService {
     if (quantidadeInicial.compareTo(BigDecimal.ZERO) > 0 && request.getPrecoCustoInicial() == null) {
       throw new BusinessException("Informe o preço pago unitário ao adicionar estoque inicial.");
     }
+    BigDecimal custoProduto = quantidadeInicial.compareTo(BigDecimal.ZERO) > 0
+        ? custoInicial
+        : valorNaoNegativo(request.getUltimoCusto()).setScale(2, RoundingMode.HALF_UP);
 
     Peca peca = Peca.builder()
         .empresaId(empresaId)
@@ -229,7 +231,7 @@ public class PecaService {
         .descricao(normalizarTextoOpcional(request.getDescricao()))
         .estoqueAtual(quantidadeInicial)
         .estoqueMinimo(valorNaoNegativo(request.getEstoqueMinimo()))
-        .ultimoCusto(custoInicial)
+        .ultimoCusto(custoProduto)
         .precoVenda(valorNaoNegativo(request.getPrecoVenda()).setScale(2, RoundingMode.HALF_UP))
         .situacao(SituacaoRegistroEnum.ATIVO)
         .build();
@@ -285,6 +287,9 @@ public class PecaService {
     peca.setNome(normalizarNome(request.getNome()));
     peca.setDescricao(normalizarTextoOpcional(request.getDescricao()));
     peca.setEstoqueMinimo(valorNaoNegativo(request.getEstoqueMinimo()));
+    if (request.getUltimoCusto() != null) {
+      peca.setUltimoCusto(valorNaoNegativo(request.getUltimoCusto()).setScale(2, RoundingMode.HALF_UP));
+    }
     peca.setPrecoVenda(valorNaoNegativo(request.getPrecoVenda()).setScale(2, RoundingMode.HALF_UP));
 
     Peca atualizada = pecaRepository.save(peca);

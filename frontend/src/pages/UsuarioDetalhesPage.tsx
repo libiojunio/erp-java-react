@@ -278,6 +278,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Situação alterada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      voltarParaVisualizacaoSeEditando();
     },
     onError: (err: any) => {
       setConfirmInativarOpen(false);
@@ -288,6 +289,12 @@ export const UsuarioDetalhesPage: React.FC = () => {
       });
     },
   });
+
+  const voltarParaVisualizacaoSeEditando = () => {
+    if (id && !isVisualizacao) {
+      navigate(`/sistema/usuarios/visualizar/${id}`, { replace: true });
+    }
+  };
 
   const tratarErroEnvioEmail = (err: any, fallback: string) => {
     const mensagem = obterMensagemErroApi(err, fallback);
@@ -313,6 +320,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         message: 'E-mail de confirmação reenviado com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      voltarParaVisualizacaoSeEditando();
     },
     onError: (err: any) => tratarErroEnvioEmail(err, 'Erro ao reenviar e-mail de confirmação.'),
   });
@@ -334,6 +342,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         message: mensagem || 'E-mail de confirmação de alteração de senha reenviado!',
         severity: SeveridadeAlertaEnum.INFO,
       });
+      voltarParaVisualizacaoSeEditando();
     },
     onError: (err: any) =>
       tratarErroEnvioEmail(err, 'Erro ao reenviar e-mail de alteração de senha.'),
@@ -356,6 +365,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         message: mensagem || 'E-mail de confirmação de alteração de e-mail reenviado!',
         severity: SeveridadeAlertaEnum.INFO,
       });
+      voltarParaVisualizacaoSeEditando();
     },
     onError: (err: any) =>
       tratarErroEnvioEmail(err, 'Erro ao reenviar e-mail de alteração de e-mail.'),
@@ -388,6 +398,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         message: mensagem || 'Solicitação cancelada com sucesso.',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      voltarParaVisualizacaoSeEditando();
     },
     onError: (err: any) => {
       setCancelarSolicitacaoTipo(null);
@@ -413,6 +424,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         message: mensagem || 'Acesso do usuário desbloqueado com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      voltarParaVisualizacaoSeEditando();
     },
     onError: (err: any) => {
       setConfirmDesbloquearOpen(false);
@@ -864,6 +876,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
             message: mensagem,
             severity: SeveridadeAlertaEnum.INFO,
           });
+          voltarParaVisualizacaoSeEditando();
         }}
       />
 
@@ -883,6 +896,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
             message: mensagem,
             severity: SeveridadeAlertaEnum.INFO,
           });
+          voltarParaVisualizacaoSeEditando();
         }}
       />
 

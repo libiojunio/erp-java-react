@@ -343,6 +343,9 @@ export const VendaDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Venda finalizada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (id && !isVisualizacao) {
+        navigate(`/vendas/visualizar/${id}`, { replace: true });
+      }
     },
     onError: (err: any) => {
       setFormErro(obterMensagemErroApi(err, 'Erro ao finalizar a venda. Verifique o estoque disponível.'));
@@ -362,6 +365,9 @@ export const VendaDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Venda cancelada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (id && !isVisualizacao) {
+        navigate(`/vendas/visualizar/${id}`, { replace: true });
+      }
     },
     onError: (err: any) => {
       setConfirmCancelarOpen(false);

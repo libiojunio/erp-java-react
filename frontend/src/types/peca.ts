@@ -58,6 +58,7 @@ export interface PecaForm {
   nome: string;
   descricao: string;
   estoqueMinimo: string;
+  ultimoCusto: string;
   precoVenda: string;
   quantidadeInicial: string;
   precoCustoInicial: string;

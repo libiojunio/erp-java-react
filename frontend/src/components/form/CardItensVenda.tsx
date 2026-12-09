@@ -127,7 +127,6 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
         estoqueAtual: pecaObjeto.estoqueAtual,
         quantidade: qtdNum,
         valorUnitario: precoArredondado,
-        custoUnitario: Number(pecaObjeto.ultimoCusto || 0),
         valorSubtotal: Number((qtdNum * precoArredondado).toFixed(2)),
       });
     }
@@ -428,7 +427,6 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mt: 1 }}>
                     <Typography variant="caption" color={disp <= 0 ? 'error.main' : 'text.secondary'}>
                       Disponível para adicionar: <strong>{formatarQuantidade(disp)} {pecaObjeto!.unidadeMedidaNome || ''}</strong>
-                      {' · '}Últ. custo pago: <strong>{formatarMoeda(pecaObjeto!.ultimoCusto)}</strong>
                     </Typography>
                     <Typography variant="caption" color="primary.main" sx={{ fontWeight: 700 }}>
                       Subtotal do item: {formatarMoeda(subPreview)}

@@ -21,7 +21,7 @@ export interface VendaItemDto {
   estoqueAtual?: number;
   quantidade: number;
   valorUnitario: number;
-  custoUnitario: number;
+  custoUnitario?: number;
   valorSubtotal: number;
 }
 
