@@ -24,6 +24,10 @@ public final class VendaSpecification {
         return cb.and(predicates.toArray(new Predicate[0]));
       }
 
+      if (filtro.getVeiculoId() != null) {
+        predicates.add(cb.equal(root.get("veiculo").get("id"), filtro.getVeiculoId()));
+      }
+
       if (filtro.getPlaca() != null && !filtro.getPlaca().trim().isEmpty()) {
         String placaLimpa = filtro.getPlaca().replaceAll("[^A-Za-z0-9]", "").toUpperCase();
         if (!placaLimpa.isEmpty()) {

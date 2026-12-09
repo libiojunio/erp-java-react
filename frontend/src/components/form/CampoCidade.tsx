@@ -7,6 +7,7 @@ import {
   normalizarUfsLista,
   obterCidadesEmCache,
 } from '../../services/cidadeService';
+import { EVENTO_CACHES_LOCAIS_LIMPOS } from '../../services/cacheLocalService';
 
 interface CampoCidadeBaseProps {
   uf?: string | string[] | null;
@@ -68,6 +69,16 @@ export const CampoCidade: React.FC<CampoCidadeProps> = (props) => {
   useEffect(() => {
     setCidadesDisponiveis(obterCidadesEmCache(ufsSelecionadas));
   }, [chaveUfs]);
+
+  useEffect(() => {
+    const aoLimparCaches = () => {
+      setCidadesDisponiveis(null);
+    };
+    window.addEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    return () => {
+      window.removeEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    };
+  }, []);
 
   const carregarCidadesSobDemanda = useCallback(async () => {
     if (carregandoLista) {

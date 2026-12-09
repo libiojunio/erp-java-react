@@ -18,6 +18,7 @@ import com.erp.veiculo.repository.MarcaRepository;
 import com.erp.veiculo.repository.ModeloRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.veiculo.service.VeiculoService;
+import com.erp.venda.repository.VendaRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +52,9 @@ class VeiculoServiceTest {
 
   @Mock
   private ClienteRepository clienteRepository;
+
+  @Mock
+  private VendaRepository vendaRepository;
 
   @InjectMocks
   private VeiculoService veiculoService;

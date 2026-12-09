@@ -4,10 +4,8 @@ import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
-import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
-import { api } from '../services/api';
-import { VeiculoItem, VeiculoDadosIniciais, ClienteVinculadoVeiculo } from '../types';
+import { VeiculoItem, ClienteVinculadoVeiculo } from '../types';
 import { AppDataTable } from '../components/table/AppDataTable';
 import {
   criarColunaChip,
@@ -23,7 +21,7 @@ import { BotaoAcao } from '../components/common/BotaoAcao';
 import { DrawerClientes } from '../components/common/DrawerClientes';
 import {
   CampoTexto,
-  CampoSelectMultiplo,
+  CampoTipoPlaca,
 } from '../components/form';
 import { TipoPlacaEnum } from '../enums/TipoPlacaEnum';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
@@ -101,14 +99,6 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
       filtrosAbertos: aberto,
     }));
   };
-
-  const { data: dadosIniciais } = useQuery<VeiculoDadosIniciais>({
-    queryKey: ['veiculos-dados-iniciais'],
-    queryFn: async () => {
-      const res = await api.get('/veiculos/dadosIniciais');
-      return res.data?.dados;
-    },
-  });
 
   const handleFiltroTermoLocalChange = (valor: string) => {
     setEstado((prev) => ({
@@ -256,11 +246,11 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
       >
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoSelectMultiplo
+            <CampoTipoPlaca
+              multiplo
               size="small"
               label="Tipo de Placa"
               valor={filtrosForm.tipos}
-              opcoes={dadosIniciais?.tiposPlaca || []}
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, tipos: vals })}
             />
           </Grid>

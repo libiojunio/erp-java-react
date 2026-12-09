@@ -22,7 +22,7 @@ import { BotaoAcao } from '../components/common/BotaoAcao';
 import {
   CampoTexto,
   CampoSelect,
-  CampoSelectMultiplo,
+  CampoSituacao,
 } from '../components/form';
 import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
 import {
@@ -293,11 +293,11 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoSelectMultiplo
+            <CampoSituacao
+              multiplo
               size="small"
               label="Situação"
               valor={filtrosForm.situacoes}
-              opcoes={dadosIniciais?.situacoes || []}
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, situacoes: vals })}
             />
           </Grid>

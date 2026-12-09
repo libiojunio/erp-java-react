@@ -4,8 +4,6 @@ import Grid from '@mui/material/Grid2';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { GridColDef } from '@mui/x-data-grid';
-import { useQuery } from '@tanstack/react-query';
-import { api } from '../services/api';
 import { FormaPagamentoDetalhe } from '../types/venda';
 import { AppDataTable } from '../components/table/AppDataTable';
 import {
@@ -17,7 +15,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { CardFiltros } from '../components/layout/CardFiltros';
 import { BotaoTooltip } from '../components/common/BotaoTooltip';
 import { BotaoAcao } from '../components/common/BotaoAcao';
-import { CampoTexto, CampoSelectMultiplo } from '../components/form';
+import { CampoTexto, CampoSituacao } from '../components/form';
 import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
 import { STORAGE_KEYS } from '../constants/textos';
 import { LIMITES_CAMPOS } from '../utils/mascaras';
@@ -63,14 +61,6 @@ export const FormasPagamentoPage: React.FC = () => {
     filtrosAbertos,
     pesquisaAtiva,
   } = estado;
-
-  const { data: dadosIniciais } = useQuery<{ situacoes: any[] }>({
-    queryKey: ['formas-pagamento-dados-iniciais'],
-    queryFn: async () => {
-      const res = await api.get('/formas-pagamento/dadosIniciais');
-      return res.data?.dados;
-    },
-  });
 
   const columns: GridColDef<FormaPagamentoDetalhe>[] = [
     criarColunaId<FormaPagamentoDetalhe>({
@@ -148,11 +138,11 @@ export const FormasPagamentoPage: React.FC = () => {
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 5 }}>
-            <CampoSelectMultiplo
+            <CampoSituacao
+              multiplo
               size="small"
               label="Situação"
               valor={filtrosForm.situacoes}
-              opcoes={dadosIniciais?.situacoes || []}
               onChange={(vals) => setEstado((prev) => ({ ...prev, filtrosForm: { ...prev.filtrosForm, situacoes: vals } }))}
             />
           </Grid>

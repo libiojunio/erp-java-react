@@ -14,10 +14,14 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
+import CachedIcon from '@mui/icons-material/Cached';
 import { useAuth } from '../../context/AuthContext';
 import { useThemeMode } from '../../context/ThemeContext';
 import { ActiveCompanySelector } from '../common/ActiveCompanySelector';
+import { NotificacaoSnackbar } from '../common/NotificacaoSnackbar';
 import { Render } from '../common/Render';
+import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { limparTodosCachesLocais } from '../../services/cacheLocalService';
 import logoDelta from '../../imagens/logo/logo_delta.png';
 
 interface NavbarProps {
@@ -28,6 +32,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
   const { usuario, logout } = useAuth();
   const { modoEscuro, alternarModoEscuro } = useThemeMode();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [cacheSnackbarAberto, setCacheSnackbarAberto] = React.useState(false);
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -35,6 +40,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
 
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  const handleLimparCaches = () => {
+    limparTodosCachesLocais();
+    handleClose();
+    setCacheSnackbarAberto(true);
   };
 
   const handleLogout = () => {
@@ -127,6 +138,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
                       sx={{ pointerEvents: 'none' }}
                     />
                   </MenuItem>
+                  <MenuItem onClick={handleLimparCaches}>
+                    <CachedIcon sx={{ mr: 1, fontSize: 20 }} /> Limpar caches locais
+                  </MenuItem>
                   <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
                     <LogoutIcon sx={{ mr: 1, fontSize: 20 }} /> Sair
                   </MenuItem>
@@ -136,6 +150,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
           </Render>
         </Box>
       </Toolbar>
+      <NotificacaoSnackbar
+        open={cacheSnackbarAberto}
+        message="Caches locais limpos com sucesso!"
+        severity={SeveridadeAlertaEnum.SUCCESS}
+        onClose={() => setCacheSnackbarAberto(false)}
+      />
     </AppBar>
   );
 };

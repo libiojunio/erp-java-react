@@ -15,7 +15,7 @@ import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CancelIcon from '@mui/icons-material/Cancel';
 import EditIcon from '@mui/icons-material/Edit';
 import SaveIcon from '@mui/icons-material/Save';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { cancelarVendaPorId, finalizarVendaPorId } from '../services/vendaService';
@@ -63,6 +63,8 @@ export const VendaDetalhesPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const veiculoIdQuery = searchParams.get('veiculoId');
   const queryClient = useQueryClient();
 
   const isNovo = location.pathname.includes('/vendas/novo');
@@ -130,6 +132,37 @@ export const VendaDetalhesPage: React.FC = () => {
       setClientesVinculadosPlaca([]);
       setDataVendaErro(false);
       setFormErro(null);
+
+      if (veiculoIdQuery) {
+        api.get(`/veiculos/${veiculoIdQuery}`)
+          .then((res) => {
+            const v = res.data?.dados;
+            if (v?.id) {
+              const listaClientes = Array.isArray(v.clientes) ? v.clientes : [];
+              setVeiculoSelecionado({
+                id: v.id,
+                placa: v.placa,
+                tipo: v.tipo,
+                marcaNome: v.marcaNome,
+                modeloNome: v.modeloNome,
+                anoFabricacao: v.anoFabricacao,
+                corNome: v.corNome,
+                clientes: listaClientes,
+              });
+              setClientesVinculadosPlaca(listaClientes);
+              const inicialComVeiculo: VendaForm = {
+                ...vazio,
+                veiculoId: String(v.id),
+                clienteId: listaClientes.length === 1 ? String(listaClientes[0].id) : '',
+              };
+              setFormData(inicialComVeiculo);
+              setInitialFormData(clonarObjeto(inicialComVeiculo));
+            }
+          })
+          .catch(() => {
+            // Ignora caso o veículo informado na query não exista
+          });
+      }
       return;
     }
 
@@ -182,7 +215,7 @@ export const VendaDetalhesPage: React.FC = () => {
           });
       }
     }
-  }, [isNovo, isVisualizacao, vendaCarregada]);
+  }, [isNovo, isVisualizacao, vendaCarregada, veiculoIdQuery]);
 
   useEffect(() => {
     setCarregando(carregandoQuery);

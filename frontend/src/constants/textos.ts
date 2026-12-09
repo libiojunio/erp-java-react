@@ -57,6 +57,7 @@ export const STORAGE_KEYS = {
   PAGINACAO_FORMAS_PAGAMENTO: 'formas_pagamento_pagination',
   ESTADO_TELA_FORMAS_PAGAMENTO: 'formas_pagamento_estado_tela',
   PAGINACAO_VENDAS: 'vendas_pagination',
+  PAGINACAO_VENDAS_VEICULO: 'veiculo_vendas_pagination',
   ESTADO_TELA_VENDAS: 'vendas_estado_tela',
   CACHE_UFS: 'erp_cache_ufs',
   CACHE_CIDADES_PREFIXO: 'erp_cache_cidades_',
@@ -65,5 +66,7 @@ export const STORAGE_KEYS = {
   CACHE_MODELOS_PREFIXO: 'erp_cache_modelos_',
   CACHE_TODOS_MODELOS: 'erp_cache_modelos_TODOS',
   CACHE_CORES: 'erp_cache_cores',
+  CACHE_TIPOS_PLACA: 'erp_cache_tipos_placa',
+  CACHE_SITUACOES: 'erp_cache_situacoes',
   CACHE_ANOS_PREFIXO: 'erp_cache_anos_',
 } as const;

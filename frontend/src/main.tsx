@@ -40,6 +40,7 @@ if (!window.name) {
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_FORMAS_PAGAMENTO);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_FORMAS_PAGAMENTO);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_VENDAS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_VENDAS_VEICULO);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_VENDAS);
 }
 

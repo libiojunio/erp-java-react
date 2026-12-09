@@ -23,6 +23,7 @@ import com.erp.veiculo.repository.MarcaRepository;
 import com.erp.veiculo.repository.ModeloRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.veiculo.repository.VeiculoSpecification;
+import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -54,6 +55,7 @@ public class VeiculoService {
   private final ModeloRepository modeloRepository;
   private final CorRepository corRepository;
   private final ClienteRepository clienteRepository;
+  private final VendaRepository vendaRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(VeiculoFiltroForm filtro, Pageable pageable) {
@@ -138,7 +140,8 @@ public class VeiculoService {
     Long empresaId = obterEmpresaAtivaId();
     Veiculo veiculo = veiculoRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
-    return VeiculoResponse.fromEntity(veiculo);
+    long totalVendas = vendaRepository.countByVeiculoIdAndEmpresaId(veiculo.getId(), empresaId);
+    return VeiculoResponse.fromEntity(veiculo, totalVendas);
   }
 
   @Transactional

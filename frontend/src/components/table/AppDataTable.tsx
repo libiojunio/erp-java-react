@@ -52,6 +52,7 @@ export interface AppDataTableProps<T extends GridValidRowModel = any> {
 
   reloadTrigger?: any;
   onDataLoaded?: (data: any) => void;
+  onRowClick?: (row: T) => void;
 }
 
 function registroContemTermo(valor: unknown, termoLower: string, termoLimpoAlfanum: string): boolean {
@@ -107,6 +108,7 @@ export const AppDataTable = <T extends GridValidRowModel>({
   maxCaracteresCelula = 45,
   reloadTrigger,
   onDataLoaded,
+  onRowClick,
 }: AppDataTableProps<T>) => {
   const [pesquisaAtiva, setPesquisaAtiva] = useState<boolean>(iniciarPesquisando);
   const [termoLocal, setTermoLocal] = useState<string>('');
@@ -354,9 +356,11 @@ export const AppDataTable = <T extends GridValidRowModel>({
         onPaginationModelChange={(newModel) => {
           handleActivePaginationChange(newModel, isLoadingTotal || rowsExibidas.length === 0);
         }}
+        onRowClick={onRowClick ? (params) => onRowClick(params.row) : undefined}
         sx={{
           minHeight: { xs: 420, sm: minHeight },
           border: 'none',
+          '& .MuiDataGrid-row': onRowClick ? { cursor: 'pointer' } : undefined,
           '--DataGrid-containerBackground': (theme: Theme) =>
             theme.palette.mode === 'dark' ? '#1b1d1e' : theme.palette.background.paper,
           '& .MuiDataGrid-columnHeaders, & .MuiDataGrid-container--top [role="row"], & .MuiDataGrid-columnHeader': {

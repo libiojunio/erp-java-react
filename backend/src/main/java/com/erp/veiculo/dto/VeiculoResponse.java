@@ -33,6 +33,7 @@ public class VeiculoResponse {
   private String corNome;
   private String situacao;
   private Long versao;
+  private Long totalVendas;
 
   @Builder.Default
   private List<VeiculoClienteResponse> clientes = new ArrayList<>();
@@ -43,6 +44,10 @@ public class VeiculoResponse {
   private String alteradoPor;
 
   public static VeiculoResponse fromEntity(Veiculo veiculo) {
+    return fromEntity(veiculo, null);
+  }
+
+  public static VeiculoResponse fromEntity(Veiculo veiculo, Long totalVendas) {
     if (veiculo == null) {
       return null;
     }
@@ -91,6 +96,7 @@ public class VeiculoResponse {
         .corNome(corNome)
         .situacao(EnumPersistivelUtils.extrairCodigo(veiculo.getSituacao()))
         .versao(veiculo.getVersao())
+        .totalVendas(totalVendas)
         .clientes(listaClientes)
         .criadoEm(veiculo.getCriadoEm())
         .criadoPor(veiculo.getCriadoPor())

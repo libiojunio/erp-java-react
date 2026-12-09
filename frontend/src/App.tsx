@@ -70,24 +70,24 @@ const MODULOS_TITULO: { prefixo: string; nome: string }[] = [
 function obterTituloAbaPorRota(pathname: string): string {
   const tituloFixo = ROTAS_FIXAS_TITULO[pathname];
   if (tituloFixo) {
-    return `Delta - ${tituloFixo}`;
+    return tituloFixo;
   }
 
   for (const modulo of MODULOS_TITULO) {
     if (pathname === modulo.prefixo) {
-      return `Delta - ${modulo.nome} pesquisa`;
+      return `${modulo.nome} pesquisa`;
     }
     if (pathname.startsWith(`${modulo.prefixo}/novo`)) {
-      return `Delta - ${modulo.nome} cadastro`;
+      return `${modulo.nome} cadastro`;
     }
     if (pathname.startsWith(`${modulo.prefixo}/visualizar/`)) {
-      return `Delta - ${modulo.nome} visualização`;
+      return `${modulo.nome} visualização`;
     }
     if (pathname.startsWith(`${modulo.prefixo}/editar/`)) {
-      return `Delta - ${modulo.nome} edição`;
+      return `${modulo.nome} edição`;
     }
     if (pathname.startsWith(`${modulo.prefixo}/`)) {
-      return `Delta - ${modulo.nome}`;
+      return modulo.nome;
     }
   }
 

@@ -6,9 +6,14 @@ import {
   Card,
   CardHeader,
   CardContent,
+  Paper,
+  Tabs,
+  Tab,
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import { TabVendasVeiculo } from '../components/veiculo/TabVendasVeiculo';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
@@ -20,7 +25,7 @@ import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioD
 import { DetalhesHeader } from '../components/layout/DetalhesHeader';
 import {
   CampoTexto,
-  CampoSelect,
+  CampoTipoPlaca,
   CampoMarcaModelo,
   CampoAno,
   CampoCor,
@@ -28,7 +33,6 @@ import {
 } from '../components/form';
 import {
   VeiculoForm,
-  VeiculoDadosIniciais,
   ClienteVinculadoVeiculo,
 } from '../types/veiculo';
 import { SituacaoEnum } from '../enums/SituacaoEnum';
@@ -63,6 +67,8 @@ export const VeiculoDetalhesPage: React.FC = () => {
   const isEdicao = location.pathname.includes('/veiculos/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
+  const [abaAtiva, setAbaAtiva] = useState(0);
+  const [totalVendas, setTotalVendas] = useState<number | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [situacaoVeiculo, setSituacaoVeiculo] = useState<string>(SituacaoEnum.ATIVO);
   const [formData, setFormData] = useState<VeiculoForm>(formVazio);
@@ -83,14 +89,6 @@ export const VeiculoDetalhesPage: React.FC = () => {
     severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  const { data: dadosIniciais } = useQuery<VeiculoDadosIniciais>({
-    queryKey: ['veiculos-dados-iniciais'],
-    queryFn: async () => {
-      const res = await api.get('/veiculos/dadosIniciais');
-      return res.data?.dados;
-    },
-  });
-
   const {
     data: veiculoCarregado,
     isLoading: carregandoQuery,
@@ -108,6 +106,8 @@ export const VeiculoDetalhesPage: React.FC = () => {
 
   useEffect(() => {
     if (isNovo) {
+      setAbaAtiva(0);
+      setTotalVendas(null);
       setFormData(clonarObjeto(formVazio));
       setInitialFormData(null);
       setNomeMarcaInicial(undefined);
@@ -135,6 +135,11 @@ export const VeiculoDetalhesPage: React.FC = () => {
       setNomeModeloInicial(veiculoCarregado.modeloNome);
       setNomeCorInicial(veiculoCarregado.corNome);
       setSituacaoVeiculo(veiculoCarregado.situacao || SituacaoEnum.ATIVO);
+      setTotalVendas(
+        typeof veiculoCarregado.totalVendas === 'number'
+          ? veiculoCarregado.totalVendas
+          : null,
+      );
     }
   }, [isNovo, veiculoCarregado]);
 
@@ -468,126 +473,180 @@ export const VeiculoDetalhesPage: React.FC = () => {
         corInativo="error"
         voltarPara="/veiculos"
         onVoltar={() => navigate(-1)}
-        acoes={botoesAcao}
+        acoes={abaAtiva === 0 ? botoesAcao : undefined}
       />
 
-      <Render podeExibir={formErro}>
-        <Box sx={{ mb: 2 }}>
-          <Alerta severity={SeveridadeAlertaEnum.ERROR} onClose={() => setFormErro(null)}>
-            {formErro}
-          </Alerta>
+      <Paper sx={{ mb: 3 }} elevation={1}>
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 }, pt: 1 }}>
+          <Tabs
+            value={abaAtiva}
+            onChange={(_, val) => {
+              if ((isNovo || isEdicao) && val !== abaAtiva) {
+                return;
+              }
+              setAbaAtiva(val);
+            }}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile
+          >
+            <Tab icon={<DirectionsCarIcon />} iconPosition="start" label="Dados do Veículo" />
+            <Tab
+              icon={<ReceiptLongIcon />}
+              iconPosition="start"
+              label={!isNovo && totalVendas !== null ? `Vendas Realizadas (${totalVendas})` : 'Vendas Realizadas'}
+              disabled={isNovo || isEdicao}
+            />
+          </Tabs>
         </Box>
-      </Render>
 
-      <Card elevation={1} sx={{ mb: 3 }}>
-        <CardHeader
-          avatar={<DirectionsCarIcon color="primary" />}
-          title="Dados do Veículo"
-          slotProps={{ title: { variant: 'h6', fontWeight: 600, fontSize: '1.05rem' } }}
-          sx={{
-            bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
-            borderBottom: 1,
-            borderColor: 'divider',
-            py: 1.5,
-          }}
-        />
-        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-          <Grid container spacing={2}>
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <CampoSelect
+        <Box sx={{ p: { xs: 2, sm: 3 } }}>
+          <Render podeExibir={formErro}>
+            <Box sx={{ mb: 2 }}>
+              <Alerta severity={SeveridadeAlertaEnum.ERROR} onClose={() => setFormErro(null)}>
+                {formErro}
+              </Alerta>
+            </Box>
+          </Render>
+
+          <Render podeExibir={abaAtiva === 0}>
+            <Box>
+              <Card elevation={0} variant="outlined" sx={{ mb: 3 }}>
+                <CardHeader
+                  avatar={<DirectionsCarIcon color="primary" />}
+                  title="Dados do Veículo"
+                  slotProps={{ title: { variant: 'h6', fontWeight: 600, fontSize: '1.05rem' } }}
+                  sx={{
+                    bgcolor: (theme) => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'grey.50'),
+                    borderBottom: 1,
+                    borderColor: 'divider',
+                    py: 1.5,
+                  }}
+                />
+                <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                  <Grid container spacing={2}>
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <CampoTipoPlaca
+                        visualizando={isVisualizacao}
+                        required
+                        label="Tipo da Placa"
+                        valor={formData.tipo}
+                        disabled={salvarMutation.isPending}
+                        exibirDescricaoNaVisualizacao
+                        onChange={handleTipoChange}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <CampoTexto
+                        visualizando={isVisualizacao}
+                        required
+                        label="Placa"
+                        placeholder="ABC1D23"
+                        valor={formData.placa}
+                        formatador={mascaraPlaca}
+                        maxLength={LIMITES_CAMPOS.PLACA}
+                        error={placaInformadaInvalida}
+                        helperText={helperPlaca}
+                        helperTextErro={!formData.tipo}
+                        disabled={salvarMutation.isPending || !formData.tipo}
+                        onChange={handlePlacaChange}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 4 }}>
+                      <CampoTexto
+                        visualizando={isVisualizacao}
+                        label="Placa Anterior"
+                        placeholder="ABC1234"
+                        valor={formData.placaAnterior}
+                        formatador={mascaraPlaca}
+                        maxLength={LIMITES_CAMPOS.PLACA}
+                        error={placaAnteriorInvalida}
+                        helperText={helperPlacaAnterior}
+                        helperTextErro={!formData.tipo}
+                        disabled={salvarMutation.isPending || !formData.tipo}
+                        onChange={(val) => setFormData((prev) => ({ ...prev, placaAnterior: mascaraPlaca(val) }))}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12 }}>
+                      <CampoMarcaModelo
+                        visualizando={isVisualizacao}
+                        labelMarca="Marca"
+                        labelModelo="Modelo"
+                        nomeMarcaInicial={nomeMarcaInicial}
+                        nomeModeloInicial={nomeModeloInicial}
+                        marcaId={formData.marcaId}
+                        modeloId={formData.modeloId}
+                        disabled={salvarMutation.isPending}
+                        onChange={({ marcaId, modeloId }) => {
+                          setFormData((prev) => ({ ...prev, marcaId, modeloId }));
+                        }}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <CampoAno
+                        visualizando={isVisualizacao}
+                        label="Ano de Fabricação"
+                        anoInicio={1990}
+                        anoFim={2026}
+                        valor={formData.anoFabricacao}
+                        disabled={salvarMutation.isPending}
+                        onChange={(val) => setFormData((prev) => ({ ...prev, anoFabricacao: val }))}
+                      />
+                    </Grid>
+
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <CampoCor
+                        visualizando={isVisualizacao}
+                        nomeInicial={nomeCorInicial}
+                        valor={formData.corId}
+                        disabled={salvarMutation.isPending}
+                        onChange={(val) => setFormData((prev) => ({ ...prev, corId: val }))}
+                      />
+                    </Grid>
+                  </Grid>
+                </CardContent>
+              </Card>
+
+              <CardClientesVinculados
                 visualizando={isVisualizacao}
-                required
-                label="Tipo da Placa"
-                valor={formData.tipo}
-                opcoes={dadosIniciais?.tiposPlaca || []}
+                obrigatorio
+                clientes={formData.clientes}
                 disabled={salvarMutation.isPending}
-                exibirDescricaoNaVisualizacao
-                onChange={handleTipoChange}
+                onAdicionarCliente={handleAdicionarCliente}
+                onRemoverCliente={handleRemoverCliente}
               />
-            </Grid>
+            </Box>
+          </Render>
 
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <CampoTexto
-                visualizando={isVisualizacao}
-                required
-                label="Placa"
-                placeholder="ABC1D23"
-                valor={formData.placa}
-                formatador={mascaraPlaca}
-                maxLength={LIMITES_CAMPOS.PLACA}
-                error={placaInformadaInvalida}
-                helperText={helperPlaca}
-                helperTextErro={!formData.tipo}
-                disabled={salvarMutation.isPending || !formData.tipo}
-                onChange={handlePlacaChange}
-              />
-            </Grid>
+          <Render podeExibir={abaAtiva === 1 && !isNovo && Boolean(id)}>
+            <TabVendasVeiculo
+              veiculoId={id!}
+              placa={formData.placa}
+              onTotalChange={setTotalVendas}
+            />
+          </Render>
+        </Box>
 
-            <Grid size={{ xs: 12, sm: 4 }}>
-              <CampoTexto
-                visualizando={isVisualizacao}
-                label="Placa Anterior"
-                placeholder="ABC1234"
-                valor={formData.placaAnterior}
-                formatador={mascaraPlaca}
-                maxLength={LIMITES_CAMPOS.PLACA}
-                error={placaAnteriorInvalida}
-                helperText={helperPlacaAnterior}
-                helperTextErro={!formData.tipo}
-                disabled={salvarMutation.isPending || !formData.tipo}
-                onChange={(val) => setFormData((prev) => ({ ...prev, placaAnterior: mascaraPlaca(val) }))}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12 }}>
-              <CampoMarcaModelo
-                visualizando={isVisualizacao}
-                labelMarca="Marca"
-                labelModelo="Modelo"
-                nomeMarcaInicial={nomeMarcaInicial}
-                nomeModeloInicial={nomeModeloInicial}
-                marcaId={formData.marcaId}
-                modeloId={formData.modeloId}
-                disabled={salvarMutation.isPending}
-                onChange={({ marcaId, modeloId }) => {
-                  setFormData((prev) => ({ ...prev, marcaId, modeloId }));
-                }}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CampoAno
-                visualizando={isVisualizacao}
-                label="Ano de Fabricação"
-                anoInicio={1990}
-                anoFim={2026}
-                valor={formData.anoFabricacao}
-                disabled={salvarMutation.isPending}
-                onChange={(val) => setFormData((prev) => ({ ...prev, anoFabricacao: val }))}
-              />
-            </Grid>
-
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <CampoCor
-                visualizando={isVisualizacao}
-                nomeInicial={nomeCorInicial}
-                valor={formData.corId}
-                disabled={salvarMutation.isPending}
-                onChange={(val) => setFormData((prev) => ({ ...prev, corId: val }))}
-              />
-            </Grid>
-          </Grid>
-        </CardContent>
-      </Card>
-
-      <CardClientesVinculados
-        visualizando={isVisualizacao}
-        obrigatorio
-        clientes={formData.clientes}
-        disabled={salvarMutation.isPending}
-        onAdicionarCliente={handleAdicionarCliente}
-        onRemoverCliente={handleRemoverCliente}
-      />
+        <Render podeExibir={abaAtiva === 0}>
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              flexWrap: 'wrap',
+              gap: 1.5,
+              p: { xs: 2, sm: 2.5 },
+              borderTop: 1,
+              borderColor: 'divider',
+            }}
+          >
+            {botoesAcao}
+          </Box>
+        </Render>
+      </Paper>
 
       <DialogoConfirmacao
         open={confirmInativarOpen}

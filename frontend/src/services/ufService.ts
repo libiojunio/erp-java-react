@@ -85,6 +85,18 @@ export async function listarUfs(): Promise<OpcaoCampoSelect[]> {
 }
 
 /**
+ * Limpa o cache local e em memória de UFs.
+ */
+export function limparCacheUfs(): void {
+  ufsCache = null;
+  try {
+    localStorage.removeItem(STORAGE_KEYS.CACHE_UFS);
+  } catch {
+    // Ignora erro de acesso ao localStorage
+  }
+}
+
+/**
  * Cria um gerenciador de cache permanente (memória + localStorage) para listas auxiliares estáticas.
  */
 export function criarBuscadorListaCachePermanente(endpoint: string, chaveStorage: string) {

@@ -31,4 +31,6 @@ public interface VendaRepository extends JpaRepository<Venda, Long>, JpaSpecific
   Optional<Venda> findWithDetailsByIdAndEmpresaId(@Param("id") Long id, @Param("empresaId") Long empresaId);
 
   boolean existsByFormaPagamentoId(Long formaPagamentoId);
+
+  long countByVeiculoIdAndEmpresaId(Long veiculoId, Long empresaId);
 }

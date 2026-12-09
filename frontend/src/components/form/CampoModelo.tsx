@@ -7,6 +7,7 @@ import {
   normalizarMarcasLista,
   obterModelosEmCache,
 } from '../../services/modeloService';
+import { EVENTO_CACHES_LOCAIS_LIMPOS } from '../../services/cacheLocalService';
 
 interface CampoModeloBaseProps {
   marcaId?: string | number | (string | number)[] | null;
@@ -72,6 +73,16 @@ export const CampoModelo: React.FC<CampoModeloProps> = (props) => {
   useEffect(() => {
     setModelosDisponiveis(obterModelosEmCache(marcasSelecionadas));
   }, [chaveMarcas]);
+
+  useEffect(() => {
+    const aoLimparCaches = () => {
+      setModelosDisponiveis(null);
+    };
+    window.addEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    return () => {
+      window.removeEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    };
+  }, []);
 
   const carregarModelosSobDemanda = useCallback(async () => {
     if (carregandoLista) {

@@ -5,6 +5,7 @@ import { Link as RouterLink } from 'react-router-dom';
 interface IdChipProps {
   id: number | string;
   to?: string;
+  novaAba?: boolean;
   onClick?: (e: React.MouseEvent) => void;
   tooltip?: string;
 }
@@ -12,6 +13,7 @@ interface IdChipProps {
 export const IdChip: React.FC<IdChipProps> = ({
   id,
   to,
+  novaAba = false,
   onClick,
   tooltip = 'Clique para visualizar detalhes do registro',
 }) => {
@@ -49,6 +51,8 @@ export const IdChip: React.FC<IdChipProps> = ({
         <Chip
           component={RouterLink}
           to={to}
+          target={novaAba ? '_blank' : undefined}
+          rel={novaAba ? 'noopener noreferrer' : undefined}
           label={id}
           size="small"
           clickable

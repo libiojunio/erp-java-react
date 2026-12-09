@@ -3,6 +3,7 @@ import { SxProps, Theme } from '@mui/material';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
 import { CampoSelectMultiplo } from './CampoSelectMultiplo';
 import { listarMarcas, obterMarcasEmCache } from '../../services/marcaService';
+import { EVENTO_CACHES_LOCAIS_LIMPOS } from '../../services/cacheLocalService';
 
 interface CampoMarcaBaseProps {
   visualizando?: boolean;
@@ -60,8 +61,18 @@ export const CampoMarca: React.FC<CampoMarcaProps> = (props) => {
   });
   const [carregandoLista, setCarregandoLista] = useState<boolean>(false);
 
+  useEffect(() => {
+    const aoLimparCaches = () => {
+      setMarcasDisponiveis(null);
+    };
+    window.addEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    return () => {
+      window.removeEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    };
+  }, []);
+
   const carregarMarcasSobDemanda = useCallback(async () => {
-    if (marcasDisponiveis !== null || carregandoLista) {
+    if (carregandoLista) {
       return;
     }
 
@@ -80,7 +91,7 @@ export const CampoMarca: React.FC<CampoMarcaProps> = (props) => {
     } finally {
       setCarregandoLista(false);
     }
-  }, [marcasDisponiveis, carregandoLista]);
+  }, [carregandoLista]);
 
   let temValorPreenchido = false;
   if (props.multiplo) {

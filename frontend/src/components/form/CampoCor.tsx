@@ -3,6 +3,7 @@ import { SxProps, Theme } from '@mui/material';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
 import { CampoSelectMultiplo } from './CampoSelectMultiplo';
 import { listarCores, obterCoresEmCache } from '../../services/corService';
+import { EVENTO_CACHES_LOCAIS_LIMPOS } from '../../services/cacheLocalService';
 
 interface CampoCorBaseProps {
   visualizando?: boolean;
@@ -60,8 +61,18 @@ export const CampoCor: React.FC<CampoCorProps> = (props) => {
   });
   const [carregandoLista, setCarregandoLista] = useState<boolean>(false);
 
+  useEffect(() => {
+    const aoLimparCaches = () => {
+      setCoresDisponiveis(null);
+    };
+    window.addEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    return () => {
+      window.removeEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    };
+  }, []);
+
   const carregarCoresSobDemanda = useCallback(async () => {
-    if (coresDisponiveis !== null || carregandoLista) {
+    if (carregandoLista) {
       return;
     }
 
@@ -80,7 +91,7 @@ export const CampoCor: React.FC<CampoCorProps> = (props) => {
     } finally {
       setCarregandoLista(false);
     }
-  }, [coresDisponiveis, carregandoLista]);
+  }, [carregandoLista]);
 
   let temValorPreenchido = false;
   if (props.multiplo) {

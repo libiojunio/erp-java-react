@@ -8,6 +8,7 @@ import {
 } from '../types/auth';
 import { ApiResponse } from '../types/comum';
 import { STORAGE_KEYS } from '../constants/textos';
+import { limparTodosCachesLocais } from '../services/cacheLocalService';
 
 export type { Empresa, Usuario, AuthContextType };
 
@@ -79,6 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.post<ApiResponse<LoginResponseData>>('/auth/login', { email, senha });
       const data = res.data.dados;
 
+      limparTodosCachesLocais();
       localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
       salvarDadosEmpresaAtiva(data);
 
@@ -103,6 +105,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res = await api.post<ApiResponse<LoginResponseData>>('/auth/empresa-ativa', { empresaId });
       const data = res.data.dados;
 
+      limparTodosCachesLocais();
       localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
       salvarDadosEmpresaAtiva(data);
 

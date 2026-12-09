@@ -3,6 +3,7 @@ import { SxProps, Theme } from '@mui/material';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
 import { CampoSelectMultiplo } from './CampoSelectMultiplo';
 import { listarUfs, obterUfsEmCache } from '../../services/ufService';
+import { EVENTO_CACHES_LOCAIS_LIMPOS } from '../../services/cacheLocalService';
 
 interface CampoUfBaseProps {
   visualizando?: boolean;
@@ -58,8 +59,18 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
   });
   const [carregandoLista, setCarregandoLista] = useState<boolean>(false);
 
+  useEffect(() => {
+    const aoLimparCaches = () => {
+      setUfsDisponiveis(null);
+    };
+    window.addEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    return () => {
+      window.removeEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, aoLimparCaches);
+    };
+  }, []);
+
   const carregarUfsSobDemanda = useCallback(async () => {
-    if (ufsDisponiveis !== null || carregandoLista) {
+    if (carregandoLista) {
       return;
     }
 
@@ -78,7 +89,7 @@ export const CampoUf: React.FC<CampoUfProps> = (props) => {
     } finally {
       setCarregandoLista(false);
     }
-  }, [ufsDisponiveis, carregandoLista]);
+  }, [carregandoLista]);
 
   let temValorPreenchido = false;
   if (props.multiplo) {

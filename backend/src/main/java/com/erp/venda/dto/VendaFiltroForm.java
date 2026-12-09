@@ -18,6 +18,7 @@ import java.util.List;
 @EqualsAndHashCode(callSuper = true)
 public class VendaFiltroForm extends PaginacaoFiltroForm {
 
+  private Long veiculoId;
   private String placa;
   private String clienteNome;
   private List<String> statuses;

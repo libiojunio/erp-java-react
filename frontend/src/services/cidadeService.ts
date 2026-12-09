@@ -185,3 +185,22 @@ export async function listarCidadesPorUf(uf?: string | string[] | null): Promise
 
   return combinarCidadesDeUfs(ufs);
 }
+
+/**
+ * Limpa todo o cache local e em memória de cidades.
+ */
+export function limparCacheCidades(): void {
+  todasCidadesCache = null;
+  cachePorUf.clear();
+  try {
+    localStorage.removeItem(STORAGE_KEYS.CACHE_TODAS_CIDADES);
+    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+      const chave = localStorage.key(i);
+      if (chave && chave.startsWith(STORAGE_KEYS.CACHE_CIDADES_PREFIXO)) {
+        localStorage.removeItem(chave);
+      }
+    }
+  } catch {
+    // Ignora erro de acesso ao localStorage
+  }
+}
