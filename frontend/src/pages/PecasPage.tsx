@@ -286,6 +286,9 @@ export const PecasPage: React.FC<PecasPageProps> = ({
               label="Tipo de Peça"
               valor={filtrosForm.tipoPecaId}
               opcoes={dadosIniciais?.tiposPeca || []}
+              rotaPesquisa="/tipos-peca"
+              textoLinkPesquisa="Abrir tela de tipos de peça"
+              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de peça"
               onChange={(val) => setFiltrosForm({ ...filtrosForm, tipoPecaId: val })}
             />
           </Grid>

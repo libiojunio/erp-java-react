@@ -154,6 +154,9 @@ export const CampoModelo: React.FC<CampoModeloProps> = (props) => {
         carregando={carregandoLista}
         textoCarregando="Carregando modelos..."
         placeholderBusca="Buscar modelo..."
+        rotaPesquisa="/modelos"
+        textoLinkPesquisa="Abrir tela de modelos"
+        tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de modelos"
         sx={sx}
       />
     );
@@ -178,6 +181,9 @@ export const CampoModelo: React.FC<CampoModeloProps> = (props) => {
       carregando={carregandoLista}
       textoCarregando="Carregando modelos..."
       placeholderBusca="Buscar modelo..."
+      rotaPesquisa="/modelos"
+      textoLinkPesquisa="Abrir tela de modelos"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de modelos"
       sx={sx}
     />
   );

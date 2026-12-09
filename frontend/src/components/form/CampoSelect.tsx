@@ -9,11 +9,14 @@ import {
   Box,
   CircularProgress,
   Typography,
+  Link as MuiLink,
+  Tooltip,
   SxProps,
   Theme,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import ClearIcon from '@mui/icons-material/Clear';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { CampoVisualizacao } from '../common/CampoVisualizacao';
 
 export const ALTURA_MAXIMA_MENU_SELECT = 500;
@@ -177,13 +180,75 @@ export const ItemCarregandoMenuSelect: React.FC<{ texto: string }> = ({ texto })
   </MenuItem>
 );
 
-export const ItemSemResultadosMenuSelect: React.FC = () => (
-  <MenuItem disabled value="__sem_resultados__">
-    <Typography variant="body2" color="text.secondary">
-      Nenhum registro encontrado
-    </Typography>
-  </MenuItem>
-);
+export interface ItemSemResultadosMenuSelectProps {
+  rotaPesquisa?: string;
+  textoLinkPesquisa?: string;
+  tooltipLinkPesquisa?: string;
+}
+
+export const ItemSemResultadosMenuSelect: React.FC<ItemSemResultadosMenuSelectProps> = ({
+  rotaPesquisa,
+  textoLinkPesquisa = 'Abrir tela de pesquisa',
+  tooltipLinkPesquisa = 'Abrir tela de pesquisa e cadastro em nova aba',
+}) => {
+  if (!rotaPesquisa) {
+    return (
+      <MenuItem disabled value="__sem_resultados__">
+        <Typography variant="body2" color="text.secondary">
+          Nenhum registro encontrado
+        </Typography>
+      </MenuItem>
+    );
+  }
+
+  return (
+    <ListSubheader
+      disableSticky
+      sx={{
+        bgcolor: 'transparent',
+        lineHeight: 'normal',
+        py: 1.25,
+        px: 2,
+        cursor: 'default',
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+      }}
+      onMouseDown={(e) => {
+        e.stopPropagation();
+      }}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+      }}
+    >
+      <Typography variant="body2" color="text.secondary" component="div">
+        Nenhum registro encontrado -{' '}
+        <Tooltip title={tooltipLinkPesquisa} arrow>
+          <MuiLink
+            href={rotaPesquisa}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="hover"
+            color="primary"
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 0.5,
+              fontWeight: 600,
+              verticalAlign: 'baseline',
+            }}
+          >
+            {textoLinkPesquisa}
+            <OpenInNewIcon sx={{ fontSize: 14 }} />
+          </MuiLink>
+        </Tooltip>
+      </Typography>
+    </ListSubheader>
+  );
+};
 
 export const ItemLimiteResultadosMenuSelect: React.FC<{
   limite: number;
@@ -230,6 +295,9 @@ export interface CampoSelectProps {
   onOpen?: () => void;
   carregando?: boolean;
   textoCarregando?: string;
+  rotaPesquisa?: string;
+  textoLinkPesquisa?: string;
+  tooltipLinkPesquisa?: string;
   sx?: SxProps<Theme>;
 }
 
@@ -261,6 +329,9 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
   carregando = false,
   textoCarregando = 'Carregando opções...',
   limpavel = true,
+  rotaPesquisa,
+  textoLinkPesquisa,
+  tooltipLinkPesquisa,
   sx,
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
@@ -377,7 +448,13 @@ export const CampoSelect: React.FC<CampoSelectProps> = ({
 
   let itemVazio: React.ReactNode = null;
   if (!carregando && !aguardandoTermoMinimo && totalCorrespondentes === 0) {
-    itemVazio = <ItemSemResultadosMenuSelect />;
+    itemVazio = (
+      <ItemSemResultadosMenuSelect
+        rotaPesquisa={rotaPesquisa}
+        textoLinkPesquisa={textoLinkPesquisa}
+        tooltipLinkPesquisa={tooltipLinkPesquisa}
+      />
+    );
   }
 
   let itemLimite: React.ReactNode = null;

@@ -184,6 +184,9 @@ export const CampoPeca: React.FC<CampoPecaProps> = ({
       onTermoBuscaChange={setTermoBusca}
       carregando={carregando}
       textoCarregando="Buscando peças..."
+      rotaPesquisa="/pecas"
+      textoLinkPesquisa="Abrir tela de peças"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de peças"
       sx={sx}
     />
   );

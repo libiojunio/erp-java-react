@@ -190,6 +190,9 @@ export const CampoVeiculo: React.FC<CampoVeiculoProps> = ({
       onTermoBuscaChange={setTermoBusca}
       carregando={carregando}
       textoCarregando="Buscando veículos..."
+      rotaPesquisa="/veiculos"
+      textoLinkPesquisa="Abrir tela de veículos"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de veículos"
       sx={sx}
     />
   );

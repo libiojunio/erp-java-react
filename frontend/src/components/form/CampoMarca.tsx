@@ -141,6 +141,9 @@ export const CampoMarca: React.FC<CampoMarcaProps> = (props) => {
         carregando={carregandoLista}
         textoCarregando="Carregando marcas..."
         placeholderBusca="Buscar marca..."
+        rotaPesquisa="/marcas"
+        textoLinkPesquisa="Abrir tela de marcas"
+        tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de marcas"
         sx={sx}
       />
     );
@@ -165,6 +168,9 @@ export const CampoMarca: React.FC<CampoMarcaProps> = (props) => {
       carregando={carregandoLista}
       textoCarregando="Carregando marcas..."
       placeholderBusca="Buscar marca..."
+      rotaPesquisa="/marcas"
+      textoLinkPesquisa="Abrir tela de marcas"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de marcas"
       sx={sx}
     />
   );

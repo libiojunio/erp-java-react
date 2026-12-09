@@ -299,6 +299,9 @@ export const VendasPage: React.FC<VendasPageProps> = ({
               label="Forma de Pagamento"
               valor={filtrosForm.formaPagamentoIds}
               opcoes={dadosIniciais?.formasPagamento || []}
+              rotaPesquisa="/formas-pagamento"
+              textoLinkPesquisa="Abrir tela de formas de pagamento"
+              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de formas de pagamento"
               onChange={(vals) => setFiltrosForm({ ...filtrosForm, formaPagamentoIds: vals })}
             />
           </Grid>

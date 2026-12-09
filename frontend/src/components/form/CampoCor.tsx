@@ -141,6 +141,9 @@ export const CampoCor: React.FC<CampoCorProps> = (props) => {
         carregando={carregandoLista}
         textoCarregando="Carregando cores..."
         placeholderBusca="Buscar cor..."
+        rotaPesquisa="/cores"
+        textoLinkPesquisa="Abrir tela de cores"
+        tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de cores"
         sx={sx}
       />
     );
@@ -165,6 +168,9 @@ export const CampoCor: React.FC<CampoCorProps> = (props) => {
       carregando={carregandoLista}
       textoCarregando="Carregando cores..."
       placeholderBusca="Buscar cor..."
+      rotaPesquisa="/cores"
+      textoLinkPesquisa="Abrir tela de cores"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de cores"
       sx={sx}
     />
   );

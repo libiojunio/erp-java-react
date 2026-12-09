@@ -565,6 +565,9 @@ export const PecaDetalhesPage: React.FC = () => {
                   opcoes={dadosIniciais?.tiposPeca || []}
                   disabled={salvarMutation.isPending}
                   exibirDescricaoNaVisualizacao
+                  rotaPesquisa="/tipos-peca"
+                  textoLinkPesquisa="Abrir tela de tipos de peça"
+                  tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de peça"
                   onChange={(val) => setFormData((prev) => ({ ...prev, tipoPecaId: val }))}
                 />
               </Grid>
@@ -577,6 +580,9 @@ export const PecaDetalhesPage: React.FC = () => {
                   opcoes={dadosIniciais?.unidades || []}
                   disabled={salvarMutation.isPending}
                   exibirDescricaoNaVisualizacao
+                  rotaPesquisa="/unidades-medida"
+                  textoLinkPesquisa="Abrir tela de unidades de medida"
+                  tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de unidades de medida"
                   onChange={(val) => setFormData((prev) => ({ ...prev, unidadeMedidaId: val }))}
                 />
               </Grid>

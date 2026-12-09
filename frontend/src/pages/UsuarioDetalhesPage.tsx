@@ -789,6 +789,9 @@ export const UsuarioDetalhesPage: React.FC = () => {
               label="Perfis de Acesso"
               valor={formData.perfisIds}
               opcoes={opcoesPerfis}
+              rotaPesquisa="/sistema/perfis"
+              textoLinkPesquisa="Abrir tela de perfis"
+              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de perfis"
               onChange={(vals) => setFormData((prev) => ({ ...prev, perfisIds: vals }))}
             />
           </Grid>
@@ -799,6 +802,9 @@ export const UsuarioDetalhesPage: React.FC = () => {
               label="Empresas Vinculadas"
               valor={formData.empresasIds}
               opcoes={opcoesTodasEmpresas}
+              rotaPesquisa="/empresas"
+              textoLinkPesquisa="Abrir tela de empresas"
+              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de empresas"
               onChange={(vals) => {
                 setFormData((prev) => {
                   let empresaPadraoAtual = prev.empresaPadraoId;

@@ -50,6 +50,9 @@ export interface CampoSelectMultiploProps {
   onOpen?: () => void;
   carregando?: boolean;
   textoCarregando?: string;
+  rotaPesquisa?: string;
+  textoLinkPesquisa?: string;
+  tooltipLinkPesquisa?: string;
   sx?: SxProps<Theme>;
 }
 
@@ -74,6 +77,9 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
   onOpen,
   carregando = false,
   textoCarregando = 'Carregando opções...',
+  rotaPesquisa,
+  textoLinkPesquisa,
+  tooltipLinkPesquisa,
   sx,
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
@@ -214,7 +220,13 @@ export const CampoSelectMultiplo: React.FC<CampoSelectMultiploProps> = ({
 
   let itemVazio: React.ReactNode = null;
   if (!carregando && totalCorrespondentes === 0) {
-    itemVazio = <ItemSemResultadosMenuSelect />;
+    itemVazio = (
+      <ItemSemResultadosMenuSelect
+        rotaPesquisa={rotaPesquisa}
+        textoLinkPesquisa={textoLinkPesquisa}
+        tooltipLinkPesquisa={tooltipLinkPesquisa}
+      />
+    );
   }
 
   let itemLimite: React.ReactNode = null;

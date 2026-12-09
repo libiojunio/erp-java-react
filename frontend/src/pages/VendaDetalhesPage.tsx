@@ -542,6 +542,9 @@ export const VendaDetalhesPage: React.FC = () => {
                 helperText={helperCliente}
                 helperTextErro={helperClienteErro}
                 exibirDescricaoNaVisualizacao
+                rotaPesquisa="/clientes"
+                textoLinkPesquisa="Abrir tela de clientes"
+                tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de clientes"
                 onChange={(val) => setFormData((prev) => ({ ...prev, clienteId: val }))}
               />
             </Grid>
@@ -568,6 +571,9 @@ export const VendaDetalhesPage: React.FC = () => {
                 opcoes={dadosIniciais?.formasPagamento || []}
                 disabled={carregandoOperacao}
                 exibirDescricaoNaVisualizacao
+                rotaPesquisa="/formas-pagamento"
+                textoLinkPesquisa="Abrir tela de formas de pagamento"
+                tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de formas de pagamento"
                 onChange={(val) => setFormData((prev) => ({ ...prev, formaPagamentoId: val }))}
               />
             </Grid>

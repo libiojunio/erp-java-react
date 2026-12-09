@@ -194,6 +194,9 @@ export const CampoCliente: React.FC<CampoClienteProps> = ({
       onTermoBuscaChange={setTermoBusca}
       carregando={carregando}
       textoCarregando="Buscando clientes..."
+      rotaPesquisa="/clientes"
+      textoLinkPesquisa="Abrir tela de clientes"
+      tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de clientes"
       sx={sx}
     />
   );
