@@ -201,7 +201,6 @@ export const PecaDetalhesPage: React.FC = () => {
       const payload: Record<string, any> = {
         tipoPecaId: Number(formData.tipoPecaId),
         unidadeMedidaId: Number(formData.unidadeMedidaId),
-        codigo: formData.codigo.trim() || null,
         nome: formData.nome.trim(),
         descricao: formData.descricao.trim() || null,
         estoqueMinimo: Number(formData.estoqueMinimo || 0),
@@ -550,12 +549,10 @@ export const PecaDetalhesPage: React.FC = () => {
                 <CampoTexto
                   visualizando={isVisualizacao}
                   label="Código / SKU"
-                  valor={formData.codigo}
-                  maxLength={LIMITES_CAMPOS.CODIGO_PECA}
+                  valor={isNovo ? '' : formData.codigo}
                   placeholder="Gerado automaticamente"
-                  helperText={!isVisualizacao ? 'Opcional — gerado automaticamente se vazio (ex: PEC-00001)' : undefined}
-                  disabled={salvarMutation.isPending}
-                  onChange={(val) => setFormData((prev) => ({ ...prev, codigo: val.toUpperCase() }))}
+                  helperText={!isVisualizacao ? 'Gerado automaticamente ao salvar' : undefined}
+                  disabled
                 />
               </Grid>
 

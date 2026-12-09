@@ -188,11 +188,6 @@ public class PecaService {
   public PecaResponse criar(PecaRequest request) {
     Long empresaId = obterEmpresaAtivaId();
     String nomeLimpo = normalizarNome(request.getNome());
-    String codigoLimpo = normalizarCodigo(request.getCodigo());
-
-    if (codigoLimpo != null && pecaRepository.existsByEmpresaIdAndCodigoIgnoreCase(empresaId, codigoLimpo)) {
-      throw new BusinessException("Já existe uma peça cadastrada com o código SKU '" + codigoLimpo + "' nesta empresa.");
-    }
 
     TipoPeca tipoPeca = buscarTipoPeca(request.getTipoPecaId());
     UnidadeMedida unidadeMedida = buscarUnidadeMedida(request.getUnidadeMedidaId());
@@ -207,7 +202,7 @@ public class PecaService {
         .empresaId(empresaId)
         .tipoPeca(tipoPeca)
         .unidadeMedida(unidadeMedida)
-        .codigo(codigoLimpo)
+        .codigo(null)
         .nome(nomeLimpo)
         .descricao(normalizarTextoOpcional(request.getDescricao()))
         .estoqueAtual(quantidadeInicial)
@@ -218,11 +213,8 @@ public class PecaService {
         .build();
 
     Peca salva = pecaRepository.save(peca);
-
-    if (codigoLimpo == null) {
-      salva.setCodigo(gerarCodigoSkuUnico(empresaId, salva.getId()));
-      salva = pecaRepository.save(salva);
-    }
+    salva.setCodigo(gerarCodigoSkuUnico(empresaId, salva.getId()));
+    salva = pecaRepository.save(salva);
 
     if (quantidadeInicial.compareTo(BigDecimal.ZERO) > 0) {
       String obs = normalizarTextoOpcional(request.getObservacaoInicial());
@@ -256,14 +248,8 @@ public class PecaService {
       throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
     }
 
-    String codigoLimpo = normalizarCodigo(request.getCodigo());
-    if (codigoLimpo == null) {
-      codigoLimpo = peca.getCodigo();
-      if (codigoLimpo == null) {
-        codigoLimpo = gerarCodigoSkuUnico(empresaId, peca.getId());
-      }
-    } else if (pecaRepository.existsByEmpresaIdAndCodigoIgnoreCaseAndIdNot(empresaId, codigoLimpo, id)) {
-      throw new BusinessException("Já existe outra peça cadastrada com o código SKU '" + codigoLimpo + "' nesta empresa.");
+    if (peca.getCodigo() == null) {
+      peca.setCodigo(gerarCodigoSkuUnico(empresaId, peca.getId()));
     }
 
     TipoPeca tipoPeca = buscarTipoPeca(request.getTipoPecaId());
@@ -271,7 +257,6 @@ public class PecaService {
 
     peca.setTipoPeca(tipoPeca);
     peca.setUnidadeMedida(unidadeMedida);
-    peca.setCodigo(codigoLimpo);
     peca.setNome(normalizarNome(request.getNome()));
     peca.setDescricao(normalizarTextoOpcional(request.getDescricao()));
     peca.setEstoqueMinimo(valorNaoNegativo(request.getEstoqueMinimo()));
@@ -462,13 +447,6 @@ public class PecaService {
       throw new BusinessException("Nome da peça é obrigatório.");
     }
     return nome.trim();
-  }
-
-  private String normalizarCodigo(String codigo) {
-    if (codigo == null || codigo.trim().isEmpty()) {
-      return null;
-    }
-    return codigo.trim().toUpperCase();
   }
 
   private String normalizarTextoOpcional(String texto) {
