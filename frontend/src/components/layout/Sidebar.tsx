@@ -31,6 +31,7 @@ import SecurityIcon from '@mui/icons-material/Security';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
+import { alpha, useTheme } from '@mui/material/styles';
 import { useAuth } from '../../context/AuthContext';
 import { PerfilEnum } from '../../enums/PerfilEnum';
 
@@ -51,12 +52,17 @@ interface SubmenuItem {
 interface MenuItemConfig {
   text: string;
   icon: React.ReactNode;
+  corClaro: string;
+  corEscuro: string;
+  corSelecionado: string;
   path?: string;
   requiredRole?: PerfilEnum;
   submenus?: SubmenuItem[];
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClose }) => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const location = useLocation();
   const { usuario } = useAuth();
 
@@ -130,11 +136,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   }, [rotaPertenceAoModuloSistema]);
 
   const menuItems: MenuItemConfig[] = [
-    { text: 'Inicio', icon: <DashboardIcon />, path: '/' },
+    {
+      text: 'Inicio',
+      icon: <DashboardIcon />,
+      path: '/',
+      corClaro: '#3949ab',
+      corEscuro: '#8c9eff',
+      corSelecionado: '#283593',
+    },
     {
       text: 'Sistema',
       icon: <SettingsIcon />,
       requiredRole: PerfilEnum.ADMIN,
+      corClaro: '#546e7a',
+      corEscuro: '#b0bec5',
+      corSelecionado: '#455a64',
       submenus: [
         { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas' },
         { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis' },
@@ -144,6 +160,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     {
       text: 'Clientes',
       icon: <PeopleIcon />,
+      corClaro: '#0284c7',
+      corEscuro: '#38bdf8',
+      corSelecionado: '#0369a1',
       submenus: [
         { text: 'Cadastro de clientes', icon: <PeopleIcon fontSize="small" />, path: '/clientes' },
       ],
@@ -151,6 +170,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     {
       text: 'Veículos',
       icon: <DirectionsCarIcon />,
+      corClaro: '#d97706',
+      corEscuro: '#fbbf24',
+      corSelecionado: '#b45309',
       submenus: [
         { text: 'Cadastro de marcas', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas' },
         { text: 'Cadastro de modelos', icon: <CategoryIcon fontSize="small" />, path: '/modelos' },
@@ -161,6 +183,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     {
       text: 'Fornecedores',
       icon: <LocalShippingIcon />,
+      corClaro: '#ea580c',
+      corEscuro: '#fb923c',
+      corSelecionado: '#c2410c',
       submenus: [
         { text: 'Cadastro de fornecedores', icon: <LocalShippingIcon fontSize="small" />, path: '/fornecedores' },
       ],
@@ -168,6 +193,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     {
       text: 'Peças',
       icon: <BuildIcon />,
+      corClaro: '#0d9488',
+      corEscuro: '#2dd4bf',
+      corSelecionado: '#0f766e',
       submenus: [
         { text: 'Cadastro de tipos de peças', icon: <CategoryIcon fontSize="small" />, path: '/tipos-peca' },
         { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida' },
@@ -178,6 +206,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     {
       text: 'Vendas',
       icon: <ShoppingCartIcon />,
+      corClaro: '#16a34a',
+      corEscuro: '#4ade80',
+      corSelecionado: '#15803d',
       submenus: [
         { text: 'Cadastro de formas de pagamento', icon: <PaymentsIcon fontSize="small" />, path: '/formas-pagamento' },
         { text: 'Cadastro de vendas', icon: <ReceiptLongIcon fontSize="small" />, path: '/vendas' },
@@ -241,15 +272,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
         </Typography>
         <List>
           {menuVisivel.map((item) => {
+            const corModulo = isDark ? item.corEscuro : item.corClaro;
+
             if (item.submenus && item.submenus.length > 0) {
               const algumFilhoAtivo = item.submenus.some((sub) => rotaEstaAtiva(sub.path));
               const grupoAberto = Boolean(gruposAbertos[item.text]);
-              let corGrupo = 'inherit';
-              let pesoGrupo = 500;
-              if (algumFilhoAtivo) {
-                corGrupo = 'primary.main';
-                pesoGrupo = 600;
-              }
+              const corGrupo = algumFilhoAtivo ? corModulo : 'inherit';
+              const pesoGrupo = algumFilhoAtivo ? 700 : 500;
 
               return (
                 <React.Fragment key={item.text}>
@@ -259,9 +288,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                       sx={{
                         borderRadius: 2,
                         color: corGrupo,
+                        borderLeft: '3px solid',
+                        borderColor: algumFilhoAtivo ? corModulo : 'transparent',
+                        bgcolor: algumFilhoAtivo ? alpha(corModulo, isDark ? 0.14 : 0.08) : 'transparent',
+                        '&:hover': {
+                          bgcolor: alpha(corModulo, isDark ? 0.18 : 0.12),
+                        },
                       }}
                     >
-                      <ListItemIcon sx={{ minWidth: 40, color: 'primary.main' }}>
+                      <ListItemIcon sx={{ minWidth: 38, color: corModulo }}>
                         {item.icon}
                       </ListItemIcon>
                       <ListItemText
@@ -277,15 +312,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                   </ListItem>
 
                   <Collapse in={grupoAberto} timeout="auto" unmountOnExit>
-                    <List component="div" disablePadding>
+                    <List
+                      component="div"
+                      disablePadding
+                      sx={{
+                        ml: 2.25,
+                        pl: 1,
+                        mb: 0.5,
+                        borderLeft: '2px solid',
+                        borderColor: alpha(corModulo, isDark ? 0.35 : 0.28),
+                      }}
+                    >
                       {item.submenus.map((sub) => {
                         const subSelecionado = rotaEstaAtiva(sub.path);
-                        let corIconeSub = 'primary.main';
-                        let pesoSub = 500;
-                        if (subSelecionado) {
-                          corIconeSub = '#ffffff';
-                          pesoSub = 600;
-                        }
+                        const corIconeSub = subSelecionado ? '#ffffff' : corModulo;
+                        const pesoSub = subSelecionado ? 600 : 500;
 
                         return (
                           <ListItem key={sub.text} disablePadding sx={{ mb: 0.5 }}>
@@ -294,25 +335,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                               to={sub.path}
                               selected={subSelecionado}
                               sx={{
-                                pl: 3.5,
+                                pl: 1.5,
                                 borderRadius: 2,
+                                '&:hover': {
+                                  bgcolor: alpha(corModulo, isDark ? 0.16 : 0.1),
+                                },
                                 '&.Mui-selected': {
-                                  bgcolor: (t) => (t.palette.mode === 'dark' ? 'primary.dark' : 'primary.main'),
+                                  bgcolor: item.corSelecionado,
                                   color: '#ffffff',
                                   '& .MuiListItemIcon-root': { color: '#ffffff' },
                                   '&:hover': {
-                                    bgcolor: (t) => (t.palette.mode === 'dark' ? '#25267a' : 'primary.dark'),
+                                    bgcolor: item.corSelecionado,
+                                    filter: 'brightness(1.08)',
                                   },
                                 },
                               }}
                             >
-                              <ListItemIcon sx={{ minWidth: 34, color: corIconeSub }}>
+                              <ListItemIcon sx={{ minWidth: 32, color: corIconeSub }}>
                                 {sub.icon}
                               </ListItemIcon>
                               <ListItemText
                                 disableTypography
                                 primary={
-                                  <Typography sx={{ fontSize: '0.85rem', fontWeight: pesoSub }}>
+                                  <Typography sx={{ fontSize: '0.84rem', fontWeight: pesoSub }}>
                                     {sub.text}
                                   </Typography>
                                 }
@@ -328,12 +373,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
             }
 
             const isSelected = rotaEstaAtiva(item.path || '/');
-            let corIcone = 'primary.main';
-            let pesoFonte = 500;
-            if (isSelected) {
-              corIcone = '#ffffff';
-              pesoFonte = 600;
-            }
+            const corIcone = isSelected ? '#ffffff' : corModulo;
+            const pesoFonte = isSelected ? 600 : 500;
 
             return (
               <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
@@ -343,17 +384,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                   selected={isSelected}
                   sx={{
                     borderRadius: 2,
+                    borderLeft: '3px solid',
+                    borderColor: isSelected ? corModulo : 'transparent',
+                    '&:hover': {
+                      bgcolor: alpha(corModulo, isDark ? 0.16 : 0.1),
+                    },
                     '&.Mui-selected': {
-                      bgcolor: (t) => (t.palette.mode === 'dark' ? 'primary.dark' : 'primary.main'),
+                      bgcolor: item.corSelecionado,
                       color: '#ffffff',
                       '& .MuiListItemIcon-root': { color: '#ffffff' },
                       '&:hover': {
-                        bgcolor: (t) => (t.palette.mode === 'dark' ? '#25267a' : 'primary.dark'),
+                        bgcolor: item.corSelecionado,
+                        filter: 'brightness(1.08)',
                       },
                     },
                   }}
                 >
-                  <ListItemIcon sx={{ minWidth: 40, color: corIcone }}>
+                  <ListItemIcon sx={{ minWidth: 38, color: corIcone }}>
                     {item.icon}
                   </ListItemIcon>
                   <ListItemText
