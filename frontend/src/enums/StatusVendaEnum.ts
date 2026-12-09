@@ -1,0 +1,5 @@
+export enum StatusVendaEnum {
+  ORCAMENTO = 'ORCAMENTO',
+  FINALIZADA = 'FINALIZADA',
+  CANCELADA = 'CANCELADA',
+}

@@ -26,6 +26,17 @@ if (!window.name) {
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_USUARIOS);
   sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_PERFIS);
   sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_PERFIS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_TIPOS_PECA);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_TIPOS_PECA);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_UNIDADES_MEDIDA);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_UNIDADES_MEDIDA);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_PECAS);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_PECAS);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_MOVIMENTACOES_PECA);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_FORMAS_PAGAMENTO);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_FORMAS_PAGAMENTO);
+  sessionStorage.removeItem(STORAGE_KEYS.PAGINACAO_VENDAS);
+  sessionStorage.removeItem(STORAGE_KEYS.ESTADO_TELA_VENDAS);
 }
 
 const queryClient = new QueryClient({

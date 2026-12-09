@@ -25,6 +25,14 @@ export const LIMITES_CAMPOS = {
   NOME_USUARIO: 150,
   NOME_PERFIL: 50,
   DESCRICAO_PERFIL: 255,
+  TIPO_PECA: 100,
+  UNIDADE_MEDIDA: 100,
+  FORMA_PAGAMENTO: 100,
+  CODIGO_PECA: 50,
+  NOME_PECA: 150,
+  DESCRICAO_PECA: 500,
+  OBSERVACAO_ESTOQUE: 500,
+  OBSERVACOES_VENDA: 2000,
 } as const;
 
 export function limparDigitos(valor?: string | null): string {

@@ -66,6 +66,7 @@ export const CampoVisualizacao: React.FC<CampoVisualizacaoProps> = ({
           color: 'text.primary',
           fontWeight: 500,
           wordBreak: 'break-word',
+          whiteSpace: 'pre-line',
           minHeight: '24px',
         }}
       >

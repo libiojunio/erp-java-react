@@ -18,6 +18,11 @@ import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import LocalOfferIcon from '@mui/icons-material/LocalOffer';
 import CategoryIcon from '@mui/icons-material/Category';
 import PaletteIcon from '@mui/icons-material/Palette';
+import BuildIcon from '@mui/icons-material/Build';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
+import StraightenIcon from '@mui/icons-material/Straighten';
+import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import SecurityIcon from '@mui/icons-material/Security';
@@ -53,26 +58,58 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   const location = useLocation();
   const { usuario } = useAuth();
 
+  const rotaPertenceAoModuloClientes = location.pathname.startsWith('/clientes');
+
   const rotaPertenceAoModuloVeiculos =
     location.pathname.startsWith('/veiculos') ||
     location.pathname.startsWith('/marcas') ||
     location.pathname.startsWith('/modelos') ||
     location.pathname.startsWith('/cores');
 
+  const rotaPertenceAoModuloPecas =
+    location.pathname.startsWith('/pecas') ||
+    location.pathname.startsWith('/tipos-peca') ||
+    location.pathname.startsWith('/unidades-medida');
+
+  const rotaPertenceAoModuloVendas =
+    location.pathname.startsWith('/vendas') ||
+    location.pathname.startsWith('/formas-pagamento');
+
   const rotaPertenceAoModuloSistema =
     location.pathname.startsWith('/sistema') ||
     location.pathname.startsWith('/empresas');
 
   const [gruposAbertos, setGruposAbertos] = useState<Record<string, boolean>>({
+    Clientes: rotaPertenceAoModuloClientes,
     Veículos: rotaPertenceAoModuloVeiculos,
+    Peças: rotaPertenceAoModuloPecas,
+    Vendas: rotaPertenceAoModuloVendas,
     Sistema: rotaPertenceAoModuloSistema,
   });
+
+  useEffect(() => {
+    if (rotaPertenceAoModuloClientes) {
+      setGruposAbertos((prev) => ({ ...prev, Clientes: true }));
+    }
+  }, [rotaPertenceAoModuloClientes]);
 
   useEffect(() => {
     if (rotaPertenceAoModuloVeiculos) {
       setGruposAbertos((prev) => ({ ...prev, Veículos: true }));
     }
   }, [rotaPertenceAoModuloVeiculos]);
+
+  useEffect(() => {
+    if (rotaPertenceAoModuloPecas) {
+      setGruposAbertos((prev) => ({ ...prev, Peças: true }));
+    }
+  }, [rotaPertenceAoModuloPecas]);
+
+  useEffect(() => {
+    if (rotaPertenceAoModuloVendas) {
+      setGruposAbertos((prev) => ({ ...prev, Vendas: true }));
+    }
+  }, [rotaPertenceAoModuloVendas]);
 
   useEffect(() => {
     if (rotaPertenceAoModuloSistema) {
@@ -82,25 +119,48 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
 
   const menuItems: MenuItemConfig[] = [
     { text: 'Inicio', icon: <DashboardIcon />, path: '/' },
-    { text: 'Clientes', icon: <PeopleIcon />, path: '/clientes' },
-    {
-      text: 'Veículos',
-      icon: <DirectionsCarIcon />,
-      submenus: [
-        { text: 'Cadastro de veículos', icon: <DirectionsCarIcon fontSize="small" />, path: '/veiculos' },
-        { text: 'Cadastro de marcas', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas' },
-        { text: 'Cadastro de modelos', icon: <CategoryIcon fontSize="small" />, path: '/modelos' },
-        { text: 'Cadastro de cores', icon: <PaletteIcon fontSize="small" />, path: '/cores' },
-      ],
-    },
     {
       text: 'Sistema',
       icon: <SettingsIcon />,
       requiredRole: PerfilEnum.ADMIN,
       submenus: [
         { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas' },
-        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios' },
         { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis' },
+        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios' },
+      ],
+    },
+    {
+      text: 'Clientes',
+      icon: <PeopleIcon />,
+      submenus: [
+        { text: 'Cadastro de clientes', icon: <PeopleIcon fontSize="small" />, path: '/clientes' },
+      ],
+    },
+    {
+      text: 'Veículos',
+      icon: <DirectionsCarIcon />,
+      submenus: [
+        { text: 'Cadastro de marcas', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas' },
+        { text: 'Cadastro de modelos', icon: <CategoryIcon fontSize="small" />, path: '/modelos' },
+        { text: 'Cadastro de cores', icon: <PaletteIcon fontSize="small" />, path: '/cores' },
+        { text: 'Cadastro de veículos', icon: <DirectionsCarIcon fontSize="small" />, path: '/veiculos' },
+      ],
+    },
+    {
+      text: 'Peças',
+      icon: <BuildIcon />,
+      submenus: [
+        { text: 'Cadastro de tipos de peças', icon: <CategoryIcon fontSize="small" />, path: '/tipos-peca' },
+        { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida' },
+        { text: 'Cadastro de peças', icon: <BuildIcon fontSize="small" />, path: '/pecas' },
+      ],
+    },
+    {
+      text: 'Vendas',
+      icon: <ShoppingCartIcon />,
+      submenus: [
+        { text: 'Cadastro de formas de pagamento', icon: <PaymentsIcon fontSize="small" />, path: '/formas-pagamento' },
+        { text: 'Cadastro de vendas', icon: <ReceiptLongIcon fontSize="small" />, path: '/vendas' },
       ],
     },
   ];

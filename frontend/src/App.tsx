@@ -16,6 +16,16 @@ import { ModelosPage } from './pages/ModelosPage';
 import { ModeloDetalhesPage } from './pages/ModeloDetalhesPage';
 import { CoresPage } from './pages/CoresPage';
 import { CorDetalhesPage } from './pages/CorDetalhesPage';
+import { TiposPecaPage } from './pages/TiposPecaPage';
+import { TipoPecaDetalhesPage } from './pages/TipoPecaDetalhesPage';
+import { UnidadesMedidaPage } from './pages/UnidadesMedidaPage';
+import { UnidadeMedidaDetalhesPage } from './pages/UnidadeMedidaDetalhesPage';
+import { PecasPage } from './pages/PecasPage';
+import { PecaDetalhesPage } from './pages/PecaDetalhesPage';
+import { FormasPagamentoPage } from './pages/FormasPagamentoPage';
+import { FormaPagamentoDetalhesPage } from './pages/FormaPagamentoDetalhesPage';
+import { VendasPage } from './pages/VendasPage';
+import { VendaDetalhesPage } from './pages/VendaDetalhesPage';
 import { UsuariosPage } from './pages/UsuariosPage';
 import { UsuarioDetalhesPage } from './pages/UsuarioDetalhesPage';
 import { PerfisPage } from './pages/PerfisPage';
@@ -71,6 +81,33 @@ export const App: React.FC = () => {
         <Route path="cores/novo" element={<CorDetalhesPage />} />
         <Route path="cores/visualizar/:id" element={<CorDetalhesPage />} />
         <Route path="cores/editar/:id" element={<CorDetalhesPage />} />
+
+        {/* Rotas de Peças e Tipos de Peça */}
+        <Route path="pecas" element={<PecasPage />} />
+        <Route path="pecas/novo" element={<PecaDetalhesPage />} />
+        <Route path="pecas/visualizar/:id" element={<PecaDetalhesPage />} />
+        <Route path="pecas/editar/:id" element={<PecaDetalhesPage />} />
+
+        <Route path="tipos-peca" element={<TiposPecaPage />} />
+        <Route path="tipos-peca/novo" element={<TipoPecaDetalhesPage />} />
+        <Route path="tipos-peca/visualizar/:id" element={<TipoPecaDetalhesPage />} />
+        <Route path="tipos-peca/editar/:id" element={<TipoPecaDetalhesPage />} />
+
+        <Route path="unidades-medida" element={<UnidadesMedidaPage />} />
+        <Route path="unidades-medida/novo" element={<UnidadeMedidaDetalhesPage />} />
+        <Route path="unidades-medida/visualizar/:id" element={<UnidadeMedidaDetalhesPage />} />
+        <Route path="unidades-medida/editar/:id" element={<UnidadeMedidaDetalhesPage />} />
+
+        {/* Rotas de Vendas e Formas de Pagamento */}
+        <Route path="vendas" element={<VendasPage />} />
+        <Route path="vendas/novo" element={<VendaDetalhesPage />} />
+        <Route path="vendas/visualizar/:id" element={<VendaDetalhesPage />} />
+        <Route path="vendas/editar/:id" element={<VendaDetalhesPage />} />
+
+        <Route path="formas-pagamento" element={<FormasPagamentoPage />} />
+        <Route path="formas-pagamento/novo" element={<FormaPagamentoDetalhesPage />} />
+        <Route path="formas-pagamento/visualizar/:id" element={<FormaPagamentoDetalhesPage />} />
+        <Route path="formas-pagamento/editar/:id" element={<FormaPagamentoDetalhesPage />} />
 
         {/* Rotas de Empresas (Restritas a Administradores) */}
         <Route

@@ -1,4 +1,5 @@
 export * from './CampoTexto';
+export * from './CampoTextoMultilinha';
 export * from './CampoSelect';
 export * from './CampoSelectMultiplo';
 export * from './CampoUf';
@@ -16,4 +17,7 @@ export * from './CampoMarcaModelo';
 export * from './CampoCor';
 export * from './CampoAno';
 export * from './CampoCliente';
+export * from './CampoVeiculo';
+export * from './CampoPeca';
 export * from './CardClientesVinculados';
+export * from './CardItensVenda';

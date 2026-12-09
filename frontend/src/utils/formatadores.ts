@@ -66,3 +66,53 @@ export function obterMensagemErroApi(err: any, mensagemPadrao: string): string {
 export function clonarObjeto<T>(objeto: T): T {
   return JSON.parse(JSON.stringify(objeto));
 }
+
+export function formatarMoeda(valor?: number | string | null): string {
+  const numero = Number(valor ?? 0);
+  if (Number.isNaN(numero)) {
+    return 'R$ 0,00';
+  }
+  return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+export function formatarQuantidade(valor?: number | string | null): string {
+  const numero = Number(valor ?? 0);
+  if (Number.isNaN(numero)) {
+    return '0';
+  }
+  return numero.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
+}
+
+export function formatarDataBr(valor?: string | null): string {
+  if (!valor) {
+    return TEXTO_PADRAO_VAZIO;
+  }
+  const match = valor.trim().match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);
+  if (!match) {
+    return valor;
+  }
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+export function formatarDataHoraBr(valor?: string | null): string {
+  if (!valor) {
+    return TEXTO_PADRAO_VAZIO;
+  }
+  const match = valor.trim().match(/^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!match) {
+    return valor;
+  }
+  const data = `${match[3]}/${match[2]}/${match[1]}`;
+  if (match[4] && match[5]) {
+    return `${data} ${match[4]}:${match[5]}`;
+  }
+  return data;
+}
+
+export function obterDataAtualIso(): string {
+  const hoje = new Date();
+  const ano = hoje.getFullYear();
+  const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoje.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}

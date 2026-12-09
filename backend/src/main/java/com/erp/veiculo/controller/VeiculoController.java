@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -46,6 +47,15 @@ public class VeiculoController {
   public ResponseEntity<ApiResponse<VeiculoDadosIniciaisResponse>> obterDadosIniciais() {
     VeiculoDadosIniciaisResponse dados = veiculoService.obterDadosIniciais();
     return ResponseEntity.ok(ApiResponse.sucesso(dados));
+  }
+
+  @GetMapping("/buscar")
+  @Operation(summary = "Busca veículos ativos por placa com seus clientes vinculados")
+  public ResponseEntity<ApiResponse<List<Map<String, Object>>>> buscarPorPlaca(
+      @RequestParam(required = false) String termo,
+      @RequestParam(required = false, defaultValue = "50") Integer limite) {
+    List<Map<String, Object>> veiculos = veiculoService.buscarPorTermo(termo, limite);
+    return ResponseEntity.ok(ApiResponse.sucesso(veiculos));
   }
 
   @GetMapping("/{id}")

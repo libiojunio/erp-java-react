@@ -4,4 +4,6 @@ export * from './arquivo';
 export * from './cliente';
 export * from './empresa';
 export * from './veiculo';
+export * from './peca';
+export * from './venda';
 export * from './sistema';

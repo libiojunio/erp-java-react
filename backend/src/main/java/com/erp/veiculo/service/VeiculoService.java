@@ -38,6 +38,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 
 @Service
 @RequiredArgsConstructor
@@ -81,6 +83,54 @@ public class VeiculoService {
     return mapeador.mapearPagina(
         veiculoRepository.findAll(VeiculoSpecification.comFiltros(empresaId, filtro), paginacao)
     );
+  }
+
+  @Transactional(readOnly = true)
+  public List<Map<String, Object>> buscarPorTermo(String termo, Integer limite) {
+    Long empresaId = obterEmpresaAtivaId();
+    String termoLimpo = "";
+    if (termo != null) {
+      termoLimpo = termo.trim();
+    }
+    if (termoLimpo.length() < 2) {
+      return List.of();
+    }
+
+    int limiteEfetivo = 50;
+    if (limite != null) {
+      limiteEfetivo = Math.min(Math.max(limite, 1), 50);
+    }
+
+    VeiculoFiltroForm filtro = VeiculoFiltroForm.builder()
+        .termo(termoLimpo)
+        .situacoes(List.of(SituacaoVeiculoEnum.ATIVO.getCodigo()))
+        .build();
+
+    Page<Veiculo> pagina = veiculoRepository.findAll(
+        VeiculoSpecification.comFiltros(empresaId, filtro),
+        PageRequest.of(0, limiteEfetivo, Sort.by(Sort.Direction.ASC, "placa"))
+    );
+
+    ClienteMapeador clienteMapeador = new ClienteMapeador(
+        ClienteMapeador.ID,
+        ClienteMapeador.TIPO_PESSOA,
+        ClienteMapeador.DOCUMENTO,
+        ClienteMapeador.NOME_RAZAO_SOCIAL,
+        ClienteMapeador.SITUACAO
+    );
+    VeiculoMapeador mapeador = new VeiculoMapeador(
+        clienteMapeador,
+        VeiculoMapeador.ID,
+        VeiculoMapeador.PLACA,
+        VeiculoMapeador.TIPO,
+        VeiculoMapeador.MARCA_NOME,
+        VeiculoMapeador.MODELO_NOME,
+        VeiculoMapeador.ANO_FABRICACAO,
+        VeiculoMapeador.COR_NOME,
+        VeiculoMapeador.CLIENTES
+    );
+
+    return mapeador.mapearLista(pagina.getContent());
   }
 
   @Transactional(readOnly = true)

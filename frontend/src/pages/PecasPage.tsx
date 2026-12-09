@@ -1,0 +1,331 @@
+import React, { useState } from 'react';
+import { Box, Chip, FormControlLabel, Checkbox } from '@mui/material';
+import Grid from '@mui/material/Grid2';
+import AddIcon from '@mui/icons-material/Add';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import { GridColDef } from '@mui/x-data-grid';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
+import { PecaItem, PecaDadosIniciais } from '../types/peca';
+import { AppDataTable } from '../components/table/AppDataTable';
+import {
+  criarColunaId,
+  criarColunaSituacao,
+  criarColunaTexto,
+} from '../components/table/colunasTabela';
+import { PageHeader } from '../components/layout/PageHeader';
+import { CardFiltros } from '../components/layout/CardFiltros';
+import { Alerta } from '../components/common/Alerta';
+import { BotaoTooltip } from '../components/common/BotaoTooltip';
+import { BotaoAcao } from '../components/common/BotaoAcao';
+import {
+  CampoTexto,
+  CampoSelect,
+  CampoSelectMultiplo,
+} from '../components/form';
+import { SeveridadeAlertaEnum } from '../enums/SeveridadeAlertaEnum';
+import {
+  ROTULO_EMPRESA_ATIVA,
+  STORAGE_KEYS,
+} from '../constants/textos';
+import {
+  formatarEmpresaComCnpj,
+  formatarMoeda,
+  formatarQuantidade,
+} from '../utils/formatadores';
+import { useEstadoPesquisaTela } from '../hooks/useEstadoPesquisaTela';
+import { LIMITES_CAMPOS } from '../utils/mascaras';
+
+interface PecasPageProps {
+  iniciarPesquisando?: boolean;
+}
+
+interface PecaFiltrosState {
+  codigo: string;
+  nome: string;
+  tipoPecaId: string;
+  situacoes: string[];
+  apenasEstoqueBaixo: boolean;
+}
+
+const filtrosVazios: PecaFiltrosState = {
+  codigo: '',
+  nome: '',
+  tipoPecaId: '',
+  situacoes: [],
+  apenasEstoqueBaixo: false,
+};
+
+function montarParametrosPesquisa(filtros: PecaFiltrosState): Record<string, any> {
+  const params: Record<string, any> = {};
+
+  if (filtros.codigo.trim()) {
+    params.codigo = filtros.codigo.trim();
+  }
+  if (filtros.nome.trim()) {
+    params.nome = filtros.nome.trim();
+  }
+  if (filtros.tipoPecaId) {
+    params.tipoPecaId = filtros.tipoPecaId;
+  }
+  if (filtros.situacoes.length > 0) {
+    params.situacoes = filtros.situacoes;
+  }
+  if (filtros.apenasEstoqueBaixo) {
+    params.apenasEstoqueBaixo = true;
+  }
+
+  return params;
+}
+
+export const PecasPage: React.FC<PecasPageProps> = ({
+  iniciarPesquisando = true,
+}) => {
+  const { empresaAtiva } = useAuth();
+  const [recarregarChave, setRecarregarChave] = useState<number>(0);
+
+  const {
+    estado,
+    setEstado,
+    resetTabelaChave,
+  } = useEstadoPesquisaTela<PecaFiltrosState>({
+    storageKey: STORAGE_KEYS.ESTADO_TELA_PECAS,
+    paginationStorageKey: STORAGE_KEYS.PAGINACAO_PECAS,
+    filtrosVazios,
+  });
+
+  const {
+    filtrosForm,
+    filtrosAplicados,
+    filtroTermoLocal,
+    filtrosAbertos,
+    pesquisaAtiva,
+  } = estado;
+
+  const setFiltrosForm = (novoForm: PecaFiltrosState) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosForm: novoForm,
+    }));
+  };
+
+  const setFiltrosAbertos = (aberto: boolean) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosAbertos: aberto,
+    }));
+  };
+
+  const { data: dadosIniciais } = useQuery<PecaDadosIniciais>({
+    queryKey: ['pecas-dados-iniciais'],
+    queryFn: async () => {
+      const res = await api.get('/pecas/dadosIniciais');
+      return res.data?.dados;
+    },
+  });
+
+  const handleFiltroTermoLocalChange = (valor: string) => {
+    setEstado((prev) => ({
+      ...prev,
+      filtroTermoLocal: valor,
+    }));
+  };
+
+  const handleAplicarFiltros = () => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosAplicados: montarParametrosPesquisa(prev.filtrosForm),
+      pesquisaAtiva: true,
+    }));
+  };
+
+  const handleLimparFiltros = () => {
+    setEstado((prev) => ({
+      ...prev,
+      filtrosForm: filtrosVazios,
+      filtrosAplicados: {},
+      pesquisaAtiva: true,
+    }));
+  };
+
+  const columns: GridColDef<PecaItem>[] = [
+    criarColunaId<PecaItem>({
+      rotaVisualizacao: (pecaId) => `/pecas/visualizar/${pecaId}`,
+      tooltip: 'Clique para visualizar a peça e histórico de estoque',
+      flex: 0.45,
+      minWidth: 55,
+    }),
+    criarColunaTexto<PecaItem>({
+      field: 'codigo',
+      headerName: 'Código',
+      flex: 0.8,
+      minWidth: 80,
+    }),
+    criarColunaTexto<PecaItem>({
+      field: 'nome',
+      headerName: 'Peça / Produto',
+      flex: 1.8,
+      minWidth: 140,
+    }),
+    criarColunaTexto<PecaItem>({
+      field: 'tipoPecaNome',
+      headerName: 'Tipo',
+      flex: 1,
+      minWidth: 95,
+    }),
+    {
+      field: 'estoqueAtual',
+      headerName: 'Estoque',
+      flex: 0.9,
+      minWidth: 95,
+      align: 'center',
+      headerAlign: 'center',
+      renderCell: (params) => {
+        const baixo = Boolean(params.row.estoqueBaixo);
+        const label = `${formatarQuantidade(params.row.estoqueAtual)} ${params.row.unidadeMedidaNome || ''}`.trim();
+        return (
+          <Chip
+            label={label}
+            size="small"
+            color={baixo ? 'warning' : 'success'}
+            variant="outlined"
+            sx={{ fontWeight: 700 }}
+          />
+        );
+      },
+    },
+    criarColunaTexto<PecaItem>({
+      field: 'ultimoCusto',
+      headerName: 'Últ. Custo',
+      flex: 0.85,
+      minWidth: 85,
+      align: 'right',
+      valueGetter: (_, row) => formatarMoeda(row.ultimoCusto),
+    }),
+    criarColunaTexto<PecaItem>({
+      field: 'precoVenda',
+      headerName: 'Preço Venda',
+      flex: 0.85,
+      minWidth: 85,
+      align: 'right',
+      valueGetter: (_, row) => formatarMoeda(row.precoVenda),
+    }),
+    criarColunaSituacao<PecaItem>(),
+  ];
+
+  if (!empresaAtiva) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Alerta
+          severity={SeveridadeAlertaEnum.WARNING}
+          rotulo="Atenção:"
+          texto="Nenhuma empresa ativa selecionada no contexto."
+        />
+      </Box>
+    );
+  }
+
+  return (
+    <Box>
+      <PageHeader
+        title="Cadastro de Peças"
+        subtitle="Gestão de peças, produtos, estoque e histórico de custos pagos — Delta Lubrificantes"
+        actions={
+          <>
+            <BotaoTooltip
+              titulo="Recarregar peças"
+              icone={<RefreshIcon />}
+              onClick={() => {
+                setRecarregarChave((prev) => prev + 1);
+              }}
+              color="primary"
+            />
+            <BotaoAcao
+              texto="Nova Peça"
+              icone={<AddIcon />}
+              to="/pecas/novo"
+            />
+          </>
+        }
+      />
+
+      <Alerta
+        rotulo={ROTULO_EMPRESA_ATIVA}
+        texto={formatarEmpresaComCnpj(empresaAtiva)}
+      />
+
+      <CardFiltros
+        aberto={filtrosAbertos}
+        onToggle={setFiltrosAbertos}
+        onLimpar={handleLimparFiltros}
+      >
+        <Grid container spacing={2} alignItems="center">
+          <Grid size={{ xs: 12, sm: 5 }}>
+            <CampoTexto
+              autoFocus
+              size="small"
+              label="Nome da Peça"
+              valor={filtrosForm.nome}
+              maxLength={LIMITES_CAMPOS.NOME_PECA}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, nome: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 3 }}>
+            <CampoTexto
+              size="small"
+              label="Código / SKU"
+              valor={filtrosForm.codigo}
+              maxLength={LIMITES_CAMPOS.CODIGO_PECA}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, codigo: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 4 }}>
+            <CampoSelect
+              size="small"
+              label="Tipo de Peça"
+              valor={filtrosForm.tipoPecaId}
+              opcoes={dadosIniciais?.tiposPeca || []}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, tipoPecaId: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <CampoSelectMultiplo
+              size="small"
+              label="Situação"
+              valor={filtrosForm.situacoes}
+              opcoes={dadosIniciais?.situacoes || []}
+              onChange={(vals) => setFiltrosForm({ ...filtrosForm, situacoes: vals })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={filtrosForm.apenasEstoqueBaixo}
+                  onChange={(e) => setFiltrosForm({ ...filtrosForm, apenasEstoqueBaixo: e.target.checked })}
+                />
+              }
+              label="Mostrar apenas peças com estoque baixo ou zerado"
+            />
+          </Grid>
+        </Grid>
+      </CardFiltros>
+
+      <AppDataTable
+        key={resetTabelaChave}
+        fetchUrl="/pecas"
+        storageKey={STORAGE_KEYS.PAGINACAO_PECAS}
+        columns={columns}
+        searchValue={filtroTermoLocal}
+        onSearchChange={handleFiltroTermoLocalChange}
+        extraParams={filtrosAplicados}
+        onPesquisar={handleAplicarFiltros}
+        iniciarPesquisando={iniciarPesquisando || pesquisaAtiva}
+        reloadTrigger={recarregarChave}
+      />
+    </Box>
+  );
+};
+
+export default PecasPage;
