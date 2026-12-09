@@ -81,10 +81,13 @@ public class ClienteService {
       limiteEfetivo = limite;
     }
     Long empresaId = obterEmpresaAtivaId();
+    String termoNormalizado = termo.trim();
+    String termoLimpo = termoNormalizado.replaceAll("[^A-Za-z0-9]", "").toUpperCase();
     List<Cliente> encontrados = clienteRepository.buscarAtivosPorNome(
         empresaId,
         SituacaoClienteEnum.ATIVO,
-        termo.trim(),
+        termoNormalizado,
+        termoLimpo,
         org.springframework.data.domain.PageRequest.of(0, limiteEfetivo)
     );
 

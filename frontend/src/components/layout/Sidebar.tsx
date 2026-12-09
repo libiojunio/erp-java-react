@@ -12,6 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import BoltIcon from '@mui/icons-material/Bolt';
 import PeopleIcon from '@mui/icons-material/People';
 import BusinessIcon from '@mui/icons-material/Business';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
@@ -145,6 +146,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corClaro: '#3949ab',
       corEscuro: '#8c9eff',
       corSelecionado: '#283593',
+    },
+    {
+      text: 'Atendimento Rápido',
+      icon: <BoltIcon />,
+      path: '/atendimento',
+      corClaro: '#0f766e',
+      corEscuro: '#2dd4bf',
+      corSelecionado: '#115e59',
     },
     {
       text: 'Sistema',

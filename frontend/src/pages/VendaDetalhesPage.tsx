@@ -59,16 +59,32 @@ function criarFormVazio(): VendaForm {
   };
 }
 
-export const VendaDetalhesPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+export interface VendaDetalhesEmbutidoProps {
+  modo: 'novo' | 'visualizar' | 'editar';
+  vendaId?: number | null;
+  veiculoInicial?: VeiculoBuscaItem | null;
+  clienteInicialId?: number | null;
+  onAlterarModo?: (modo: 'visualizar' | 'editar') => void;
+  onSalvo?: (venda: any) => void;
+  onCancelarNovo?: () => void;
+}
+
+export interface VendaDetalhesPageProps {
+  embutido?: VendaDetalhesEmbutidoProps;
+}
+
+export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }) => {
+  const { id: routeId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const veiculoIdQuery = searchParams.get('veiculoId');
   const queryClient = useQueryClient();
 
-  const isNovo = location.pathname.includes('/vendas/novo');
-  const isEdicao = location.pathname.includes('/vendas/editar/');
+  const ehEmbutido = Boolean(embutido);
+  const id = ehEmbutido ? (embutido?.vendaId ? String(embutido.vendaId) : undefined) : routeId;
+  const isNovo = ehEmbutido ? embutido?.modo === 'novo' : location.pathname.includes('/vendas/novo');
+  const isEdicao = ehEmbutido ? embutido?.modo === 'editar' : location.pathname.includes('/vendas/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [carregando, setCarregando] = useState(false);
@@ -133,7 +149,31 @@ export const VendaDetalhesPage: React.FC = () => {
       setDataVendaErro(false);
       setFormErro(null);
 
-      if (veiculoIdQuery) {
+      if (ehEmbutido && embutido?.veiculoInicial?.id) {
+        const v = embutido.veiculoInicial;
+        const listaClientes = Array.isArray(v.clientes) ? v.clientes : [];
+        let cliIdStr = '';
+        if (
+          embutido.clienteInicialId &&
+          listaClientes.some((c) => Number(c.id) === Number(embutido.clienteInicialId))
+        ) {
+          cliIdStr = String(embutido.clienteInicialId);
+        } else if (listaClientes.length === 1) {
+          cliIdStr = String(listaClientes[0].id);
+        }
+        setVeiculoSelecionado(v);
+        setClientesVinculadosPlaca(listaClientes);
+        const inicialComVeiculo: VendaForm = {
+          ...vazio,
+          veiculoId: String(v.id),
+          clienteId: cliIdStr,
+        };
+        setFormData(inicialComVeiculo);
+        setInitialFormData(clonarObjeto(inicialComVeiculo));
+        return;
+      }
+
+      if (!ehEmbutido && veiculoIdQuery) {
         api.get(`/veiculos/${veiculoIdQuery}`)
           .then((res) => {
             const v = res.data?.dados;
@@ -215,7 +255,7 @@ export const VendaDetalhesPage: React.FC = () => {
           });
       }
     }
-  }, [isNovo, isVisualizacao, vendaCarregada, veiculoIdQuery]);
+  }, [isNovo, isVisualizacao, vendaCarregada, veiculoIdQuery, ehEmbutido, embutido?.veiculoInicial, embutido?.clienteInicialId]);
 
   useEffect(() => {
     setCarregando(carregandoQuery);
@@ -357,6 +397,11 @@ export const VendaDetalhesPage: React.FC = () => {
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
 
+      if (ehEmbutido) {
+        embutido?.onSalvo?.(data.dados);
+        return;
+      }
+
       navigate(`/vendas/visualizar/${salvoId}`, { replace: true });
     },
     onError: (err: any) => {
@@ -376,6 +421,11 @@ export const VendaDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Venda finalizada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (ehEmbutido) {
+        embutido?.onSalvo?.(data.dados);
+        embutido?.onAlterarModo?.('visualizar');
+        return;
+      }
       if (id && !isVisualizacao) {
         navigate(`/vendas/visualizar/${id}`, { replace: true });
       }
@@ -398,6 +448,11 @@ export const VendaDetalhesPage: React.FC = () => {
         message: data.mensagem || 'Venda cancelada com sucesso!',
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
+      if (ehEmbutido) {
+        embutido?.onSalvo?.(data.dados);
+        embutido?.onAlterarModo?.('visualizar');
+        return;
+      }
       if (id && !isVisualizacao) {
         navigate(`/vendas/visualizar/${id}`, { replace: true });
       }
@@ -447,7 +502,15 @@ export const VendaDetalhesPage: React.FC = () => {
       if (initialFormData) {
         setFormData(clonarObjeto(initialFormData));
       }
+      if (ehEmbutido) {
+        embutido?.onAlterarModo?.('visualizar');
+        return;
+      }
       navigate(`/vendas/visualizar/${id}`, { replace: true });
+      return;
+    }
+    if (ehEmbutido) {
+      embutido?.onCancelarNovo?.();
       return;
     }
     navigate('/vendas');
@@ -464,7 +527,13 @@ export const VendaDetalhesPage: React.FC = () => {
               color="primary"
               startIcon={<EditIcon />}
               disabled={carregandoOperacao}
-              onClick={() => navigate(`/vendas/editar/${id}`, { replace: true })}
+              onClick={() => {
+                if (ehEmbutido) {
+                  embutido?.onAlterarModo?.('editar');
+                  return;
+                }
+                navigate(`/vendas/editar/${id}`, { replace: true });
+              }}
             >
               Alterar
             </Button>
@@ -550,25 +619,57 @@ export const VendaDetalhesPage: React.FC = () => {
 
   return (
     <Box>
-      <DetalhesHeader
-        titulo={tituloPagina}
-        subtitulo={subtituloPagina}
-        voltarPara="/vendas"
-        onVoltar={() => navigate(-1)}
-        acoes={
-          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+      <Render podeExibir={!ehEmbutido}>
+        <DetalhesHeader
+          titulo={tituloPagina}
+          subtitulo={subtituloPagina}
+          voltarPara="/vendas"
+          onVoltar={() => navigate(-1)}
+          acoes={
+            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <Render podeExibir={!isNovo}>
+                <Chip
+                  label={textoStatusChip}
+                  color={corStatusChip}
+                  size="small"
+                  sx={{ fontWeight: 700, mr: 1 }}
+                />
+              </Render>
+              {acoesHeader}
+            </Box>
+          }
+        />
+      </Render>
+
+      <Render podeExibir={ehEmbutido}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 1.5,
+            mb: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {tituloPagina}
+            </Typography>
             <Render podeExibir={!isNovo}>
               <Chip
                 label={textoStatusChip}
                 color={corStatusChip}
                 size="small"
-                sx={{ fontWeight: 700, mr: 1 }}
+                sx={{ fontWeight: 700 }}
               />
             </Render>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
             {acoesHeader}
           </Box>
-        }
-      />
+        </Box>
+      </Render>
 
       <Render podeExibir={formErro}>
         <Box sx={{ mb: 2 }}>
@@ -710,6 +811,12 @@ export const VendaDetalhesPage: React.FC = () => {
         onChangeItens={(novosItens) => setFormData((prev) => ({ ...prev, itens: novosItens }))}
         onChangeDesconto={(novoDesc) => setFormData((prev) => ({ ...prev, valorDesconto: novoDesc }))}
       />
+
+      <Render podeExibir={ehEmbutido}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 1, mt: 2 }}>
+          {acoesHeader}
+        </Box>
+      </Render>
 
       <DialogoConfirmacao
         open={confirmCancelarOpen}

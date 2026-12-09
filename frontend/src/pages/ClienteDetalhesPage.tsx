@@ -20,6 +20,7 @@ import { api } from '../services/api';
 import { CampoVisualizacao } from '../components/common/CampoVisualizacao';
 import { Alerta } from '../components/common/Alerta';
 import { Render } from '../components/common/Render';
+import { SituacaoChip } from '../components/common/SituacaoChip';
 import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
 import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
 import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioDetalhes';
@@ -70,14 +71,28 @@ const formVazio: ClienteForm = {
   arquivo: null,
 };
 
-export const ClienteDetalhesPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+export interface ClienteDetalhesEmbutidoProps {
+  modo: 'novo' | 'visualizar' | 'editar';
+  clienteId?: number | null;
+  onAlterarModo?: (modo: 'visualizar' | 'editar') => void;
+  onSalvo?: (cliente: any) => void;
+  onCancelarNovo?: () => void;
+}
+
+export interface ClienteDetalhesPageProps {
+  embutido?: ClienteDetalhesEmbutidoProps;
+}
+
+export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embutido }) => {
+  const { id: routeId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  const isNovo = location.pathname.includes('/clientes/novo');
-  const isEdicao = location.pathname.includes('/clientes/editar/');
+  const ehEmbutido = Boolean(embutido);
+  const id = ehEmbutido ? (embutido?.clienteId ? String(embutido.clienteId) : undefined) : routeId;
+  const isNovo = ehEmbutido ? embutido?.modo === 'novo' : location.pathname.includes('/clientes/novo');
+  const isEdicao = ehEmbutido ? embutido?.modo === 'editar' : location.pathname.includes('/clientes/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [abaAtiva, setAbaAtiva] = useState(0);
@@ -284,6 +299,11 @@ export const ClienteDetalhesPage: React.FC = () => {
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
 
+      if (ehEmbutido) {
+        embutido?.onSalvo?.(data.dados);
+        return;
+      }
+
       navigate(`/clientes/visualizar/${clienteSalvoId}`, { replace: true });
     },
     onError: (err: any) => {
@@ -352,7 +372,15 @@ export const ClienteDetalhesPage: React.FC = () => {
       if (initialFormData) {
         setFormData(clonarObjeto(initialFormData));
       }
+      if (ehEmbutido) {
+        embutido?.onAlterarModo?.('visualizar');
+        return;
+      }
       navigate(`/clientes/visualizar/${id}`, { replace: true });
+      return;
+    }
+    if (ehEmbutido) {
+      embutido?.onCancelarNovo?.();
       return;
     }
     navigate('/clientes');
@@ -371,8 +399,14 @@ export const ClienteDetalhesPage: React.FC = () => {
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
-      toIrParaEdicao={`/clientes/editar/${id}`}
-      onIrParaEdicao={() => navigate(`/clientes/editar/${id}`, { replace: true })}
+      toIrParaEdicao={ehEmbutido ? undefined : `/clientes/editar/${id}`}
+      onIrParaEdicao={() => {
+        if (ehEmbutido) {
+          embutido?.onAlterarModo?.('editar');
+          return;
+        }
+        navigate(`/clientes/editar/${id}`, { replace: true });
+      }}
       onCancelar={handleCancelar}
       onSalvar={() => salvarMutation.mutate()}
     />
@@ -503,16 +537,45 @@ export const ClienteDetalhesPage: React.FC = () => {
 
   return (
     <Box>
-      <DetalhesHeader
-        titulo={tituloPagina}
-        subtitulo={subtituloPagina}
-        situacao={situacaoCliente}
-        exibirSituacao={!isNovo}
-        corInativo="error"
-        voltarPara="/clientes"
-        onVoltar={() => navigate(-1)}
-        acoes={abaAtiva === 0 ? botoesAcao : undefined}
-      />
+      <Render podeExibir={!ehEmbutido}>
+        <DetalhesHeader
+          titulo={tituloPagina}
+          subtitulo={subtituloPagina}
+          situacao={situacaoCliente}
+          exibirSituacao={!isNovo}
+          corInativo="error"
+          voltarPara="/clientes"
+          onVoltar={() => navigate(-1)}
+          acoes={abaAtiva === 0 ? botoesAcao : undefined}
+        />
+      </Render>
+
+      <Render podeExibir={ehEmbutido}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 1.5,
+            mb: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {tituloPagina}
+            </Typography>
+            <Render podeExibir={!isNovo}>
+              <SituacaoChip situacao={situacaoCliente} corInativo="error" />
+            </Render>
+          </Box>
+          <Render podeExibir={abaAtiva === 0}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {botoesAcao}
+            </Box>
+          </Render>
+        </Box>
+      </Render>
 
       <Paper sx={{ mb: 3 }} elevation={1}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 }, pt: 1 }}>

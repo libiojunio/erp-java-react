@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
+import { AtendimentoRapidoPage } from './pages/AtendimentoRapidoPage';
 import { LoginPage } from './pages/LoginPage';
 import { ClientesPage } from './pages/ClientesPage';
 import { ClienteDetalhesPage } from './pages/ClienteDetalhesPage';
@@ -41,6 +42,7 @@ import { PerfilEnum } from './enums/PerfilEnum';
 
 const ROTAS_FIXAS_TITULO: Record<string, string> = {
   '/': 'Início',
+  '/atendimento': 'Atendimento rápido',
   '/login': 'Login',
   '/confirmar-cadastro': 'Confirmação de cadastro',
   '/confirmar-alteracao-senha': 'Confirmação de senha',
@@ -122,6 +124,7 @@ export const App: React.FC = () => {
         }
       >
         <Route index element={<DashboardPage />} />
+        <Route path="atendimento" element={<AtendimentoRapidoPage />} />
 
         {/* Rotas de Clientes */}
         <Route path="clientes" element={<ClientesPage />} />

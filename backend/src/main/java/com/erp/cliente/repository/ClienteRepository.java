@@ -54,12 +54,14 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>, JpaSpec
   @Query("SELECT c FROM Cliente c WHERE c.empresaId = :empresaId " +
      "AND c.situacao = :situacao " +
      "AND (LOWER(c.nomeRazaoSocial) LIKE LOWER(CONCAT('%', :termo, '%')) " +
-     "     OR (c.nomeFantasia IS NOT NULL AND LOWER(c.nomeFantasia) LIKE LOWER(CONCAT('%', :termo, '%')))) " +
+     "     OR (c.nomeFantasia IS NOT NULL AND LOWER(c.nomeFantasia) LIKE LOWER(CONCAT('%', :termo, '%'))) " +
+     "     OR (:termoLimpo <> '' AND c.documento IS NOT NULL AND UPPER(c.documento) LIKE CONCAT('%', :termoLimpo, '%'))) " +
      "ORDER BY c.nomeRazaoSocial ASC")
   List<Cliente> buscarAtivosPorNome(
       @Param("empresaId") Long empresaId,
       @Param("situacao") SituacaoClienteEnum situacao,
       @Param("termo") String termo,
+      @Param("termoLimpo") String termoLimpo,
       Pageable pageable);
 
   @Query("SELECT c FROM Cliente c WHERE c.empresaId = :empresaId " +

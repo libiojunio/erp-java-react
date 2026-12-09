@@ -19,6 +19,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
 import { Alerta } from '../components/common/Alerta';
 import { Render } from '../components/common/Render';
+import { SituacaoChip } from '../components/common/SituacaoChip';
 import { DialogoConfirmacao } from '../components/common/DialogoConfirmacao';
 import { NotificacaoSnackbar } from '../components/common/NotificacaoSnackbar';
 import { BotoesFormularioDetalhes } from '../components/common/BotoesFormularioDetalhes';
@@ -57,14 +58,30 @@ const formVazio: VeiculoForm = {
   clientes: [],
 };
 
-export const VeiculoDetalhesPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+export interface VeiculoDetalhesEmbutidoProps {
+  modo: 'novo' | 'visualizar' | 'editar';
+  veiculoId?: number | null;
+  placaInicial?: string;
+  clientesIniciais?: ClienteVinculadoVeiculo[];
+  onAlterarModo?: (modo: 'visualizar' | 'editar') => void;
+  onSalvo?: (veiculo: any) => void;
+  onCancelarNovo?: () => void;
+}
+
+export interface VeiculoDetalhesPageProps {
+  embutido?: VeiculoDetalhesEmbutidoProps;
+}
+
+export const VeiculoDetalhesPage: React.FC<VeiculoDetalhesPageProps> = ({ embutido }) => {
+  const { id: routeId } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
 
-  const isNovo = location.pathname.includes('/veiculos/novo');
-  const isEdicao = location.pathname.includes('/veiculos/editar/');
+  const ehEmbutido = Boolean(embutido);
+  const id = ehEmbutido ? (embutido?.veiculoId ? String(embutido.veiculoId) : undefined) : routeId;
+  const isNovo = ehEmbutido ? embutido?.modo === 'novo' : location.pathname.includes('/veiculos/novo');
+  const isEdicao = ehEmbutido ? embutido?.modo === 'editar' : location.pathname.includes('/veiculos/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [abaAtiva, setAbaAtiva] = useState(0);
@@ -108,7 +125,18 @@ export const VeiculoDetalhesPage: React.FC = () => {
     if (isNovo) {
       setAbaAtiva(0);
       setTotalVendas(null);
-      setFormData(clonarObjeto(formVazio));
+      const placaInicialLimpa = ehEmbutido ? mascaraPlaca(embutido?.placaInicial || '') : '';
+      const tipoDetectado =
+        placaInicialLimpa.length === 7 ? identificarTipoPlaca(placaInicialLimpa) || '' : '';
+      const clientesPre =
+        ehEmbutido && embutido?.clientesIniciais ? clonarObjeto(embutido.clientesIniciais) : [];
+
+      setFormData({
+        ...clonarObjeto(formVazio),
+        placa: placaInicialLimpa,
+        tipo: tipoDetectado,
+        clientes: clientesPre,
+      });
       setInitialFormData(null);
       setNomeMarcaInicial(undefined);
       setNomeModeloInicial(undefined);
@@ -141,7 +169,7 @@ export const VeiculoDetalhesPage: React.FC = () => {
           : null,
       );
     }
-  }, [isNovo, veiculoCarregado]);
+  }, [isNovo, veiculoCarregado, ehEmbutido, embutido?.placaInicial, embutido?.clientesIniciais]);
 
   useEffect(() => {
     setCarregando(carregandoQuery);
@@ -325,6 +353,11 @@ export const VeiculoDetalhesPage: React.FC = () => {
         severity: SeveridadeAlertaEnum.SUCCESS,
       });
 
+      if (ehEmbutido) {
+        embutido?.onSalvo?.(data.dados);
+        return;
+      }
+
       navigate(`/veiculos/visualizar/${veiculoSalvoId}`, { replace: true });
     },
     onError: (err: any) => {
@@ -391,7 +424,15 @@ export const VeiculoDetalhesPage: React.FC = () => {
       if (initialFormData) {
         setFormData(clonarObjeto(initialFormData));
       }
+      if (ehEmbutido) {
+        embutido?.onAlterarModo?.('visualizar');
+        return;
+      }
       navigate(`/veiculos/visualizar/${id}`, { replace: true });
+      return;
+    }
+    if (ehEmbutido) {
+      embutido?.onCancelarNovo?.();
       return;
     }
     navigate('/veiculos');
@@ -456,8 +497,14 @@ export const VeiculoDetalhesPage: React.FC = () => {
       salvando={salvarMutation.isPending}
       desabilitarSalvar={desabilitarSalvar}
       onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
-      toIrParaEdicao={`/veiculos/editar/${id}`}
-      onIrParaEdicao={() => navigate(`/veiculos/editar/${id}`, { replace: true })}
+      toIrParaEdicao={ehEmbutido ? undefined : `/veiculos/editar/${id}`}
+      onIrParaEdicao={() => {
+        if (ehEmbutido) {
+          embutido?.onAlterarModo?.('editar');
+          return;
+        }
+        navigate(`/veiculos/editar/${id}`, { replace: true });
+      }}
       onCancelar={handleCancelar}
       onSalvar={() => salvarMutation.mutate()}
     />
@@ -465,16 +512,45 @@ export const VeiculoDetalhesPage: React.FC = () => {
 
   return (
     <Box>
-      <DetalhesHeader
-        titulo={tituloPagina}
-        subtitulo={subtituloPagina}
-        situacao={situacaoVeiculo}
-        exibirSituacao={!isNovo}
-        corInativo="error"
-        voltarPara="/veiculos"
-        onVoltar={() => navigate(-1)}
-        acoes={abaAtiva === 0 ? botoesAcao : undefined}
-      />
+      <Render podeExibir={!ehEmbutido}>
+        <DetalhesHeader
+          titulo={tituloPagina}
+          subtitulo={subtituloPagina}
+          situacao={situacaoVeiculo}
+          exibirSituacao={!isNovo}
+          corInativo="error"
+          voltarPara="/veiculos"
+          onVoltar={() => navigate(-1)}
+          acoes={abaAtiva === 0 ? botoesAcao : undefined}
+        />
+      </Render>
+
+      <Render podeExibir={ehEmbutido}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 1.5,
+            mb: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              {tituloPagina}
+            </Typography>
+            <Render podeExibir={!isNovo}>
+              <SituacaoChip situacao={situacaoVeiculo} corInativo="error" />
+            </Render>
+          </Box>
+          <Render podeExibir={abaAtiva === 0}>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              {botoesAcao}
+            </Box>
+          </Render>
+        </Box>
+      </Render>
 
       <Paper sx={{ mb: 3 }} elevation={1}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider', px: { xs: 1, sm: 3 }, pt: 1 }}>

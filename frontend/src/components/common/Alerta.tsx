@@ -8,6 +8,7 @@ export interface AlertaProps {
   texto?: React.ReactNode;
   children?: React.ReactNode;
   severity?: AlertColor;
+  action?: React.ReactNode;
   onClose?: () => void;
   sx?: SxProps<Theme>;
 }
@@ -17,6 +18,7 @@ export const Alerta: React.FC<AlertaProps> = ({
   texto,
   children,
   severity = SeveridadeAlertaEnum.INFO,
+  action,
   onClose,
   sx,
 }) => {
@@ -30,7 +32,7 @@ export const Alerta: React.FC<AlertaProps> = ({
   }
 
   return (
-    <Alert severity={severity} onClose={onClose} sx={{ mb: 2.5, alignItems: 'center', ...sx }}>
+    <Alert severity={severity} action={action} onClose={onClose} sx={{ mb: 2.5, alignItems: 'center', ...sx }}>
       {conteudoRotulo}
       <Render podeExibir={texto}>
         <strong>{texto}</strong>
