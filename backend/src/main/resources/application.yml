@@ -34,7 +34,7 @@ app:
   jwt:
     # 256-bit secret key in base64 (dev default)
     secret: dGhpc0lzQVZlcnlTZWN1cmVTZWNyZXRLZXlGb3JFUlBNdWx0aWVtcHJlc2EyMDI2ISE=
-    expiration-ms: 86400000 # 24 hours
+    expiration-ms: 604800000 # 7 dias (1 semana)
 
 management:
   endpoints:

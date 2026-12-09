@@ -33,6 +33,8 @@ api.interceptors.response.use(
     if (error.response && error.response.status === 401) {
       localStorage.removeItem(STORAGE_KEYS.TOKEN);
       localStorage.removeItem(STORAGE_KEYS.USER);
+      localStorage.removeItem(STORAGE_KEYS.EMPRESA_ATIVA);
+      localStorage.removeItem(STORAGE_KEYS.EMPRESA_ATIVA_ID);
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }

@@ -43,4 +43,18 @@ class JwtServiceTest {
     assertEquals(empresaId, jwtService.extrairEmpresaId(token));
     assertEquals(perfis, jwtService.extrairPerfis(token));
   }
+
+  @Test
+  @DisplayName("Deve gerar token JWT com validade de 1 semana (7 dias) quando configurado para 604800000 ms")
+  void deveGerarTokenValidoPorUmaSemana() {
+    ReflectionTestUtils.setField(jwtService, "jwtExpirationMs", 604800000L);
+    long antes = System.currentTimeMillis();
+
+    String token = jwtService.gerarToken(1L, "libiojss@gmail.com", "Administrador", 1L, List.of("ROLE_ADMIN"));
+    var claims = jwtService.extrairTodosClaims(token);
+
+    long duracaoMs = claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
+    assertEquals(604800000L, duracaoMs);
+    assertTrue(claims.getExpiration().getTime() >= antes + 604800000L - 1000L);
+  }
 }

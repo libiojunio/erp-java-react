@@ -295,7 +295,7 @@ export const FileUploadDropzone: React.FC<FileUploadDropzoneProps> = ({
       return <FolderZipIcon sx={{ fontSize: 44, color: '#ed6c02' }} />;
     }
     if (ext === 'txt' || ext === 'doc' || ext === 'docx') {
-      return <DescriptionIcon sx={{ fontSize: 44, color: '#1976d2' }} />;
+      return <DescriptionIcon sx={{ fontSize: 44, color: '#313297' }} />;
     }
     return <InsertDriveFileIcon sx={{ fontSize: 44, color: '#757575' }} />;
   };

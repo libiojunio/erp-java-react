@@ -216,10 +216,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                                 pl: 3.5,
                                 borderRadius: 2,
                                 '&.Mui-selected': {
-                                  bgcolor: 'primary.light',
+                                  bgcolor: 'primary.main',
                                   color: '#ffffff',
                                   '& .MuiListItemIcon-root': { color: '#ffffff' },
-                                  '&:hover': { bgcolor: 'primary.main' },
+                                  '&:hover': { bgcolor: 'primary.dark' },
                                 },
                               }}
                             >
@@ -261,10 +261,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
                   sx={{
                     borderRadius: 2,
                     '&.Mui-selected': {
-                      bgcolor: 'primary.light',
+                      bgcolor: 'primary.main',
                       color: '#ffffff',
                       '& .MuiListItemIcon-root': { color: '#ffffff' },
-                      '&:hover': { bgcolor: 'primary.main' },
+                      '&:hover': { bgcolor: 'primary.dark' },
                     },
                   }}
                 >
