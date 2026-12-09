@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Repository
@@ -54,4 +55,6 @@ public interface VendaRepository extends JpaRepository<Venda, Long>, JpaSpecific
   boolean existsByVeiculoModeloIdAndStatus(Long modeloId, StatusVendaEnum status);
 
   long countByVeiculoIdAndEmpresaId(Long veiculoId, Long empresaId);
+
+  long countByEmpresaIdAndDataVendaAndStatus(Long empresaId, LocalDate dataVenda, StatusVendaEnum status);
 }

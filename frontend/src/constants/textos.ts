@@ -58,6 +58,7 @@ export const STORAGE_KEYS = {
   ESTADO_TELA_FORMAS_PAGAMENTO: 'formas_pagamento_estado_tela',
   PAGINACAO_VENDAS: 'vendas_pagination',
   PAGINACAO_VENDAS_VEICULO: 'veiculo_vendas_pagination',
+  PAGINACAO_DASHBOARD_ESTOQUE: 'dashboard_estoque_hoje_pagination',
   ESTADO_TELA_VENDAS: 'vendas_estado_tela',
   CACHE_UFS: 'erp_cache_ufs',
   CACHE_CIDADES_PREFIXO: 'erp_cache_cidades_',

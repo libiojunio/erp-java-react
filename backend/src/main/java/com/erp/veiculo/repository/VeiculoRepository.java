@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Repository
@@ -31,6 +32,9 @@ public interface VeiculoRepository extends JpaRepository<Veiculo, Long>, JpaSpec
   boolean existsByEmpresaIdAndPlacaAndIdNot(Long empresaId, String placa, Long id);
 
   boolean existsByEmpresaId(Long empresaId);
+
+  long countByEmpresaIdAndCriadoEmGreaterThanEqualAndCriadoEmLessThan(
+      Long empresaId, LocalDateTime inicio, LocalDateTime fim);
 
   @Query("SELECT CASE WHEN COUNT(vc) > 0 THEN true ELSE false END FROM VeiculoCliente vc WHERE vc.cliente.id = :clienteId")
   boolean existsByClienteId(@Param("clienteId") Long clienteId);

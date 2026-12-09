@@ -9,6 +9,7 @@ import { LABEL_SITUACAO, TEXTO_PADRAO_VAZIO } from '../../constants/textos';
 export interface CriarColunaIdOpcoes {
   rotaVisualizacao: (id: number | string) => string;
   tooltip?: string;
+  novaAba?: boolean;
   flex?: number;
   minWidth?: number;
 }
@@ -16,6 +17,7 @@ export interface CriarColunaIdOpcoes {
 export function criarColunaId<T extends GridValidRowModel>({
   rotaVisualizacao,
   tooltip = 'Clique para visualizar detalhes do registro',
+  novaAba = false,
   flex = 0.45,
   minWidth = 56,
 }: CriarColunaIdOpcoes): GridColDef<T> {
@@ -30,6 +32,7 @@ export function criarColunaId<T extends GridValidRowModel>({
       <IdChip
         id={params.value}
         to={rotaVisualizacao(params.row.id)}
+        novaAba={novaAba}
         tooltip={tooltip}
       />
     ),
