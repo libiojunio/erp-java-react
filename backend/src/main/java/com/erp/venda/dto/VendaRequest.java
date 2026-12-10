@@ -13,7 +13,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -29,7 +29,7 @@ public class VendaRequest {
   private Long clienteId;
 
   @NotNull(message = "Data da venda é obrigatória.")
-  private LocalDate dataVenda;
+  private LocalDateTime dataVenda;
 
   @NotNull(message = "Forma de pagamento é obrigatória.")
   private Long formaPagamentoId;

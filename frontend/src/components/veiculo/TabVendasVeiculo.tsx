@@ -9,7 +9,7 @@ import { criarColunaTexto } from '../table/colunasTabela';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { StatusVendaEnum } from '../../enums/StatusVendaEnum';
 import { VendaListagemItem } from '../../types/venda';
-import { formatarDataBr, formatarMoeda } from '../../utils/formatadores';
+import { formatarDataHoraBr, formatarMoeda } from '../../utils/formatadores';
 
 interface TabVendasVeiculoProps {
   veiculoId: number | string;
@@ -34,7 +34,7 @@ export const TabVendasVeiculo: React.FC<TabVendasVeiculoProps> = ({
       align: 'center',
       headerAlign: 'center',
       renderCell: (params) => {
-        const dataFmt = formatarDataBr(params.row.dataVenda);
+        const dataFmt = formatarDataHoraBr(params.row.dataVenda);
         const tooltip = `Clique para abrir a venda #${params.row.id} – ${params.row.clienteNome || ''} – ${dataFmt}`;
         return (
           <IdChip
@@ -54,11 +54,11 @@ export const TabVendasVeiculo: React.FC<TabVendasVeiculoProps> = ({
     }),
     criarColunaTexto<VendaListagemItem>({
       field: 'dataVenda',
-      headerName: 'Data da Venda',
-      flex: 0.9,
-      minWidth: 100,
+      headerName: 'Data / Hora',
+      flex: 1.05,
+      minWidth: 120,
       align: 'center',
-      valueGetter: (_, row) => formatarDataBr(row.dataVenda),
+      valueGetter: (_, row) => formatarDataHoraBr(row.dataVenda),
     }),
     criarColunaTexto<VendaListagemItem>({
       field: 'pagamentoParcelamentoResumo',

@@ -29,7 +29,7 @@ import {
   STORAGE_KEYS,
 } from '../constants/textos';
 import {
-  formatarDataBr,
+  formatarDataHoraBr,
   formatarEmpresaComCnpj,
   formatarMoeda,
 } from '../utils/formatadores';
@@ -151,11 +151,11 @@ export const VendasPage: React.FC<VendasPageProps> = ({
     }),
     criarColunaTexto<VendaListagemItem>({
       field: 'dataVenda',
-      headerName: 'Data',
-      flex: 0.75,
-      minWidth: 85,
+      headerName: 'Data / Hora',
+      flex: 0.95,
+      minWidth: 115,
       align: 'center',
-      valueGetter: (_, row) => formatarDataBr(row.dataVenda),
+      valueGetter: (_, row) => formatarDataHoraBr(row.dataVenda),
     }),
     criarColunaTexto<VendaListagemItem>({
       field: 'veiculoDescricao',

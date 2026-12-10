@@ -116,3 +116,26 @@ export function obterDataAtualIso(): string {
   const dia = String(hoje.getDate()).padStart(2, '0');
   return `${ano}-${mes}-${dia}`;
 }
+
+export function obterDataHoraAtualIso(): string {
+  const agora = new Date();
+  const ano = agora.getFullYear();
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+  const hora = String(agora.getHours()).padStart(2, '0');
+  const minuto = String(agora.getMinutes()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}T${hora}:${minuto}`;
+}
+
+export function normalizarDataHoraIso(valor?: string | null): string {
+  if (!valor || !valor.trim()) {
+    return '';
+  }
+  const match = valor.trim().match(/^(\d{4})[-/](\d{2})[-/](\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!match) {
+    return valor;
+  }
+  const hh = match[4] || '00';
+  const mm = match[5] || '00';
+  return `${match[1]}-${match[2]}-${match[3]}T${hh}:${mm}`;
+}

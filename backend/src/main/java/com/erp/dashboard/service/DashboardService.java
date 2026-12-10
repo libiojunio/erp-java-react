@@ -52,8 +52,8 @@ public class DashboardService {
     long veiculosHoje = veiculoRepository.countByEmpresaIdAndCriadoEmGreaterThanEqualAndCriadoEmLessThan(
         empresaId, inicioDia, fimDia
     );
-    long vendasHoje = vendaRepository.countByEmpresaIdAndDataVendaAndStatus(
-        empresaId, dia, StatusVendaEnum.FINALIZADA
+    long vendasHoje = vendaRepository.countByEmpresaIdAndDataVendaGreaterThanEqualAndDataVendaLessThanAndStatus(
+        empresaId, inicioDia, fimDia, StatusVendaEnum.FINALIZADA
     );
 
     List<PecaMovimentacao> movimentacoes = pecaMovimentacaoRepository.findMovimentacoesDoDia(

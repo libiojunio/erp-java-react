@@ -41,7 +41,8 @@ import { formatarDocumento } from '../utils/documentos';
 import {
   clonarObjeto,
   formatarMoeda,
-  obterDataAtualIso,
+  normalizarDataHoraIso,
+  obterDataHoraAtualIso,
   obterMensagemErroApi,
 } from '../utils/formatadores';
 import { LIMITES_CAMPOS } from '../utils/mascaras';
@@ -50,7 +51,7 @@ function criarFormVazio(): VendaForm {
   return {
     veiculoId: '',
     clienteId: '',
-    dataVenda: obterDataAtualIso(),
+    dataVenda: obterDataHoraAtualIso(),
     formaPagamentoId: '',
     quantidadeParcelas: '1',
     valorDesconto: '0',
@@ -210,7 +211,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
       const carregado: VendaForm = {
         veiculoId: vendaCarregada.veiculoId ? String(vendaCarregada.veiculoId) : '',
         clienteId: vendaCarregada.clienteId ? String(vendaCarregada.clienteId) : '',
-        dataVenda: vendaCarregada.dataVenda ? vendaCarregada.dataVenda.substring(0, 10) : obterDataAtualIso(),
+        dataVenda: normalizarDataHoraIso(vendaCarregada.dataVenda) || obterDataHoraAtualIso(),
         formaPagamentoId: vendaCarregada.formaPagamentoId ? String(vendaCarregada.formaPagamentoId) : '',
         quantidadeParcelas: vendaCarregada.quantidadeParcelas ? String(vendaCarregada.quantidadeParcelas) : '1',
         valorDesconto: vendaCarregada.valorDesconto !== undefined && vendaCarregada.valorDesconto !== null
@@ -734,6 +735,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
             <Grid size={{ xs: 12, sm: 6 }}>
               <CampoData
                 required
+                habilitarHora
                 visualizando={isVisualizacao || !ehOrcamento}
                 size="small"
                 label="Data da Venda"

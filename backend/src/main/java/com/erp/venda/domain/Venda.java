@@ -9,7 +9,7 @@ import lombok.*;
 import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,7 +42,7 @@ public class Venda extends AuditableEntity {
   private FormaPagamento formaPagamento;
 
   @Column(name = "data_venda", nullable = false)
-  private LocalDate dataVenda;
+  private LocalDateTime dataVenda;
 
   @Column(name = "quantidade_parcelas", nullable = false, columnDefinition = "NUMBER(3)")
   @Builder.Default

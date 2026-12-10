@@ -34,7 +34,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -125,7 +125,7 @@ class VendaServiceTest {
         .veiculoId(50L)
         .clienteId(20L)
         .formaPagamentoId(1L)
-        .dataVenda(LocalDate.now())
+        .dataVenda(LocalDateTime.now())
         .itens(List.of(VendaItemRequest.builder()
             .pecaId(100L)
             .quantidade(new BigDecimal("2"))
@@ -146,7 +146,7 @@ class VendaServiceTest {
         .veiculoId(50L)
         .clienteId(10L)
         .formaPagamentoId(1L)
-        .dataVenda(LocalDate.now())
+        .dataVenda(LocalDateTime.now())
         .valorDesconto(new BigDecimal("10.00"))
         .finalizar(true)
         .itens(List.of(VendaItemRequest.builder()
@@ -205,7 +205,7 @@ class VendaServiceTest {
         .veiculo(veiculo)
         .cliente(clienteVinculado)
         .formaPagamento(formaPagamento)
-        .dataVenda(LocalDate.now())
+        .dataVenda(LocalDateTime.now())
         .status(StatusVendaEnum.FINALIZADA)
         .itens(List.of(VendaItem.builder()
             .id(1L)
@@ -242,7 +242,7 @@ class VendaServiceTest {
         .clienteId(10L)
         .formaPagamentoId(2L)
         .quantidadeParcelas(15)
-        .dataVenda(LocalDate.now())
+        .dataVenda(LocalDateTime.now())
         .itens(List.of(VendaItemRequest.builder()
             .pecaId(100L)
             .quantidade(new BigDecimal("1"))

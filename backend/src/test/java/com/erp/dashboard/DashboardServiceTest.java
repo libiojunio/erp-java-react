@@ -69,7 +69,8 @@ class DashboardServiceTest {
         .thenReturn(3L);
     when(veiculoRepository.countByEmpresaIdAndCriadoEmGreaterThanEqualAndCriadoEmLessThan(1L, inicio, fim))
         .thenReturn(2L);
-    when(vendaRepository.countByEmpresaIdAndDataVendaAndStatus(1L, dia, StatusVendaEnum.FINALIZADA))
+    when(vendaRepository.countByEmpresaIdAndDataVendaGreaterThanEqualAndDataVendaLessThanAndStatus(
+        1L, inicio, fim, StatusVendaEnum.FINALIZADA))
         .thenReturn(4L);
 
     UnidadeMedida un = UnidadeMedida.builder().id(1L).nome("UN").build();

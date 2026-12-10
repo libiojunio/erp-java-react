@@ -10,7 +10,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +30,7 @@ public class VendaResponse {
   private String clienteNome;
   private String clienteTipoPessoa;
   private String clienteDocumento;
-  private LocalDate dataVenda;
+  private LocalDateTime dataVenda;
   private Long formaPagamentoId;
   private String formaPagamentoNome;
   private Boolean formaPagamentoPermiteParcelamento;

@@ -50,11 +50,11 @@ public final class VendaSpecification {
       }
 
       if (filtro.getDataInicio() != null) {
-        predicates.add(cb.greaterThanOrEqualTo(root.get("dataVenda"), filtro.getDataInicio()));
+        predicates.add(cb.greaterThanOrEqualTo(root.get("dataVenda"), filtro.getDataInicio().atStartOfDay()));
       }
 
       if (filtro.getDataFim() != null) {
-        predicates.add(cb.lessThanOrEqualTo(root.get("dataVenda"), filtro.getDataFim()));
+        predicates.add(cb.lessThan(root.get("dataVenda"), filtro.getDataFim().plusDays(1).atStartOfDay()));
       }
 
       return cb.and(predicates.toArray(new Predicate[0]));

@@ -360,7 +360,7 @@ export const CampoData: React.FC<CampoDataProps> = ({
     }
   };
 
-  const handleSelecionarDia = (dataSelecionada: Date) => {
+  const handleSelecionarDia = (dataSelecionada: Date, usarHoraDaData = false) => {
     const pad = (n: number) => String(n).padStart(2, '0');
     const dia = pad(dataSelecionada.getDate());
     const mes = pad(dataSelecionada.getMonth() + 1);
@@ -369,8 +369,18 @@ export const CampoData: React.FC<CampoDataProps> = ({
     let horaParteBr = '';
     let horaParteIso = '';
     if (habilitarHora) {
-      const matchHora = textoDigitado.match(/\s(\d{2}:\d{2})$/);
-      const horaStr = matchHora ? matchHora[1] : '00:00';
+      let horaStr: string;
+      if (usarHoraDaData) {
+        horaStr = `${pad(dataSelecionada.getHours())}:${pad(dataSelecionada.getMinutes())}`;
+      } else {
+        const matchHora = textoDigitado.match(/\s(\d{2}):(\d{2})$/);
+        if (matchHora) {
+          horaStr = `${matchHora[1]}:${matchHora[2]}`;
+        } else {
+          const agora = new Date();
+          horaStr = `${pad(agora.getHours())}:${pad(agora.getMinutes())}`;
+        }
+      }
       horaParteBr = ` ${horaStr}`;
       horaParteIso = `T${horaStr}`;
     }
@@ -386,9 +396,29 @@ export const CampoData: React.FC<CampoDataProps> = ({
     if (onChange) {
       onChange(novoIso);
     }
-    setPainelAberto(false);
-    setModoVisao('dias');
-    inputRef.current?.focus();
+    if (!habilitarHora || usarHoraDaData) {
+      setPainelAberto(false);
+      setModoVisao('dias');
+      inputRef.current?.focus();
+    }
+  };
+
+  const handleAlterarHoraMinuto = (novaHora: string, novoMinuto: string) => {
+    const baseData = dataSelecionadaAtual || new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const dia = pad(baseData.getDate());
+    const mes = pad(baseData.getMonth() + 1);
+    const ano = baseData.getFullYear();
+
+    const novoTexto = `${dia}/${mes}/${ano} ${novaHora}:${novoMinuto}`;
+    const novoIso = `${ano}-${mes}-${dia}T${novaHora}:${novoMinuto}`;
+
+    setTextoDigitado(novoTexto);
+    notificarErro(null);
+    ultimoIsoRef.current = novoIso;
+    if (onChange) {
+      onChange(novoIso);
+    }
   };
 
   const handleLimpar = () => {
@@ -404,7 +434,7 @@ export const CampoData: React.FC<CampoDataProps> = ({
   };
 
   const handleHoje = () => {
-    handleSelecionarDia(new Date());
+    handleSelecionarDia(new Date(), true);
   };
 
   const handleAbrirPainelSemTirarFoco = () => {
@@ -481,6 +511,18 @@ export const CampoData: React.FC<CampoDataProps> = ({
     }
     return parseIsoParaDate(valor);
   }, [textoDigitado, habilitarHora, valor]);
+
+  const horaAtualTexto = useMemo(() => {
+    const matchHora = textoDigitado.match(/\s(\d{2}):(\d{2})$/);
+    if (matchHora) {
+      return { hora: matchHora[1], minuto: matchHora[2] };
+    }
+    const matchValor = (valor || '').match(/[T ](\d{2}):(\d{2})/);
+    if (matchValor) {
+      return { hora: matchValor[1], minuto: matchValor[2] };
+    }
+    return { hora: '00', minuto: '00' };
+  }, [textoDigitado, valor]);
 
   const celulas = useMemo(
     () => montarGradeMes(anoVisualizado, mesVisualizado),
@@ -740,6 +782,83 @@ export const CampoData: React.FC<CampoDataProps> = ({
             </Box>
           )}
 
+          {habilitarHora && (
+            <>
+              <Divider sx={{ my: 1 }} />
+              <Box
+                onMouseDown={(e) => e.stopPropagation()}
+                sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
+              >
+                <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>
+                  Horário:
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <Box
+                    component="select"
+                    aria-label="Hora"
+                    value={horaAtualTexto.hora}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                      handleAlterarHoraMinuto(e.target.value, horaAtualTexto.minuto)
+                    }
+                    sx={{
+                      px: 1,
+                      py: 0.5,
+                      borderRadius: 1,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      bgcolor: 'background.paper',
+                      color: 'text.primary',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {Array.from({ length: 24 }, (_, idx) => {
+                      const val = String(idx).padStart(2, '0');
+                      return (
+                        <option key={val} value={val}>
+                          {val}
+                        </option>
+                      );
+                    })}
+                  </Box>
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                    :
+                  </Typography>
+                  <Box
+                    component="select"
+                    aria-label="Minutos"
+                    value={horaAtualTexto.minuto}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                      handleAlterarHoraMinuto(horaAtualTexto.hora, e.target.value)
+                    }
+                    sx={{
+                      px: 1,
+                      py: 0.5,
+                      borderRadius: 1,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      bgcolor: 'background.paper',
+                      color: 'text.primary',
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {Array.from({ length: 60 }, (_, idx) => {
+                      const val = String(idx).padStart(2, '0');
+                      return (
+                        <option key={val} value={val}>
+                          {val}
+                        </option>
+                      );
+                    })}
+                  </Box>
+                </Box>
+              </Box>
+            </>
+          )}
+
           <Divider sx={{ my: 1 }} />
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -747,7 +866,7 @@ export const CampoData: React.FC<CampoDataProps> = ({
               Limpar
             </Button>
             <Button size="small" onClick={handleHoje}>
-              Hoje
+              {habilitarHora ? 'Agora' : 'Hoje'}
             </Button>
           </Box>
         </Paper>
