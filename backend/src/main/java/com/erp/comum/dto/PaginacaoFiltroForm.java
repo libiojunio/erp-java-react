@@ -56,4 +56,16 @@ public class PaginacaoFiltroForm {
 
     return PageRequest.of(p, s, Sort.by(direction, prop));
   }
+
+  public Pageable toPageable(Pageable fallback) {
+    if (page != null || size != null || sortProperty != null || sortDirection != null) {
+      int defaultPage = fallback != null ? fallback.getPageNumber() : 0;
+      int defaultSize = fallback != null ? fallback.getPageSize() : 10;
+      return toPageable(defaultPage, defaultSize, "id", "DESC");
+    }
+    if (fallback != null) {
+      return fallback;
+    }
+    return toPageable(0, 10, "id", "DESC");
+  }
 }
