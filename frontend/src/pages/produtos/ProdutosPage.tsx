@@ -7,7 +7,7 @@ import { GridColDef } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { PecaItem, PecaDadosIniciais } from '../../types/peca';
+import { ProdutoItem, ProdutoDadosIniciais } from '../../types/produto';
 import { AppDataTable } from '../../components/table/AppDataTable';
 import {
   criarColunaId,
@@ -37,29 +37,29 @@ import {
 import { useEstadoPesquisaTela } from '../../hooks/useEstadoPesquisaTela';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
-interface PecasPageProps {
+interface ProdutosPageProps {
   iniciarPesquisando?: boolean;
 }
 
-interface PecaFiltrosState {
+interface ProdutoFiltrosState {
   codigo: string;
   nome: string;
-  tipoPecaId: string;
-  marcaPecaId: string;
+  tipoProdutoId: string;
+  marcaProdutoId: string;
   situacoes: string[];
   apenasEstoqueBaixo: boolean;
 }
 
-const filtrosVazios: PecaFiltrosState = {
+const filtrosVazios: ProdutoFiltrosState = {
   codigo: '',
   nome: '',
-  tipoPecaId: '',
-  marcaPecaId: '',
+  tipoProdutoId: '',
+  marcaProdutoId: '',
   situacoes: [],
   apenasEstoqueBaixo: false,
 };
 
-function montarParametrosPesquisa(filtros: PecaFiltrosState): Record<string, any> {
+function montarParametrosPesquisa(filtros: ProdutoFiltrosState): Record<string, any> {
   const params: Record<string, any> = {};
 
   if (filtros.codigo.trim()) {
@@ -68,11 +68,11 @@ function montarParametrosPesquisa(filtros: PecaFiltrosState): Record<string, any
   if (filtros.nome.trim()) {
     params.nome = filtros.nome.trim();
   }
-  if (filtros.tipoPecaId) {
-    params.tipoPecaId = filtros.tipoPecaId;
+  if (filtros.tipoProdutoId) {
+    params.tipoProdutoId = filtros.tipoProdutoId;
   }
-  if (filtros.marcaPecaId) {
-    params.marcaPecaId = filtros.marcaPecaId;
+  if (filtros.marcaProdutoId) {
+    params.marcaProdutoId = filtros.marcaProdutoId;
   }
   if (filtros.situacoes.length > 0) {
     params.situacoes = filtros.situacoes;
@@ -84,7 +84,7 @@ function montarParametrosPesquisa(filtros: PecaFiltrosState): Record<string, any
   return params;
 }
 
-export const ProdutosPage: React.FC<PecasPageProps> = ({
+export const ProdutosPage: React.FC<ProdutosPageProps> = ({
   iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
@@ -94,9 +94,9 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
     estado,
     setEstado,
     resetTabelaChave,
-  } = useEstadoPesquisaTela<PecaFiltrosState>({
-    storageKey: STORAGE_KEYS.ESTADO_TELA_PECAS,
-    paginationStorageKey: STORAGE_KEYS.PAGINACAO_PECAS,
+  } = useEstadoPesquisaTela<ProdutoFiltrosState>({
+    storageKey: STORAGE_KEYS.ESTADO_TELA_PRODUTOS,
+    paginationStorageKey: STORAGE_KEYS.PAGINACAO_PRODUTOS,
     filtrosVazios,
   });
 
@@ -108,7 +108,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
     pesquisaAtiva,
   } = estado;
 
-  const setFiltrosForm = (novoForm: PecaFiltrosState) => {
+  const setFiltrosForm = (novoForm: ProdutoFiltrosState) => {
     setEstado((prev) => ({
       ...prev,
       filtrosForm: novoForm,
@@ -122,10 +122,10 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
     }));
   };
 
-  const { data: dadosIniciais } = useQuery<PecaDadosIniciais>({
-    queryKey: ['pecas-dados-iniciais'],
+  const { data: dadosIniciais } = useQuery<ProdutoDadosIniciais>({
+    queryKey: ['produtos-dados-iniciais'],
     queryFn: async () => {
-      const res = await api.get('/pecas/dadosIniciais');
+      const res = await api.get('/produtos/dadosIniciais');
       return res.data?.dados;
     },
   });
@@ -154,33 +154,33 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
     }));
   };
 
-  const columns: GridColDef<PecaItem>[] = [
-    criarColunaId<PecaItem>({
-      rotaVisualizacao: (pecaId) => `/produtos/visualizar/${pecaId}`,
+  const columns: GridColDef<ProdutoItem>[] = [
+    criarColunaId<ProdutoItem>({
+      rotaVisualizacao: (produtoId) => `/produtos/visualizar/${produtoId}`,
       tooltip: 'Clique para visualizar o produto e histórico de estoque',
       flex: 0.45,
       minWidth: 55,
     }),
-    criarColunaTexto<PecaItem>({
+    criarColunaTexto<ProdutoItem>({
       field: 'codigo',
       headerName: 'Código',
       flex: 0.8,
       minWidth: 80,
     }),
-    criarColunaTexto<PecaItem>({
+    criarColunaTexto<ProdutoItem>({
       field: 'nome',
       headerName: 'Produto',
       flex: 1.8,
       minWidth: 140,
     }),
-    criarColunaTexto<PecaItem>({
-      field: 'tipoPecaNome',
+    criarColunaTexto<ProdutoItem>({
+      field: 'tipoProdutoNome',
       headerName: 'Tipo',
       flex: 0.95,
       minWidth: 95,
     }),
-    criarColunaTexto<PecaItem>({
-      field: 'marcaPecaNome',
+    criarColunaTexto<ProdutoItem>({
+      field: 'marcaProdutoNome',
       headerName: 'Marca',
       flex: 0.9,
       minWidth: 90,
@@ -206,7 +206,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
         );
       },
     },
-    criarColunaTexto<PecaItem>({
+    criarColunaTexto<ProdutoItem>({
       field: 'ultimoCusto',
       headerName: 'Preço de Custo',
       flex: 0.9,
@@ -214,7 +214,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
       align: 'right',
       valueGetter: (_, row) => formatarMoeda(row.ultimoCusto),
     }),
-    criarColunaTexto<PecaItem>({
+    criarColunaTexto<ProdutoItem>({
       field: 'precoVenda',
       headerName: 'Preço de Venda',
       flex: 0.9,
@@ -222,7 +222,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
       align: 'right',
       valueGetter: (_, row) => formatarMoeda(row.precoVenda),
     }),
-    criarColunaSituacao<PecaItem>(),
+    criarColunaSituacao<ProdutoItem>(),
   ];
 
   if (!empresaAtiva) {
@@ -278,7 +278,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
               size="small"
               label="Nome do Produto"
               valor={filtrosForm.nome}
-              maxLength={LIMITES_CAMPOS.NOME_PECA}
+              maxLength={LIMITES_CAMPOS.NOME_PRODUTO}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, nome: val })}
             />
           </Grid>
@@ -287,7 +287,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
               size="small"
               label="Código / SKU"
               valor={filtrosForm.codigo}
-              maxLength={LIMITES_CAMPOS.CODIGO_PECA}
+              maxLength={LIMITES_CAMPOS.CODIGO_PRODUTO}
               onChange={(val) => setFiltrosForm({ ...filtrosForm, codigo: val })}
             />
           </Grid>
@@ -295,24 +295,24 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
             <CampoSelect
               size="small"
               label="Tipo de Produto"
-              valor={filtrosForm.tipoPecaId}
-              opcoes={dadosIniciais?.tiposPeca || []}
+              valor={filtrosForm.tipoProdutoId}
+              opcoes={dadosIniciais?.tiposProduto || []}
               rotaPesquisa="/tipos-produto"
               textoLinkPesquisa="Abrir tela de tipos de produto"
               tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de produto"
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, tipoPecaId: val })}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, tipoProdutoId: val })}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 3 }}>
             <CampoSelect
               size="small"
               label="Marca do Produto"
-              valor={filtrosForm.marcaPecaId}
-              opcoes={dadosIniciais?.marcasPeca || []}
+              valor={filtrosForm.marcaProdutoId}
+              opcoes={dadosIniciais?.marcasProduto || []}
               rotaPesquisa="/marcas-produto"
               textoLinkPesquisa="Abrir tela de marcas de produto"
               tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de marcas de produto"
-              onChange={(val) => setFiltrosForm({ ...filtrosForm, marcaPecaId: val })}
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, marcaProdutoId: val })}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
@@ -340,8 +340,8 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
 
       <AppDataTable
         key={resetTabelaChave}
-        fetchUrl="/pecas"
-        storageKey={STORAGE_KEYS.PAGINACAO_PECAS}
+        fetchUrl="/produtos"
+        storageKey={STORAGE_KEYS.PAGINACAO_PRODUTOS}
         columns={columns}
         searchValue={filtroTermoLocal}
         onSearchChange={handleFiltroTermoLocalChange}

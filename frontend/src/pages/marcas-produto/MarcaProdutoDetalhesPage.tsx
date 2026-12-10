@@ -8,10 +8,10 @@ export const MarcaProdutoDetalhesPage: React.FC = () => {
       nomeEntidade="Marca de Produto"
       artigoDefinido="a"
       rotaBase="/marcas-produto"
-      endpointBase="/marcas-peca"
-      queryKeyBase="marca-peca"
+      endpointBase="/marcas-produto"
+      queryKeyBase="marca-produto"
       labelCampoNome="Nome da Marca de Produto"
-      maxLengthNome={LIMITES_CAMPOS.MARCA_PECA}
+      maxLengthNome={LIMITES_CAMPOS.MARCA_PRODUTO}
     />
   );
 };

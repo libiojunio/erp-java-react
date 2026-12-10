@@ -19,7 +19,7 @@ import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 export interface DialogAdicionarEstoqueProps {
   open: boolean;
-  pecaId?: string;
+  produtoId?: string;
   nomeProduto: string;
   unidadeNomeAtual: string;
   ultimoCusto: number;
@@ -30,7 +30,7 @@ export interface DialogAdicionarEstoqueProps {
 
 export const DialogAdicionarEstoque: React.FC<DialogAdicionarEstoqueProps> = ({
   open,
-  pecaId,
+  produtoId,
   nomeProduto,
   unidadeNomeAtual,
   ultimoCusto,
@@ -68,12 +68,12 @@ export const DialogAdicionarEstoque: React.FC<DialogAdicionarEstoqueProps> = ({
       if (novoPrecoVendaEntrada.trim() !== '') {
         payload.novoPrecoVenda = Number(novoPrecoVendaEntrada);
       }
-      const res = await api.post(`/pecas/${pecaId}/estoque`, payload);
+      const res = await api.post(`/produtos/${produtoId}/estoque`, payload);
       return res.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['peca', pecaId] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      queryClient.invalidateQueries({ queryKey: ['produto', produtoId] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
       onSuccess(data.mensagem || 'Estoque adicionado com sucesso!');
     },
     onError: (err: any) => {

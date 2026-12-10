@@ -1,7 +1,7 @@
 package com.erp.venda.dto;
 
 import com.erp.comum.domain.enums.EnumPersistivelUtils;
-import com.erp.peca.domain.Peca;
+import com.erp.produto.domain.Produto;
 import com.erp.venda.domain.Venda;
 import com.erp.venda.domain.VendaItem;
 import lombok.AllArgsConstructor;
@@ -55,10 +55,10 @@ public class VendaResponse {
   @AllArgsConstructor
   public static class VendaItemResponse {
     private Long id;
-    private Long pecaId;
-    private String pecaCodigo;
-    private String pecaNome;
-    private String tipoPecaNome;
+    private Long produtoId;
+    private String produtoCodigo;
+    private String produtoNome;
+    private String tipoProdutoNome;
     private String unidadeMedidaNome;
     private BigDecimal estoqueAtual;
     private BigDecimal quantidade;
@@ -67,13 +67,13 @@ public class VendaResponse {
     private BigDecimal valorSubtotal;
 
     public static VendaItemResponse fromEntity(VendaItem item) {
-      Peca p = item.getPeca();
+      Produto p = item.getProduto();
       return VendaItemResponse.builder()
           .id(item.getId())
-          .pecaId(p != null ? p.getId() : null)
-          .pecaCodigo(p != null ? p.getCodigo() : null)
-          .pecaNome(p != null ? p.getNome() : null)
-          .tipoPecaNome(p != null && p.getTipoPeca() != null ? p.getTipoPeca().getNome() : null)
+          .produtoId(p != null ? p.getId() : null)
+          .produtoCodigo(p != null ? p.getCodigo() : null)
+          .produtoNome(p != null ? p.getNome() : null)
+          .tipoProdutoNome(p != null && p.getTipoProduto() != null ? p.getTipoProduto().getNome() : null)
           .unidadeMedidaNome(p != null && p.getUnidadeMedida() != null ? p.getUnidadeMedida().getNome() : null)
           .estoqueAtual(p != null ? p.getEstoqueAtual() : BigDecimal.ZERO)
           .quantidade(item.getQuantidade())

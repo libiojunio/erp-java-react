@@ -59,9 +59,7 @@ const MODULOS_TITULO: { prefixo: string; nome: string }[] = [
   { prefixo: '/cores', nome: 'Cores' },
   { prefixo: '/fornecedores', nome: 'Fornecedores' },
   { prefixo: '/produtos', nome: 'Produtos' },
-  { prefixo: '/pecas', nome: 'Produtos' },
   { prefixo: '/tipos-produto', nome: 'Tipos de produtos' },
-  { prefixo: '/tipos-peca', nome: 'Tipos de produtos' },
   { prefixo: '/marcas-produto', nome: 'Marcas de produtos' },
   { prefixo: '/unidades-medida', nome: 'Unidades de medida' },
   { prefixo: '/motivos-baixa-estoque', nome: 'Motivos de baixa' },
@@ -171,20 +169,10 @@ export const App: React.FC = () => {
         <Route path="produtos/visualizar/:id" element={<ProdutoDetalhesPage />} />
         <Route path="produtos/editar/:id" element={<ProdutoDetalhesPage />} />
 
-        <Route path="pecas" element={<Navigate to="/produtos" replace />} />
-        <Route path="pecas/novo" element={<Navigate to="/produtos/novo" replace />} />
-        <Route path="pecas/visualizar/:id" element={<ProdutoDetalhesPage />} />
-        <Route path="pecas/editar/:id" element={<ProdutoDetalhesPage />} />
-
         <Route path="tipos-produto" element={<TiposProdutoPage />} />
         <Route path="tipos-produto/novo" element={<TipoProdutoDetalhesPage />} />
         <Route path="tipos-produto/visualizar/:id" element={<TipoProdutoDetalhesPage />} />
         <Route path="tipos-produto/editar/:id" element={<TipoProdutoDetalhesPage />} />
-
-        <Route path="tipos-peca" element={<Navigate to="/tipos-produto" replace />} />
-        <Route path="tipos-peca/novo" element={<Navigate to="/tipos-produto/novo" replace />} />
-        <Route path="tipos-peca/visualizar/:id" element={<TipoProdutoDetalhesPage />} />
-        <Route path="tipos-peca/editar/:id" element={<TipoProdutoDetalhesPage />} />
 
         <Route path="marcas-produto" element={<MarcasProdutoPage />} />
         <Route path="marcas-produto/novo" element={<MarcaProdutoDetalhesPage />} />

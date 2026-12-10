@@ -22,7 +22,7 @@ import { CampoMonetario } from '../../components/form/CampoMonetario';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { Alerta } from '../../components/common/Alerta';
 import { Render } from '../../components/common/Render';
-import { PecaItem } from '../../types/peca';
+import { ProdutoItem } from '../../types/produto';
 import { VendaItemDto } from '../../types/venda';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 import { formatarMoeda, formatarQuantidade } from '../../utils/formatadores';
@@ -37,8 +37,8 @@ export interface CardItensVendaProps {
 }
 
 /**
- * Card independente para gerenciamento dos produtos/peças de uma venda,
- * com busca remota de peças, adição, edição inline de quantidade/valor, exclusão e totais.
+ * Card independente para gerenciamento dos produtos/produtos de uma venda,
+ * com busca remota de produtos, adição, edição inline de quantidade/valor, exclusão e totais.
  */
 export const CardItensVenda: React.FC<CardItensVendaProps> = ({
   visualizando = false,
@@ -48,8 +48,8 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
   onChangeDesconto,
   disabled = false,
 }) => {
-  const [pecaId, setPecaId] = useState<string>('');
-  const [pecaObjeto, setPecaObjeto] = useState<PecaItem | null>(null);
+  const [produtoId, setProdutoId] = useState<string>('');
+  const [produtoObjeto, setProdutoObjeto] = useState<ProdutoItem | null>(null);
   const [quantidade, setQuantidade] = useState<string>('1');
   const [valorUnitario, setValorUnitario] = useState<string>('');
   const [erroItem, setErroItem] = useState<string | null>(null);
@@ -58,20 +58,20 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
   const [editQtd, setEditQtd] = useState<string>('');
   const [editValorUnitario, setEditValorUnitario] = useState<string>('');
 
-  const handleSelecionarPeca = (peca: PecaItem | null) => {
+  const handleSelecionarProduto = (produto: ProdutoItem | null) => {
     setErroItem(null);
-    setPecaObjeto(peca);
-    if (peca) {
-      setValorUnitario(Number(peca.precoVenda || 0).toFixed(2));
+    setProdutoObjeto(produto);
+    if (produto) {
+      setValorUnitario(Number(produto.precoVenda || 0).toFixed(2));
     } else {
       setValorUnitario('');
     }
   };
 
-  const calcularDisponivelParaPeca = (pecaRefId: number, estoqueTotal?: number, ignorarIndex?: number): number => {
+  const calcularDisponivelParaProduto = (produtoRefId: number, estoqueTotal?: number, ignorarIndex?: number): number => {
     const estoque = Number(estoqueTotal ?? 0);
     const jaNaVenda = itens.reduce((acc, item, idx) => {
-      if (item.pecaId === pecaRefId && idx !== ignorarIndex) {
+      if (item.produtoId === produtoRefId && idx !== ignorarIndex) {
         return acc + Number(item.quantidade || 0);
       }
       return acc;
@@ -80,7 +80,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
   };
 
   const handleAdicionar = () => {
-    if (!pecaObjeto) {
+    if (!produtoObjeto) {
       return;
     }
 
@@ -96,17 +96,17 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
       return;
     }
 
-    const disponivel = calcularDisponivelParaPeca(pecaObjeto.id, pecaObjeto.estoqueAtual);
+    const disponivel = calcularDisponivelParaProduto(produtoObjeto.id, produtoObjeto.estoqueAtual);
     if (qtdNum > disponivel) {
       setErroItem(
-        `Estoque insuficiente para "${pecaObjeto.nome}". Disponível restante: ${formatarQuantidade(disponivel)} ${pecaObjeto.unidadeMedidaNome || ''}.`,
+        `Estoque insuficiente para "${produtoObjeto.nome}". Disponível restante: ${formatarQuantidade(disponivel)} ${produtoObjeto.unidadeMedidaNome || ''}.`,
       );
       return;
     }
 
     const precoArredondado = Number(valNum.toFixed(2));
     const idxExistente = itens.findIndex(
-      (i) => i.pecaId === pecaObjeto.id && Number(i.valorUnitario) === precoArredondado,
+      (i) => i.produtoId === produtoObjeto.id && Number(i.valorUnitario) === precoArredondado,
     );
 
     const novosItens = [...itens];
@@ -119,12 +119,12 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
       };
     } else {
       novosItens.push({
-        pecaId: pecaObjeto.id,
-        pecaCodigo: pecaObjeto.codigo,
-        pecaNome: pecaObjeto.nome,
-        tipoPecaNome: pecaObjeto.tipoPecaNome,
-        unidadeMedidaNome: pecaObjeto.unidadeMedidaNome,
-        estoqueAtual: pecaObjeto.estoqueAtual,
+        produtoId: produtoObjeto.id,
+        produtoCodigo: produtoObjeto.codigo,
+        produtoNome: produtoObjeto.nome,
+        tipoProdutoNome: produtoObjeto.tipoProdutoNome,
+        unidadeMedidaNome: produtoObjeto.unidadeMedidaNome,
+        estoqueAtual: produtoObjeto.estoqueAtual,
         quantidade: qtdNum,
         valorUnitario: precoArredondado,
         valorSubtotal: Number((qtdNum * precoArredondado).toFixed(2)),
@@ -132,8 +132,8 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
     }
 
     onChangeItens(novosItens);
-    setPecaId('');
-    setPecaObjeto(null);
+    setProdutoId('');
+    setProdutoObjeto(null);
     setQuantidade('1');
     setValorUnitario('');
     setErroItem(null);
@@ -162,10 +162,10 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
     }
 
     if (item.estoqueAtual !== undefined) {
-      const disponivel = calcularDisponivelParaPeca(item.pecaId, item.estoqueAtual, index);
+      const disponivel = calcularDisponivelParaProduto(item.produtoId, item.estoqueAtual, index);
       if (qtdNum > disponivel) {
         setErroItem(
-          `Estoque insuficiente para "${item.pecaNome}". Máximo disponível: ${formatarQuantidade(disponivel)} ${item.unidadeMedidaNome || ''}.`,
+          `Estoque insuficiente para "${item.produtoNome}". Máximo disponível: ${formatarQuantidade(disponivel)} ${item.unidadeMedidaNome || ''}.`,
         );
         return;
       }
@@ -222,7 +222,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
           if (emEdicao) {
             return (
               <Box
-                key={`${item.pecaId}-${idx}`}
+                key={`${item.produtoId}-${idx}`}
                 sx={{
                   p: 1.5,
                   border: '2px solid',
@@ -234,11 +234,11 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                 <Grid container spacing={1.5} alignItems="center">
                   <Grid size={{ xs: 12, sm: 5 }}>
                     <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                      {item.pecaNome}
+                      {item.produtoNome}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {item.pecaCodigo ? `Código: ${item.pecaCodigo} · ` : ''}
-                      {item.tipoPecaNome || 'Produto'}
+                      {item.produtoCodigo ? `Código: ${item.produtoCodigo} · ` : ''}
+                      {item.tipoProdutoNome || 'Produto'}
                     </Typography>
                   </Grid>
                   <Grid size={{ xs: 6, sm: 2.5 }}>
@@ -282,7 +282,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
 
           return (
             <Box
-              key={`${item.pecaId}-${idx}`}
+              key={`${item.produtoId}-${idx}`}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -297,9 +297,9 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
               }}
             >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, flex: 1 }}>
-                <Render podeExibir={item.tipoPecaNome}>
+                <Render podeExibir={item.tipoProdutoNome}>
                   <Chip
-                    label={item.tipoPecaNome}
+                    label={item.tipoProdutoNome}
                     size="small"
                     color="primary"
                     variant="outlined"
@@ -308,7 +308,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                 </Render>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 600 }} noWrap>
-                    {item.pecaCodigo ? `[${item.pecaCodigo}] ` : ''}{item.pecaNome}
+                    {item.produtoCodigo ? `[${item.produtoCodigo}] ` : ''}{item.produtoNome}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" display="block">
                     {formatarQuantidade(item.quantidade)} {item.unidadeMedidaNome || 'un.'} × {formatarMoeda(item.valorUnitario)}
@@ -377,18 +377,18 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
               <Grid size={{ xs: 12, sm: 5 }}>
                 <CampoProduto
                   size="small"
-                  valor={pecaId}
-                  pecaSelecionadaInicial={pecaObjeto}
+                  valor={produtoId}
+                  produtoSelecionadoInicial={produtoObjeto}
                   disabled={disabled}
-                  onChange={setPecaId}
-                  onSelecionarPeca={handleSelecionarPeca}
+                  onChange={setProdutoId}
+                  onSelecionarProduto={handleSelecionarProduto}
                 />
               </Grid>
               <Grid size={{ xs: 6, sm: 2.5 }}>
                 <CampoTexto
                   size="small"
                   type="number"
-                  label={pecaObjeto ? `Qtd (${pecaObjeto.unidadeMedidaNome || 'Un.'})` : 'Quantidade'}
+                  label={produtoObjeto ? `Qtd (${produtoObjeto.unidadeMedidaNome || 'Un.'})` : 'Quantidade'}
                   valor={quantidade}
                   disabled={disabled}
                   slotProps={{ htmlInput: { min: 0.001, step: '1' } }}
@@ -410,7 +410,7 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
                   variant="contained"
                   color="primary"
                   startIcon={<AddIcon />}
-                  disabled={disabled || !pecaObjeto}
+                  disabled={disabled || !produtoObjeto}
                   onClick={handleAdicionar}
                   sx={{ height: 40 }}
                 >
@@ -419,14 +419,14 @@ export const CardItensVenda: React.FC<CardItensVendaProps> = ({
               </Grid>
             </Grid>
 
-            <Render podeExibir={pecaObjeto}>
+            <Render podeExibir={produtoObjeto}>
               {() => {
-                const disp = calcularDisponivelParaPeca(pecaObjeto!.id, pecaObjeto!.estoqueAtual);
+                const disp = calcularDisponivelParaProduto(produtoObjeto!.id, produtoObjeto!.estoqueAtual);
                 const subPreview = Math.max(0, Number(quantidade || 0)) * Math.max(0, Number(valorUnitario || 0));
                 return (
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mt: 1 }}>
                     <Typography variant="caption" color={disp <= 0 ? 'error.main' : 'text.secondary'}>
-                      Disponível para adicionar: <strong>{formatarQuantidade(disp)} {pecaObjeto!.unidadeMedidaNome || ''}</strong>
+                      Disponível para adicionar: <strong>{formatarQuantidade(disp)} {produtoObjeto!.unidadeMedidaNome || ''}</strong>
                     </Typography>
                     <Typography variant="caption" color="primary.main" sx={{ fontWeight: 700 }}>
                       Subtotal do item: {formatarMoeda(subPreview)}

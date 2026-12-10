@@ -27,7 +27,7 @@ public interface VendaRepository extends JpaRepository<Venda, Long>, JpaSpecific
   @EntityGraph(attributePaths = {
       "veiculo", "veiculo.marca", "veiculo.modelo", "veiculo.cor",
       "cliente", "formaPagamento",
-      "itens", "itens.peca", "itens.peca.tipoPeca", "itens.peca.unidadeMedida"
+      "itens", "itens.produto", "itens.produto.tipoProduto", "itens.produto.unidadeMedida"
   })
   @Query("SELECT v FROM Venda v WHERE v.id = :id AND v.empresaId = :empresaId")
   Optional<Venda> findWithDetailsByIdAndEmpresaId(@Param("id") Long id, @Param("empresaId") Long empresaId);

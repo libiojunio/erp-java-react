@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 public class VendaItemRequest {
 
   @NotNull(message = "Produto é obrigatório.")
-  private Long pecaId;
+  private Long produtoId;
 
   @NotNull(message = "Quantidade é obrigatória.")
   @DecimalMin(value = "0.001", message = "Quantidade deve ser maior que zero.")

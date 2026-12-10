@@ -9,9 +9,9 @@ import { TipoMovimentacaoChip } from '../../components/common/TipoMovimentacaoCh
 import { AppDataTable } from '../../components/table/AppDataTable';
 import { IdChip } from '../../components/table/IdChip';
 import { criarColunaTexto } from '../../components/table/colunasTabela';
-import { TipoMovimentacaoPecaEnum } from '../../enums/TipoMovimentacaoPecaEnum';
+import { TipoMovimentacaoProdutoEnum } from '../../enums/TipoMovimentacaoProdutoEnum';
 import { STORAGE_KEYS } from '../../constants/textos';
-import { PecaMovimentacaoItem } from '../../types/peca';
+import { ProdutoMovimentacaoItem } from '../../types/produto';
 import {
   formatarDataHoraBr,
   formatarMoeda,
@@ -19,7 +19,7 @@ import {
 } from '../../utils/formatadores';
 
 export interface TabHistoricoMovimentacoesProdutoProps {
-  pecaId: string;
+  produtoId: string;
   estoqueAtual: number;
   ultimoCusto: number;
   unidadeNomeAtual: string;
@@ -29,7 +29,7 @@ export interface TabHistoricoMovimentacoesProdutoProps {
 }
 
 export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoesProdutoProps> = ({
-  pecaId,
+  produtoId,
   estoqueAtual,
   ultimoCusto,
   unidadeNomeAtual,
@@ -39,8 +39,8 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
 }) => {
   const navigate = useNavigate();
 
-  const colunasHistorico: GridColDef<PecaMovimentacaoItem>[] = [
-    criarColunaTexto<PecaMovimentacaoItem>({
+  const colunasHistorico: GridColDef<ProdutoMovimentacaoItem>[] = [
+    criarColunaTexto<ProdutoMovimentacaoItem>({
       field: 'dataMovimentacao',
       headerName: 'Data / Hora',
       flex: 1.1,
@@ -59,7 +59,7 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
         />
       ),
     },
-    criarColunaTexto<PecaMovimentacaoItem>({
+    criarColunaTexto<ProdutoMovimentacaoItem>({
       field: 'quantidade',
       headerName: 'Qtd',
       flex: 0.65,
@@ -67,13 +67,13 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
       align: 'center',
       valueGetter: (_, row) => {
         const ehSaida =
-          row.tipo === TipoMovimentacaoPecaEnum.SAIDA_VENDA ||
-          row.tipo === TipoMovimentacaoPecaEnum.BAIXA_MANUAL;
+          row.tipo === TipoMovimentacaoProdutoEnum.SAIDA_VENDA ||
+          row.tipo === TipoMovimentacaoProdutoEnum.BAIXA_MANUAL;
         const sinal = ehSaida ? '-' : '+';
         return `${sinal}${formatarQuantidade(row.quantidade)}`;
       },
     }),
-    criarColunaTexto<PecaMovimentacaoItem>({
+    criarColunaTexto<ProdutoMovimentacaoItem>({
       field: 'saldoPosterior',
       headerName: 'Saldo (Ant -> Novo)',
       flex: 1,
@@ -82,7 +82,7 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
       valueGetter: (_, row) =>
         `${formatarQuantidade(row.saldoAnterior)} -> ${formatarQuantidade(row.saldoPosterior)}`,
     }),
-    criarColunaTexto<PecaMovimentacaoItem>({
+    criarColunaTexto<ProdutoMovimentacaoItem>({
       field: 'precoCustoUnitario',
       headerName: 'Preço Pago Unit.',
       flex: 0.9,
@@ -90,7 +90,7 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
       align: 'right',
       valueGetter: (_, row) => formatarMoeda(row.precoCustoUnitario),
     }),
-    criarColunaTexto<PecaMovimentacaoItem>({
+    criarColunaTexto<ProdutoMovimentacaoItem>({
       field: 'valorTotal',
       headerName: 'Valor Total',
       flex: 0.85,
@@ -145,7 +145,7 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
         return '-';
       },
     },
-    criarColunaTexto<PecaMovimentacaoItem>({
+    criarColunaTexto<ProdutoMovimentacaoItem>({
       field: 'observacao',
       headerName: 'Observação',
       flex: 1.5,
@@ -197,8 +197,8 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
       </Box>
 
       <AppDataTable
-        fetchUrl={`/pecas/${pecaId}/movimentacoes`}
-        storageKey={STORAGE_KEYS.PAGINACAO_MOVIMENTACOES_PECA}
+        fetchUrl={`/produtos/${produtoId}/movimentacoes`}
+        storageKey={STORAGE_KEYS.PAGINACAO_MOVIMENTACOES_PRODUTO}
         columns={colunasHistorico}
         showSearchBar={false}
         minHeight={360}

@@ -5,11 +5,11 @@ import com.erp.comum.multitenancy.TenantContext;
 import com.erp.dashboard.dto.DashboardItemEstoqueResponse;
 import com.erp.dashboard.dto.DashboardResumoResponse;
 import com.erp.dashboard.service.DashboardService;
-import com.erp.peca.domain.Peca;
-import com.erp.peca.domain.PecaMovimentacao;
-import com.erp.peca.domain.UnidadeMedida;
-import com.erp.peca.domain.enums.TipoMovimentacaoPecaEnum;
-import com.erp.peca.repository.PecaMovimentacaoRepository;
+import com.erp.produto.domain.Produto;
+import com.erp.produto.domain.ProdutoMovimentacao;
+import com.erp.produto.domain.UnidadeMedida;
+import com.erp.produto.domain.enums.TipoMovimentacaoProdutoEnum;
+import com.erp.produto.repository.ProdutoMovimentacaoRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.repository.VendaRepository;
@@ -43,7 +43,7 @@ class DashboardServiceTest {
   private VendaRepository vendaRepository;
 
   @Mock
-  private PecaMovimentacaoRepository pecaMovimentacaoRepository;
+  private ProdutoMovimentacaoRepository produtoMovimentacaoRepository;
 
   @InjectMocks
   private DashboardService dashboardService;
@@ -74,37 +74,37 @@ class DashboardServiceTest {
         .thenReturn(4L);
 
     UnidadeMedida un = UnidadeMedida.builder().id(1L).nome("UN").build();
-    Peca filtro = Peca.builder()
+    Produto filtro = Produto.builder()
         .id(10L)
-        .codigo("PEC-00010")
+        .codigo("PRD-00010")
         .nome("Filtro de Óleo")
         .unidadeMedida(un)
         .estoqueAtual(new BigDecimal("18"))
         .build();
 
-    PecaMovimentacao mov1 = PecaMovimentacao.builder()
+    ProdutoMovimentacao mov1 = ProdutoMovimentacao.builder()
         .id(100L)
-        .peca(filtro)
+        .produto(filtro)
         .empresaId(1L)
-        .tipo(TipoMovimentacaoPecaEnum.ENTRADA)
+        .tipo(TipoMovimentacaoProdutoEnum.ENTRADA)
         .quantidade(new BigDecimal("10"))
         .saldoAnterior(new BigDecimal("10"))
         .saldoPosterior(new BigDecimal("20"))
         .dataMovimentacao(dia.atTime(9, 15))
         .build();
 
-    PecaMovimentacao mov2 = PecaMovimentacao.builder()
+    ProdutoMovimentacao mov2 = ProdutoMovimentacao.builder()
         .id(101L)
-        .peca(filtro)
+        .produto(filtro)
         .empresaId(1L)
-        .tipo(TipoMovimentacaoPecaEnum.SAIDA_VENDA)
+        .tipo(TipoMovimentacaoProdutoEnum.SAIDA_VENDA)
         .quantidade(new BigDecimal("2"))
         .saldoAnterior(new BigDecimal("20"))
         .saldoPosterior(new BigDecimal("18"))
         .dataMovimentacao(dia.atTime(15, 40))
         .build();
 
-    when(pecaMovimentacaoRepository.findMovimentacoesDoDia(1L, inicio, fim))
+    when(produtoMovimentacaoRepository.findMovimentacoesDoDia(1L, inicio, fim))
         .thenReturn(List.of(mov1, mov2));
 
     DashboardResumoResponse resumo = dashboardService.obterResumo(dia);
@@ -116,7 +116,7 @@ class DashboardServiceTest {
 
     DashboardItemEstoqueResponse item = resumo.getItensEstoqueAlteradosHoje().get(0);
     assertEquals(10L, item.getId());
-    assertEquals("PEC-00010", item.getCodigo());
+    assertEquals("PRD-00010", item.getCodigo());
     assertEquals("Filtro de Óleo", item.getNome());
     assertEquals(new BigDecimal("10"), item.getSaldoInicialDia());
     assertEquals(new BigDecimal("18"), item.getEstoqueAtual());

@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { SxProps, Theme } from '@mui/material';
 import { CampoSelect, OpcaoCampoSelect } from './CampoSelect';
-import { buscarPecasPorTermo } from '../../services/pecaService';
-import { PecaItem } from '../../types/peca';
+import { buscarProdutosPorTermo } from '../../services/produtoService';
+import { ProdutoItem } from '../../types/produto';
 import { formatarMoeda, formatarQuantidade } from '../../utils/formatadores';
 
-export interface CampoPecaProps {
+export interface CampoProdutoProps {
   visualizando?: boolean;
   label?: string;
   valor?: string | number | null;
-  pecaSelecionadaInicial?: PecaItem | null;
+  produtoSelecionadoInicial?: ProdutoItem | null;
   minCaracteres?: number;
   limite?: number;
   onChange?: (novoValor: string) => void;
-  onSelecionarPeca?: (peca: PecaItem | null) => void;
+  onSelecionarProduto?: (produto: ProdutoItem | null) => void;
   required?: boolean;
   disabled?: boolean;
   size?: 'small' | 'medium';
@@ -25,32 +25,32 @@ export interface CampoPecaProps {
   sx?: SxProps<Theme>;
 }
 
-function formatarDescricaoPeca(peca: PecaItem): string {
+function formatarDescricaoProduto(produto: ProdutoItem): string {
   const partes: string[] = [];
-  if (peca.codigo) {
-    partes.push(`[${peca.codigo}]`);
+  if (produto.codigo) {
+    partes.push(`[${produto.codigo}]`);
   }
-  partes.push(peca.nome);
-  const detalhes = [peca.tipoPecaNome, peca.marcaPecaNome].filter(Boolean);
+  partes.push(produto.nome);
+  const detalhes = [produto.tipoProdutoNome, produto.marcaProdutoNome].filter(Boolean);
   if (detalhes.length > 0) {
     partes.push(`(${detalhes.join(' · ')})`);
   }
-  const estoqueFmt = `${formatarQuantidade(peca.estoqueAtual)} ${peca.unidadeMedidaNome || ''}`.trim();
-  return `${partes.join(' ')} — Estoque: ${estoqueFmt} · ${formatarMoeda(peca.precoVenda)}`;
+  const estoqueFmt = `${formatarQuantidade(produto.estoqueAtual)} ${produto.unidadeMedidaNome || ''}`.trim();
+  return `${partes.join(' ')} — Estoque: ${estoqueFmt} · ${formatarMoeda(produto.precoVenda)}`;
 }
 
 /**
  * Select com busca remota de produtos ativos por código, nome ou tipo reutilizando CampoSelect.
  */
-export const CampoProduto: React.FC<CampoPecaProps> = ({
+export const CampoProduto: React.FC<CampoProdutoProps> = ({
   visualizando = false,
   label = 'Pesquisar e selecionar produto',
   valor,
-  pecaSelecionadaInicial = null,
+  produtoSelecionadoInicial = null,
   minCaracteres = 2,
   limite = 50,
   onChange,
-  onSelecionarPeca,
+  onSelecionarProduto,
   required = false,
   disabled = false,
   size = 'small',
@@ -62,22 +62,22 @@ export const CampoProduto: React.FC<CampoPecaProps> = ({
   sx,
 }) => {
   const [termoBusca, setTermoBusca] = useState<string>('');
-  const [resultados, setResultados] = useState<PecaItem[]>([]);
+  const [resultados, setResultados] = useState<ProdutoItem[]>([]);
   const [carregando, setCarregando] = useState<boolean>(false);
-  const [pecaSelecionadaCache, setPecaSelecionadaCache] = useState<PecaItem | null>(
-    pecaSelecionadaInicial,
+  const [produtoSelecionadoCache, setProdutoSelecionadoCache] = useState<ProdutoItem | null>(
+    produtoSelecionadoInicial,
   );
   const requisicaoIdRef = useRef<number>(0);
 
   useEffect(() => {
-    if (pecaSelecionadaInicial) {
-      setPecaSelecionadaCache(pecaSelecionadaInicial);
+    if (produtoSelecionadoInicial) {
+      setProdutoSelecionadoCache(produtoSelecionadoInicial);
     }
-  }, [pecaSelecionadaInicial]);
+  }, [produtoSelecionadoInicial]);
 
   useEffect(() => {
     if (!valor) {
-      setPecaSelecionadaCache(null);
+      setProdutoSelecionadoCache(null);
     }
   }, [valor]);
 
@@ -95,7 +95,7 @@ export const CampoProduto: React.FC<CampoPecaProps> = ({
 
     const timer = window.setTimeout(async () => {
       try {
-        const lista = await buscarPecasPorTermo(termoLimpo, limite);
+        const lista = await buscarProdutosPorTermo(termoLimpo, limite);
         if (requisicaoIdRef.current === reqId) {
           setResultados(lista);
         }
@@ -117,46 +117,46 @@ export const CampoProduto: React.FC<CampoPecaProps> = ({
   }, [termoBusca, minCaracteres, limite]);
 
   const opcoes = useMemo<OpcaoCampoSelect[]>(() => {
-    const lista: OpcaoCampoSelect[] = resultados.map((peca) => ({
-      valor: String(peca.id),
-      descricao: formatarDescricaoPeca(peca),
+    const lista: OpcaoCampoSelect[] = resultados.map((produto) => ({
+      valor: String(produto.id),
+      descricao: formatarDescricaoProduto(produto),
     }));
 
-    if (valor && pecaSelecionadaCache && String(pecaSelecionadaCache.id) === String(valor)) {
+    if (valor && produtoSelecionadoCache && String(produtoSelecionadoCache.id) === String(valor)) {
       const jaEstaNaLista = lista.some((o) => String(o.valor) === String(valor));
       if (!jaEstaNaLista) {
         lista.unshift({
-          valor: String(pecaSelecionadaCache.id),
-          descricao: formatarDescricaoPeca(pecaSelecionadaCache),
+          valor: String(produtoSelecionadoCache.id),
+          descricao: formatarDescricaoProduto(produtoSelecionadoCache),
         });
       }
     }
 
     return lista;
-  }, [resultados, valor, pecaSelecionadaCache]);
+  }, [resultados, valor, produtoSelecionadoCache]);
 
   const handleChange = (novoValor: string) => {
     if (onChange) {
       onChange(novoValor);
     }
     if (!novoValor) {
-      setPecaSelecionadaCache(null);
-      if (onSelecionarPeca) {
-        onSelecionarPeca(null);
+      setProdutoSelecionadoCache(null);
+      if (onSelecionarProduto) {
+        onSelecionarProduto(null);
       }
       return;
     }
 
     let encontrado = resultados.find((p) => String(p.id) === String(novoValor)) || null;
-    if (!encontrado && pecaSelecionadaCache && String(pecaSelecionadaCache.id) === String(novoValor)) {
-      encontrado = pecaSelecionadaCache;
+    if (!encontrado && produtoSelecionadoCache && String(produtoSelecionadoCache.id) === String(novoValor)) {
+      encontrado = produtoSelecionadoCache;
     }
 
     if (encontrado) {
-      setPecaSelecionadaCache(encontrado);
+      setProdutoSelecionadoCache(encontrado);
     }
-    if (onSelecionarPeca) {
-      onSelecionarPeca(encontrado);
+    if (onSelecionarProduto) {
+      onSelecionarProduto(encontrado);
     }
   };
 
@@ -193,5 +193,4 @@ export const CampoProduto: React.FC<CampoPecaProps> = ({
   );
 };
 
-export const CampoPeca = CampoProduto;
 export default CampoProduto;

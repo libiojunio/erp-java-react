@@ -8,13 +8,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface VendaItemRepository extends JpaRepository<VendaItem, Long> {
 
-  boolean existsByPecaId(Long pecaId);
+  boolean existsByProdutoId(Long produtoId);
 
-  boolean existsByPecaIdAndVendaStatus(Long pecaId, StatusVendaEnum status);
+  boolean existsByProdutoIdAndVendaStatus(Long produtoId, StatusVendaEnum status);
 
-  boolean existsByPecaTipoPecaIdAndVendaStatus(Long tipoPecaId, StatusVendaEnum status);
+  boolean existsByProdutoTipoProdutoIdAndVendaStatus(Long tipoProdutoId, StatusVendaEnum status);
 
-  boolean existsByPecaMarcaPecaIdAndVendaStatus(Long marcaPecaId, StatusVendaEnum status);
+  boolean existsByProdutoMarcaProdutoIdAndVendaStatus(Long marcaProdutoId, StatusVendaEnum status);
 
-  boolean existsByPecaUnidadeMedidaIdAndVendaStatus(Long unidadeMedidaId, StatusVendaEnum status);
+  boolean existsByProdutoUnidadeMedidaIdAndVendaStatus(Long unidadeMedidaId, StatusVendaEnum status);
 }

@@ -9,18 +9,18 @@ import {
 import Grid from '@mui/material/Grid2';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
-import { buscarMotivosBaixaPorTermo } from '../../services/pecaService';
+import { buscarMotivosBaixaPorTermo } from '../../services/produtoService';
 import { Alerta } from '../../components/common/Alerta';
 import { Render } from '../../components/common/Render';
 import { CampoSelect, CampoTexto, CampoTextoMultilinha } from '../../components/form';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
-import { TipoPecaItem } from '../../types/peca';
+import { TipoProdutoItem } from '../../types/produto';
 import { formatarQuantidade, obterMensagemErroApi } from '../../utils/formatadores';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 export interface DialogSubtrairEstoqueProps {
   open: boolean;
-  pecaId?: string;
+  produtoId?: string;
   unidadeNomeAtual: string;
   estoqueAtual: number;
   motivosIniciais: { id?: number; codigo: string; valor: string; descricao: string }[];
@@ -30,7 +30,7 @@ export interface DialogSubtrairEstoqueProps {
 
 export const DialogSubtrairEstoque: React.FC<DialogSubtrairEstoqueProps> = ({
   open,
-  pecaId,
+  produtoId,
   unidadeNomeAtual,
   estoqueAtual,
   motivosIniciais,
@@ -43,7 +43,7 @@ export const DialogSubtrairEstoque: React.FC<DialogSubtrairEstoqueProps> = ({
   const [obsSaida, setObsSaida] = useState('');
   const [erroSaida, setErroSaida] = useState<string | null>(null);
   const [termoBuscaMotivo, setTermoBuscaMotivo] = useState('');
-  const [motivosBuscados, setMotivosBuscados] = useState<TipoPecaItem[]>([]);
+  const [motivosBuscados, setMotivosBuscados] = useState<TipoProdutoItem[]>([]);
   const [carregandoMotivos, setCarregandoMotivos] = useState(false);
 
   useEffect(() => {
@@ -113,12 +113,12 @@ export const DialogSubtrairEstoque: React.FC<DialogSubtrairEstoqueProps> = ({
         motivoBaixaId: Number(motivoBaixaId),
         observacao: obsSaida.trim() || null,
       };
-      const res = await api.post(`/pecas/${pecaId}/estoque/subtrair`, payload);
+      const res = await api.post(`/produtos/${produtoId}/estoque/subtrair`, payload);
       return res.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['peca', pecaId] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      queryClient.invalidateQueries({ queryKey: ['produto', produtoId] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
       onSuccess(data.mensagem || 'Baixa de estoque registrada com sucesso!');
     },
     onError: (err: any) => {

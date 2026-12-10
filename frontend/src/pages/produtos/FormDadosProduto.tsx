@@ -10,20 +10,20 @@ import {
   CampoSelect,
 } from '../../components/form';
 import { CampoFornecedor } from '../../components/form/CampoFornecedor';
-import { PecaDadosIniciais, PecaForm } from '../../types/peca';
+import { ProdutoDadosIniciais, ProdutoForm } from '../../types/produto';
 import { formatarQuantidade } from '../../utils/formatadores';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 export interface FormDadosProdutoProps {
-  formData: PecaForm;
-  dadosIniciais?: PecaDadosIniciais;
+  formData: ProdutoForm;
+  dadosIniciais?: ProdutoDadosIniciais;
   isVisualizacao: boolean;
   isNovo: boolean;
   salvando: boolean;
   estoqueAtual: number;
   unidadeNomeAtual: string;
   precisaCustoInicial: boolean;
-  onChange: (updater: (prev: PecaForm) => PecaForm) => void;
+  onChange: (updater: (prev: ProdutoForm) => ProdutoForm) => void;
 }
 
 export const FormDadosProduto: React.FC<FormDadosProdutoProps> = ({
@@ -46,7 +46,7 @@ export const FormDadosProduto: React.FC<FormDadosProdutoProps> = ({
           visualizando={isVisualizacao}
           label="Nome do Produto"
           valor={formData.nome}
-          maxLength={LIMITES_CAMPOS.NOME_PECA}
+          maxLength={LIMITES_CAMPOS.NOME_PRODUTO}
           disabled={salvando}
           onChange={(val) => onChange((prev) => ({ ...prev, nome: val }))}
         />
@@ -67,14 +67,14 @@ export const FormDadosProduto: React.FC<FormDadosProdutoProps> = ({
           required
           visualizando={isVisualizacao}
           label="Tipo de Produto"
-          valor={formData.tipoPecaId}
-          opcoes={dadosIniciais?.tiposPeca || []}
+          valor={formData.tipoProdutoId}
+          opcoes={dadosIniciais?.tiposProduto || []}
           disabled={salvando}
           exibirDescricaoNaVisualizacao
           rotaPesquisa="/tipos-produto"
           textoLinkPesquisa="Abrir tela de tipos de produto"
           tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de produto"
-          onChange={(val) => onChange((prev) => ({ ...prev, tipoPecaId: val }))}
+          onChange={(val) => onChange((prev) => ({ ...prev, tipoProdutoId: val }))}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 4 }}>
@@ -82,14 +82,14 @@ export const FormDadosProduto: React.FC<FormDadosProdutoProps> = ({
           required
           visualizando={isVisualizacao}
           label="Marca do Produto"
-          valor={formData.marcaPecaId}
-          opcoes={dadosIniciais?.marcasPeca || []}
+          valor={formData.marcaProdutoId}
+          opcoes={dadosIniciais?.marcasProduto || []}
           disabled={salvando}
           exibirDescricaoNaVisualizacao
           rotaPesquisa="/marcas-produto"
           textoLinkPesquisa="Abrir tela de marcas de produto"
           tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de marcas de produto"
-          onChange={(val) => onChange((prev) => ({ ...prev, marcaPecaId: val }))}
+          onChange={(val) => onChange((prev) => ({ ...prev, marcaProdutoId: val }))}
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 4 }}>
@@ -157,7 +157,7 @@ export const FormDadosProduto: React.FC<FormDadosProdutoProps> = ({
           visualizando={isVisualizacao}
           label="Descrição / Especificações"
           valor={formData.descricao}
-          maxLength={LIMITES_CAMPOS.DESCRICAO_PECA}
+          maxLength={LIMITES_CAMPOS.DESCRICAO_PRODUTO}
           rows={3}
           disabled={salvando}
           onChange={(val) => onChange((prev) => ({ ...prev, descricao: val }))}

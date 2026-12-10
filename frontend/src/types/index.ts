@@ -5,6 +5,6 @@ export * from './cliente';
 export * from './fornecedor';
 export * from './empresa';
 export * from './veiculo';
-export * from './peca';
+export * from './produto';
 export * from './venda';
 export * from './sistema';

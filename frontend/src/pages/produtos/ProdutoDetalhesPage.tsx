@@ -27,12 +27,12 @@ import { DialogSubtrairEstoque } from './DialogSubtrairEstoque';
 import { useSnackbar } from '../../hooks/useSnackbar';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
-import { PecaDadosIniciais, PecaForm } from '../../types/peca';
+import { ProdutoDadosIniciais, ProdutoForm } from '../../types/produto';
 import { clonarObjeto, obterMensagemErroApi } from '../../utils/formatadores';
 
-const formVazio: PecaForm = {
-  tipoPecaId: '',
-  marcaPecaId: '',
+const formVazio: ProdutoForm = {
+  tipoProdutoId: '',
+  marcaProdutoId: '',
   unidadeMedidaId: '',
   codigo: '',
   nome: '',
@@ -53,10 +53,8 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
 
-  const isNovo =
-    location.pathname.includes('/produtos/novo') || location.pathname.includes('/pecas/novo');
-  const isEdicao =
-    location.pathname.includes('/produtos/editar/') || location.pathname.includes('/pecas/editar/');
+  const isNovo = location.pathname.includes('/produtos/novo');
+  const isEdicao = location.pathname.includes('/produtos/editar/');
   const isVisualizacao = !isNovo && !isEdicao;
 
   const [abaAtiva, setAbaAtiva] = useState(0);
@@ -64,33 +62,33 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const [estoqueAtual, setEstoqueAtual] = useState<number>(0);
   const [ultimoCusto, setUltimoCusto] = useState<number>(0);
   const [unidadeNomeAtual, setUnidadeNomeAtual] = useState<string>('');
-  const [formData, setFormData] = useState<PecaForm>(formVazio);
-  const [initialFormData, setInitialFormData] = useState<PecaForm | null>(null);
+  const [formData, setFormData] = useState<ProdutoForm>(formVazio);
+  const [initialFormData, setInitialFormData] = useState<ProdutoForm | null>(null);
   const [formErro, setFormErro] = useState<string | null>(null);
   const [confirmInativarOpen, setConfirmInativarOpen] = useState(false);
   const [modalEstoqueOpen, setModalEstoqueOpen] = useState(false);
   const [modalSubtrairOpen, setModalSubtrairOpen] = useState(false);
   const [recarregarMovChave, setRecarregarMovChave] = useState(0);
 
-  const { data: dadosIniciais } = useQuery<PecaDadosIniciais>({
-    queryKey: ['pecas-dados-iniciais'],
+  const { data: dadosIniciais } = useQuery<ProdutoDadosIniciais>({
+    queryKey: ['produtos-dados-iniciais'],
     queryFn: async () => {
-      const res = await api.get('/pecas/dadosIniciais');
+      const res = await api.get('/produtos/dadosIniciais');
       return res.data?.dados;
     },
   });
 
   const {
-    data: pecaCarregada,
+    data: produtoCarregado,
     isLoading: carregandoQuery,
-    refetch: refetchPeca,
+    refetch: refetchProduto,
   } = useQuery({
-    queryKey: ['peca', id],
+    queryKey: ['produto', id],
     queryFn: async () => {
       if (!id || isNovo) {
         return null;
       }
-      const res = await api.get(`/pecas/${id}`);
+      const res = await api.get(`/produtos/${id}`);
       return res.data?.dados;
     },
     enabled: Boolean(id && !isNovo),
@@ -110,41 +108,41 @@ export const ProdutoDetalhesPage: React.FC = () => {
       return;
     }
 
-    if (pecaCarregada) {
-      const carregado: PecaForm = {
-        tipoPecaId: pecaCarregada.tipoPecaId ? String(pecaCarregada.tipoPecaId) : '',
-        marcaPecaId: pecaCarregada.marcaPecaId ? String(pecaCarregada.marcaPecaId) : '',
-        unidadeMedidaId: pecaCarregada.unidadeMedidaId ? String(pecaCarregada.unidadeMedidaId) : '',
-        codigo: pecaCarregada.codigo || '',
-        nome: pecaCarregada.nome || '',
-        descricao: pecaCarregada.descricao || '',
+    if (produtoCarregado) {
+      const carregado: ProdutoForm = {
+        tipoProdutoId: produtoCarregado.tipoProdutoId ? String(produtoCarregado.tipoProdutoId) : '',
+        marcaProdutoId: produtoCarregado.marcaProdutoId ? String(produtoCarregado.marcaProdutoId) : '',
+        unidadeMedidaId: produtoCarregado.unidadeMedidaId ? String(produtoCarregado.unidadeMedidaId) : '',
+        codigo: produtoCarregado.codigo || '',
+        nome: produtoCarregado.nome || '',
+        descricao: produtoCarregado.descricao || '',
         estoqueMinimo:
-          pecaCarregada.estoqueMinimo !== undefined && pecaCarregada.estoqueMinimo !== null
-            ? String(pecaCarregada.estoqueMinimo)
+          produtoCarregado.estoqueMinimo !== undefined && produtoCarregado.estoqueMinimo !== null
+            ? String(produtoCarregado.estoqueMinimo)
             : '0',
         ultimoCusto:
-          pecaCarregada.ultimoCusto !== undefined && pecaCarregada.ultimoCusto !== null
-            ? String(pecaCarregada.ultimoCusto)
+          produtoCarregado.ultimoCusto !== undefined && produtoCarregado.ultimoCusto !== null
+            ? String(produtoCarregado.ultimoCusto)
             : '0',
         precoVenda:
-          pecaCarregada.precoVenda !== undefined && pecaCarregada.precoVenda !== null
-            ? String(pecaCarregada.precoVenda)
+          produtoCarregado.precoVenda !== undefined && produtoCarregado.precoVenda !== null
+            ? String(produtoCarregado.precoVenda)
             : '0',
         quantidadeInicial: '0',
         precoCustoInicial: '',
         fornecedorId: '',
         observacaoInicial: '',
-        versao: pecaCarregada.versao,
+        versao: produtoCarregado.versao,
       };
       setFormData(carregado);
       setInitialFormData(clonarObjeto(carregado));
-      setSituacaoAtual(pecaCarregada.situacao || SituacaoEnum.ATIVO);
-      setEstoqueAtual(Number(pecaCarregada.estoqueAtual || 0));
-      setUltimoCusto(Number(pecaCarregada.ultimoCusto || 0));
-      setUnidadeNomeAtual(pecaCarregada.unidadeMedidaNome || '');
+      setSituacaoAtual(produtoCarregado.situacao || SituacaoEnum.ATIVO);
+      setEstoqueAtual(Number(produtoCarregado.estoqueAtual || 0));
+      setUltimoCusto(Number(produtoCarregado.ultimoCusto || 0));
+      setUnidadeNomeAtual(produtoCarregado.unidadeMedidaNome || '');
       setFormErro(null);
     }
-  }, [isNovo, pecaCarregada]);
+  }, [isNovo, produtoCarregado]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {
@@ -160,8 +158,8 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
   const formularioValido = Boolean(
     formData.nome.trim() &&
-      formData.tipoPecaId &&
-      formData.marcaPecaId &&
+      formData.tipoProdutoId &&
+      formData.marcaProdutoId &&
       formData.unidadeMedidaId &&
       formData.precoVenda !== '' &&
       !Number.isNaN(precoVendaNum) &&
@@ -174,8 +172,8 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const salvarMutation = useMutation({
     mutationFn: async () => {
       const payload: Record<string, any> = {
-        tipoPecaId: Number(formData.tipoPecaId),
-        marcaPecaId: Number(formData.marcaPecaId),
+        tipoProdutoId: Number(formData.tipoProdutoId),
+        marcaProdutoId: Number(formData.marcaProdutoId),
         unidadeMedidaId: Number(formData.unidadeMedidaId),
         nome: formData.nome.trim(),
         descricao: formData.descricao.trim() || null,
@@ -193,16 +191,16 @@ export const ProdutoDetalhesPage: React.FC = () => {
       }
 
       if (!isNovo && id) {
-        const res = await api.put(`/pecas/${id}`, payload);
+        const res = await api.put(`/produtos/${id}`, payload);
         return res.data;
       }
-      const res = await api.post('/pecas', payload);
+      const res = await api.post('/produtos', payload);
       return res.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['pecas'] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
-      queryClient.invalidateQueries({ queryKey: ['peca', id] });
+      queryClient.invalidateQueries({ queryKey: ['produtos'] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
+      queryClient.invalidateQueries({ queryKey: ['produto', id] });
       const salvoId = data.dados?.id || id;
       mostrarSnackbar(data.mensagem || (isNovo ? 'Produto cadastrado com sucesso!' : 'Produto atualizado com sucesso!'));
       navigate(`/produtos/visualizar/${salvoId}`, { replace: true });
@@ -214,12 +212,12 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
   const situacaoMutation = useMutation({
     mutationFn: async ({ novoStatus }: { novoStatus: string }) => {
-      const res = await api.patch(`/pecas/${id}/situacao`, { situacao: novoStatus });
+      const res = await api.patch(`/produtos/${id}/situacao`, { situacao: novoStatus });
       return res.data;
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['peca', id] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      queryClient.invalidateQueries({ queryKey: ['produto', id] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
       setConfirmInativarOpen(false);
       setSituacaoAtual((prev) => (prev === SituacaoEnum.ATIVO ? SituacaoEnum.INATIVO : SituacaoEnum.ATIVO));
       mostrarSnackbar(data.mensagem || 'Situação alterada com sucesso!');
@@ -236,7 +234,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
     setModalEstoqueOpen(false);
     setModalSubtrairOpen(false);
     setRecarregarMovChave((prev) => prev + 1);
-    refetchPeca();
+    refetchProduto();
     mostrarSnackbar(mensagem);
     if (id && !isVisualizacao) {
       navigate(`/produtos/visualizar/${id}`, { replace: true });
@@ -372,7 +370,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
           <Render podeExibir={abaAtiva === 1 && !isNovo && Boolean(id)}>
             <TabHistoricoMovimentacoesProduto
-              pecaId={id!}
+              produtoId={id!}
               estoqueAtual={estoqueAtual}
               ultimoCusto={ultimoCusto}
               unidadeNomeAtual={unidadeNomeAtual}
@@ -402,7 +400,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
       <DialogAdicionarEstoque
         open={modalEstoqueOpen}
-        pecaId={id}
+        produtoId={id}
         nomeProduto={formData.nome}
         unidadeNomeAtual={unidadeNomeAtual}
         ultimoCusto={ultimoCusto}
@@ -413,7 +411,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
       <DialogSubtrairEstoque
         open={modalSubtrairOpen}
-        pecaId={id}
+        produtoId={id}
         unidadeNomeAtual={unidadeNomeAtual}
         estoqueAtual={estoqueAtual}
         motivosIniciais={dadosIniciais?.motivosBaixa || []}

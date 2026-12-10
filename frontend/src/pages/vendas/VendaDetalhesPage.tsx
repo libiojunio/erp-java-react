@@ -325,7 +325,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
         finalizar: finalizarAoSalvar,
         versao: formData.versao,
         itens: formData.itens.map((item) => ({
-          pecaId: item.pecaId,
+          produtoId: item.produtoId,
           quantidade: Number(item.quantidade),
           valorUnitario: Number(item.valorUnitario),
         })),
@@ -341,7 +341,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['vendas'] });
       queryClient.invalidateQueries({ queryKey: ['/vendas'] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
       const salvoId = data.dados?.id || id;
       mostrarSnackbar(data.mensagem || 'Venda salva com sucesso!');
 
@@ -361,7 +361,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['venda', id] });
       queryClient.invalidateQueries({ queryKey: ['/vendas'] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
       refetchVenda();
       mostrarSnackbar(data.mensagem || 'Venda finalizada com sucesso!');
       if (ehEmbutido) {
@@ -383,7 +383,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['venda', id] });
       queryClient.invalidateQueries({ queryKey: ['/vendas'] });
-      queryClient.invalidateQueries({ queryKey: ['/pecas'] });
+      queryClient.invalidateQueries({ queryKey: ['/produtos'] });
       setConfirmCancelarOpen(false);
       refetchVenda();
       mostrarSnackbar(data.mensagem || 'Venda cancelada com sucesso!');

@@ -20,7 +20,7 @@ import com.erp.empresa.mapper.EmpresaMapeador;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.empresa.repository.EmpresaSpecification;
 import com.erp.fornecedor.repository.FornecedorRepository;
-import com.erp.peca.repository.PecaRepository;
+import com.erp.produto.repository.ProdutoRepository;
 import com.erp.seguranca.domain.Usuario;
 import com.erp.seguranca.domain.UsuarioEmpresa;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
@@ -54,7 +54,7 @@ public class EmpresaService {
   private final ClienteRepository clienteRepository;
   private final FornecedorRepository fornecedorRepository;
   private final VeiculoRepository veiculoRepository;
-  private final PecaRepository pecaRepository;
+  private final ProdutoRepository produtoRepository;
   private final VendaRepository vendaRepository;
 
   @Transactional(readOnly = true)
@@ -246,7 +246,7 @@ public class EmpresaService {
     if (veiculoRepository.existsByEmpresaId(id)) {
       throw new BusinessException("Não é possível excluir esta empresa pois existem veículos vinculados a ela. Utilize a inativação.");
     }
-    if (pecaRepository.existsByEmpresaId(id)) {
+    if (produtoRepository.existsByEmpresaId(id)) {
       throw new BusinessException("Não é possível excluir esta empresa pois existem produtos vinculados a ela. Utilize a inativação.");
     }
     if (vendaRepository.existsByEmpresaId(id)) {

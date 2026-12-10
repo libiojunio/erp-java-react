@@ -10,7 +10,7 @@ import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.repository.EmpresaRepository;
 import com.erp.empresa.service.EmpresaService;
 import com.erp.fornecedor.repository.FornecedorRepository;
-import com.erp.peca.repository.PecaRepository;
+import com.erp.produto.repository.ProdutoRepository;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
@@ -57,7 +57,7 @@ class EmpresaServiceTest {
   private VeiculoRepository veiculoRepository;
 
   @Mock
-  private PecaRepository pecaRepository;
+  private ProdutoRepository produtoRepository;
 
   @Mock
   private VendaRepository vendaRepository;

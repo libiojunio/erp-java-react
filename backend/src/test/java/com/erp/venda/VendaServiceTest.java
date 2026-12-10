@@ -6,12 +6,12 @@ import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
-import com.erp.peca.domain.MarcaPeca;
-import com.erp.peca.domain.Peca;
-import com.erp.peca.domain.TipoPeca;
-import com.erp.peca.domain.UnidadeMedida;
-import com.erp.peca.repository.PecaRepository;
-import com.erp.peca.service.PecaEstoqueService;
+import com.erp.produto.domain.MarcaProduto;
+import com.erp.produto.domain.Produto;
+import com.erp.produto.domain.TipoProduto;
+import com.erp.produto.domain.UnidadeMedida;
+import com.erp.produto.repository.ProdutoRepository;
+import com.erp.produto.service.ProdutoEstoqueService;
 import com.erp.veiculo.domain.Veiculo;
 import com.erp.veiculo.domain.enums.TipoPlacaEnum;
 import com.erp.veiculo.repository.VeiculoRepository;
@@ -59,10 +59,10 @@ class VendaServiceTest {
   private FormaPagamentoRepository formaPagamentoRepository;
 
   @Mock
-  private PecaRepository pecaRepository;
+  private ProdutoRepository produtoRepository;
 
   @Mock
-  private PecaEstoqueService pecaEstoqueService;
+  private ProdutoEstoqueService produtoEstoqueService;
 
   @InjectMocks
   private VendaService vendaService;
@@ -71,7 +71,7 @@ class VendaServiceTest {
   private Cliente clienteVinculado;
   private Cliente clienteNaoVinculado;
   private FormaPagamento formaPagamento;
-  private Peca peca;
+  private Produto produto;
 
   @BeforeEach
   void setUp() {
@@ -99,16 +99,16 @@ class VendaServiceTest {
 
     formaPagamento = FormaPagamento.builder().id(1L).nome("PIX").situacao(SituacaoRegistroEnum.ATIVO).build();
 
-    TipoPeca tipoPeca = TipoPeca.builder().id(1L).nome("Óleo").situacao(SituacaoRegistroEnum.ATIVO).build();
-    MarcaPeca marcaPeca = MarcaPeca.builder().id(3L).nome("Lubrax").situacao(SituacaoRegistroEnum.ATIVO).build();
+    TipoProduto tipoProduto = TipoProduto.builder().id(1L).nome("Óleo").situacao(SituacaoRegistroEnum.ATIVO).build();
+    MarcaProduto marcaProduto = MarcaProduto.builder().id(3L).nome("Lubrax").situacao(SituacaoRegistroEnum.ATIVO).build();
     UnidadeMedida unidadeMedida = UnidadeMedida.builder().id(2L).nome("Litro (L)").situacao(SituacaoRegistroEnum.ATIVO).build();
-    peca = Peca.builder()
+    produto = Produto.builder()
         .id(100L)
         .empresaId(1L)
-        .tipoPeca(tipoPeca)
-        .marcaPeca(marcaPeca)
+        .tipoProduto(tipoProduto)
+        .marcaProduto(marcaProduto)
         .unidadeMedida(unidadeMedida)
-        .codigo("PEC-00100")
+        .codigo("PRD-00100")
         .nome("Óleo 5W30")
         .estoqueAtual(new BigDecimal("10"))
         .ultimoCusto(new BigDecimal("30.00"))
@@ -130,7 +130,7 @@ class VendaServiceTest {
         .formaPagamentoId(1L)
         .dataVenda(LocalDateTime.now())
         .itens(List.of(VendaItemRequest.builder()
-            .pecaId(100L)
+            .produtoId(100L)
             .quantidade(new BigDecimal("2"))
             .valorUnitario(new BigDecimal("55.00"))
             .build()))
@@ -153,7 +153,7 @@ class VendaServiceTest {
         .valorDesconto(new BigDecimal("10.00"))
         .finalizar(true)
         .itens(List.of(VendaItemRequest.builder()
-            .pecaId(100L)
+            .produtoId(100L)
             .quantidade(new BigDecimal("4"))
             .valorUnitario(new BigDecimal("55.00"))
             .build()))
@@ -162,7 +162,7 @@ class VendaServiceTest {
     when(veiculoRepository.findWithDetailsByIdAndEmpresaId(50L, 1L)).thenReturn(Optional.of(veiculo));
     when(clienteRepository.findByIdAndEmpresaId(10L, 1L)).thenReturn(Optional.of(clienteVinculado));
     when(formaPagamentoRepository.findById(1L)).thenReturn(Optional.of(formaPagamento));
-    when(pecaRepository.findByIdAndEmpresaId(100L, 1L)).thenReturn(Optional.of(peca));
+    when(produtoRepository.findByIdAndEmpresaId(100L, 1L)).thenReturn(Optional.of(produto));
     when(vendaRepository.save(any(Venda.class))).thenAnswer(inv -> {
       Venda v = inv.getArgument(0);
       v.setId(500L);
@@ -182,7 +182,7 @@ class VendaServiceTest {
             .valorTotal(new BigDecimal("210.00"))
             .itens(List.of(VendaItem.builder()
                 .id(1L)
-                .peca(peca)
+                .produto(produto)
                 .quantidade(new BigDecimal("4"))
                 .valorUnitario(new BigDecimal("55.00"))
                 .custoUnitario(new BigDecimal("30.00"))
@@ -196,7 +196,7 @@ class VendaServiceTest {
     assertNotNull(response);
     assertEquals("FINALIZADA", response.getStatus());
     assertEquals(new BigDecimal("210.00"), response.getValorTotal());
-    verify(pecaEstoqueService).registrarSaidaVenda(100L, new BigDecimal("4"), new BigDecimal("30.00"), 500L, 1L);
+    verify(produtoEstoqueService).registrarSaidaVenda(100L, new BigDecimal("4"), new BigDecimal("30.00"), 500L, 1L);
   }
 
   @Test
@@ -212,7 +212,7 @@ class VendaServiceTest {
         .status(StatusVendaEnum.FINALIZADA)
         .itens(List.of(VendaItem.builder()
             .id(1L)
-            .peca(peca)
+            .produto(produto)
             .quantidade(new BigDecimal("3"))
             .valorUnitario(new BigDecimal("55.00"))
             .custoUnitario(new BigDecimal("30.00"))
@@ -226,7 +226,7 @@ class VendaServiceTest {
     VendaResponse response = vendaService.cancelar(700L);
 
     assertEquals("CANCELADA", response.getStatus());
-    verify(pecaEstoqueService).registrarEstornoVenda(100L, new BigDecimal("3"), new BigDecimal("30.00"), 700L, 1L);
+    verify(produtoEstoqueService).registrarEstornoVenda(100L, new BigDecimal("3"), new BigDecimal("30.00"), 700L, 1L);
   }
 
   @Test
@@ -247,7 +247,7 @@ class VendaServiceTest {
         .quantidadeParcelas(15)
         .dataVenda(LocalDateTime.now())
         .itens(List.of(VendaItemRequest.builder()
-            .pecaId(100L)
+            .produtoId(100L)
             .quantidade(new BigDecimal("1"))
             .valorUnitario(new BigDecimal("55.00"))
             .build()))

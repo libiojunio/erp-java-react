@@ -8,10 +8,10 @@ export const TipoProdutoDetalhesPage: React.FC = () => {
       nomeEntidade="Tipo de Produto"
       artigoDefinido="o"
       rotaBase="/tipos-produto"
-      endpointBase="/tipos-peca"
-      queryKeyBase="tipo-peca"
+      endpointBase="/tipos-produto"
+      queryKeyBase="tipo-produto"
       labelCampoNome="Nome do Tipo de Produto"
-      maxLengthNome={LIMITES_CAMPOS.TIPO_PECA}
+      maxLengthNome={LIMITES_CAMPOS.TIPO_PRODUTO}
     />
   );
 };

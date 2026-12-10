@@ -11,11 +11,11 @@ export const TiposProdutoPage: React.FC = () => {
       textoBotaoNovo="Novo Tipo de Produto"
       tituloColunaNome="Tipo de Produto"
       labelCampoNome="Nome do Tipo de Produto"
-      maxLengthNome={LIMITES_CAMPOS.TIPO_PECA}
+      maxLengthNome={LIMITES_CAMPOS.TIPO_PRODUTO}
       rotaBase="/tipos-produto"
-      endpointBase="/tipos-peca"
-      storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_TIPOS_PECA}
-      storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_TIPOS_PECA}
+      endpointBase="/tipos-produto"
+      storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_TIPOS_PRODUTO}
+      storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_TIPOS_PRODUTO}
     />
   );
 };

@@ -8,9 +8,9 @@ import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.comum.util.ServiceUtils;
-import com.erp.peca.domain.Peca;
-import com.erp.peca.repository.PecaRepository;
-import com.erp.peca.service.PecaEstoqueService;
+import com.erp.produto.domain.Produto;
+import com.erp.produto.repository.ProdutoRepository;
+import com.erp.produto.service.ProdutoEstoqueService;
 import com.erp.veiculo.domain.Veiculo;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.venda.domain.FormaPagamento;
@@ -50,8 +50,8 @@ public class VendaService {
   private final VeiculoRepository veiculoRepository;
   private final ClienteRepository clienteRepository;
   private final FormaPagamentoRepository formaPagamentoRepository;
-  private final PecaRepository pecaRepository;
-  private final PecaEstoqueService pecaEstoqueService;
+  private final ProdutoRepository produtoRepository;
+  private final ProdutoEstoqueService produtoEstoqueService;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(VendaFiltroForm filtro, Pageable pageable) {
@@ -203,8 +203,8 @@ public class VendaService {
 
     if (StatusVendaEnum.FINALIZADA.equals(venda.getStatus())) {
       for (VendaItem item : venda.getItens()) {
-        pecaEstoqueService.registrarEstornoVenda(
-            item.getPeca().getId(),
+        produtoEstoqueService.registrarEstornoVenda(
+            item.getProduto().getId(),
             item.getQuantidade(),
             item.getCustoUnitario(),
             venda.getId(),
@@ -238,8 +238,8 @@ public class VendaService {
     }
 
     for (VendaItem item : venda.getItens()) {
-      pecaEstoqueService.registrarSaidaVenda(
-          item.getPeca().getId(),
+      produtoEstoqueService.registrarSaidaVenda(
+          item.getProduto().getId(),
           item.getQuantidade(),
           item.getCustoUnitario(),
           venda.getId(),
@@ -261,28 +261,28 @@ public class VendaService {
     BigDecimal subtotal = BigDecimal.ZERO;
 
     for (VendaItemRequest itemReq : request.getItens()) {
-      Peca peca = pecaRepository.findByIdAndEmpresaId(itemReq.getPecaId(), empresaId)
-          .orElseThrow(() -> new BusinessException("Produto ID " + itemReq.getPecaId() + " não encontrado na empresa ativa."));
+      Produto produto = produtoRepository.findByIdAndEmpresaId(itemReq.getProdutoId(), empresaId)
+          .orElseThrow(() -> new BusinessException("Produto ID " + itemReq.getProdutoId() + " não encontrado na empresa ativa."));
 
       BigDecimal quantidade = itemReq.getQuantidade();
       if (quantidade == null || quantidade.compareTo(BigDecimal.ZERO) <= 0) {
-        throw new BusinessException("A quantidade do produto '" + peca.getNome() + "' deve ser maior que zero.");
+        throw new BusinessException("A quantidade do produto '" + produto.getNome() + "' deve ser maior que zero.");
       }
 
       BigDecimal valorUnitario = itemReq.getValorUnitario();
       if (valorUnitario == null || valorUnitario.compareTo(BigDecimal.ZERO) < 0) {
-        throw new BusinessException("Valor unitário inválido para o produto '" + peca.getNome() + "'.");
+        throw new BusinessException("Valor unitário inválido para o produto '" + produto.getNome() + "'.");
       }
       valorUnitario = valorUnitario.setScale(2, RoundingMode.HALF_UP);
 
-      BigDecimal custoUnitario = peca.getUltimoCusto() != null
-          ? peca.getUltimoCusto().setScale(2, RoundingMode.HALF_UP)
+      BigDecimal custoUnitario = produto.getUltimoCusto() != null
+          ? produto.getUltimoCusto().setScale(2, RoundingMode.HALF_UP)
           : BigDecimal.ZERO;
 
       BigDecimal subtotalItem = quantidade.multiply(valorUnitario).setScale(2, RoundingMode.HALF_UP);
 
       VendaItem item = VendaItem.builder()
-          .peca(peca)
+          .produto(produto)
           .quantidade(quantidade)
           .valorUnitario(valorUnitario)
           .custoUnitario(custoUnitario)

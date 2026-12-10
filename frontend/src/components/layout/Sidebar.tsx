@@ -86,9 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
 
   const rotaPertenceAoModuloProdutos =
     rotaCorresponde('/produtos') ||
-    rotaCorresponde('/pecas') ||
     rotaCorresponde('/tipos-produto') ||
-    rotaCorresponde('/tipos-peca') ||
     rotaCorresponde('/marcas-produto') ||
     rotaCorresponde('/unidades-medida') ||
     rotaCorresponde('/motivos-baixa-estoque');

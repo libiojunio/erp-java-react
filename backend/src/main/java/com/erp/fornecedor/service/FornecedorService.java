@@ -16,7 +16,7 @@ import com.erp.fornecedor.dto.FornecedorResponse;
 import com.erp.fornecedor.mapper.FornecedorMapeador;
 import com.erp.fornecedor.repository.FornecedorRepository;
 import com.erp.fornecedor.repository.FornecedorSpecification;
-import com.erp.peca.repository.PecaMovimentacaoRepository;
+import com.erp.produto.repository.ProdutoMovimentacaoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 public class FornecedorService {
 
   private final FornecedorRepository fornecedorRepository;
-  private final PecaMovimentacaoRepository movimentacaoRepository;
+  private final ProdutoMovimentacaoRepository movimentacaoRepository;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(FornecedorFiltroForm filtro, Pageable pageable) {

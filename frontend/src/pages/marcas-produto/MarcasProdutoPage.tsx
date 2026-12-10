@@ -11,11 +11,11 @@ export const MarcasProdutoPage: React.FC = () => {
       textoBotaoNovo="Nova Marca de Produto"
       tituloColunaNome="Marca de Produto"
       labelCampoNome="Nome da Marca de Produto"
-      maxLengthNome={LIMITES_CAMPOS.MARCA_PECA}
+      maxLengthNome={LIMITES_CAMPOS.MARCA_PRODUTO}
       rotaBase="/marcas-produto"
-      endpointBase="/marcas-peca"
-      storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_MARCAS_PECA}
-      storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_MARCAS_PECA}
+      endpointBase="/marcas-produto"
+      storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_MARCAS_PRODUTO}
+      storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_MARCAS_PRODUTO}
     />
   );
 };

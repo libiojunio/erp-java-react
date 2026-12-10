@@ -13,10 +13,10 @@ export interface VeiculoBuscaItem {
 
 export interface VendaItemDto {
   id?: number;
-  pecaId: number;
-  pecaCodigo?: string | null;
-  pecaNome: string;
-  tipoPecaNome?: string | null;
+  produtoId: number;
+  produtoCodigo?: string | null;
+  produtoNome: string;
+  tipoProdutoNome?: string | null;
   unidadeMedidaNome?: string | null;
   estoqueAtual?: number;
   quantidade: number;

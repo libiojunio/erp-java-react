@@ -1,7 +1,7 @@
 package com.erp.venda.domain;
 
 import com.erp.comum.audit.AuditableEntity;
-import com.erp.peca.domain.Peca;
+import com.erp.produto.domain.Produto;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,8 +25,8 @@ public class VendaItem extends AuditableEntity {
   private Venda venda;
 
   @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "peca_id", nullable = false)
-  private Peca peca;
+  @JoinColumn(name = "produto_id", nullable = false)
+  private Produto produto;
 
   @Column(nullable = false, precision = 12, scale = 3)
   private BigDecimal quantidade;

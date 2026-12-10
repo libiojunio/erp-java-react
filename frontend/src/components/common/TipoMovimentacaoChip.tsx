@@ -1,6 +1,6 @@
 import React from 'react';
 import { Chip, SxProps, Theme } from '@mui/material';
-import { TipoMovimentacaoPecaEnum } from '../../enums/TipoMovimentacaoPecaEnum';
+import { TipoMovimentacaoProdutoEnum } from '../../enums/TipoMovimentacaoProdutoEnum';
 
 export interface TipoMovimentacaoChipProps {
   tipo: string;
@@ -14,11 +14,11 @@ export const TipoMovimentacaoChip: React.FC<TipoMovimentacaoChipProps> = ({
   sx,
 }) => {
   let cor: 'success' | 'warning' | 'error' | 'info' = 'info';
-  if (tipo === TipoMovimentacaoPecaEnum.ENTRADA) {
+  if (tipo === TipoMovimentacaoProdutoEnum.ENTRADA) {
     cor = 'success';
-  } else if (tipo === TipoMovimentacaoPecaEnum.SAIDA_VENDA) {
+  } else if (tipo === TipoMovimentacaoProdutoEnum.SAIDA_VENDA) {
     cor = 'warning';
-  } else if (tipo === TipoMovimentacaoPecaEnum.BAIXA_MANUAL) {
+  } else if (tipo === TipoMovimentacaoProdutoEnum.BAIXA_MANUAL) {
     cor = 'error';
   }
 
