@@ -59,3 +59,15 @@ export interface ConfirmacaoCadastroResultado {
   email: string;
   confirmadoEm: string;
 }
+
+export interface UsuarioFormState {
+  nome: string;
+  email: string;
+  senha: string;
+  confirmarSenha: string;
+  perfisIds: string[];
+  empresasIds: string[];
+  empresaPadraoId: string;
+  enviarEmailConfirmacao: boolean;
+  versao?: number;
+}

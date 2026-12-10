@@ -23,5 +23,3 @@ export * from './CampoCliente';
 export * from './CampoFornecedor';
 export * from './CampoVeiculo';
 export * from './CampoProduto';
-export * from './CardClientesVinculados';
-export * from './CardItensVenda';

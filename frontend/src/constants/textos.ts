@@ -20,6 +20,14 @@ export const LABEL_VISUALIZAR_ARQUIVO = 'Visualizar arquivo';
 export const ROTULO_EMPRESA_ATIVA = 'Empresa Ativa: ';
 export const SEM_EMPRESA_SELECIONADA = 'Nenhuma selecionada';
 
+export const MENSAGENS_COMUNS = {
+  CONCORRENCIA_DETALHES:
+    'Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.',
+  SITUACAO_ALTERADA_SUCESSO: 'Situação alterada com sucesso!',
+  ERRO_ALTERAR_SITUACAO: 'Erro ao alterar a situação do registro.',
+  ERRO_SALVAR_GENERICO: 'Erro ao salvar o registro. Verifique os dados informados.',
+} as const;
+
 export const STORAGE_KEYS = {
   MODO_ESCURO: 'erp_modo_escuro',
   TOKEN: 'erp_token',
