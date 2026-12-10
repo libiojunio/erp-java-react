@@ -1,4 +1,4 @@
-﻿-- ============================================================================
+-- ============================================================================
 -- V2__dados_iniciais.sql
 -- Delta Lubrificantes - Carga inicial do sistema (Perfis, Empresa única,
 -- Administrador inicial e catálogo básico de marcas, modelos e cores)
