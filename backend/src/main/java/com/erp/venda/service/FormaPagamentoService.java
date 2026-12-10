@@ -1,10 +1,12 @@
 package com.erp.venda.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.venda.domain.FormaPagamento;
 import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.dto.FormaPagamentoFiltroForm;
@@ -21,7 +23,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,7 +37,7 @@ public class FormaPagamentoService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(FormaPagamentoFiltroForm filtro, Pageable pageable) {
-    Pageable paginacao = filtro != null ? filtro.toPageable(pageable) : pageable;
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     FormaPagamentoMapeador mapeador = new FormaPagamentoMapeador(
         FormaPagamentoMapeador.ID,
@@ -56,24 +57,13 @@ public class FormaPagamentoService {
   public List<OpcaoSelectDto> listarOpcoes() {
     return formaPagamentoRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
-        .map(fp -> OpcaoSelectDto.builder()
-            .id(fp.getId().intValue())
-            .codigo(String.valueOf(fp.getId()))
-            .valor(String.valueOf(fp.getId()))
-            .descricao(fp.getNome())
-            .build())
+        .map(fp -> OpcaoSelectDto.de(fp.getId(), fp.getNome()))
         .collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
-
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -85,7 +75,7 @@ public class FormaPagamentoService {
 
   @Transactional
   public FormaPagamentoResponse criar(FormaPagamentoRequest request) {
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome da forma de pagamento é obrigatório.");
     if (formaPagamentoRepository.existsByNomeIgnoreCase(nomeLimpo)) {
       throw new BusinessException("Já existe uma forma de pagamento cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -108,11 +98,9 @@ public class FormaPagamentoService {
     FormaPagamento entidade = formaPagamentoRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Forma de pagamento não encontrada com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(entidade.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), entidade.getVersao());
 
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome da forma de pagamento é obrigatório.");
     if (formaPagamentoRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
       throw new BusinessException("Já existe outra forma de pagamento cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -131,10 +119,7 @@ public class FormaPagamentoService {
     FormaPagamento entidade = formaPagamentoRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Forma de pagamento não encontrada com ID: " + id));
 
-    SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacao == null) {
-      throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
-    }
+    SituacaoRegistroEnum situacao = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_TEXTO);
 
     if (SituacaoRegistroEnum.INATIVO.equals(situacao)
         && vendaRepository.existsByFormaPagamentoIdAndStatus(id, StatusVendaEnum.ORCAMENTO)) {
@@ -166,12 +151,5 @@ public class FormaPagamentoService {
       throw new BusinessException("O máximo de parcelas deve ficar entre 1 e 24.");
     }
     return max;
-  }
-
-  private String normalizarNome(String nome) {
-    if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome da forma de pagamento é obrigatório.");
-    }
-    return nome.trim();
   }
 }

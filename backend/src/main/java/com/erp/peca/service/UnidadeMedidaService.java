@@ -1,10 +1,12 @@
 package com.erp.peca.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.peca.domain.UnidadeMedida;
 import com.erp.peca.dto.UnidadeMedidaFiltroForm;
 import com.erp.peca.dto.UnidadeMedidaRequest;
@@ -22,7 +24,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,7 +39,7 @@ public class UnidadeMedidaService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(UnidadeMedidaFiltroForm filtro, Pageable pageable) {
-    Pageable paginacao = filtro != null ? filtro.toPageable(pageable) : pageable;
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     UnidadeMedidaMapeador mapeador = new UnidadeMedidaMapeador(
         UnidadeMedidaMapeador.ID,
@@ -55,24 +56,13 @@ public class UnidadeMedidaService {
   public List<OpcaoSelectDto> listarOpcoes() {
     return unidadeMedidaRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
-        .map(un -> OpcaoSelectDto.builder()
-            .id(un.getId().intValue())
-            .codigo(String.valueOf(un.getId()))
-            .valor(String.valueOf(un.getId()))
-            .descricao(un.getNome())
-            .build())
+        .map(un -> OpcaoSelectDto.de(un.getId(), un.getNome()))
         .collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
-
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -84,7 +74,7 @@ public class UnidadeMedidaService {
 
   @Transactional
   public UnidadeMedidaResponse criar(UnidadeMedidaRequest request) {
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome da unidade de medida é obrigatório.");
     if (unidadeMedidaRepository.existsByNomeIgnoreCase(nomeLimpo)) {
       throw new BusinessException("Já existe uma unidade de medida cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -103,11 +93,9 @@ public class UnidadeMedidaService {
     UnidadeMedida entidade = unidadeMedidaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Unidade de medida não encontrada com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(entidade.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), entidade.getVersao());
 
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome da unidade de medida é obrigatório.");
     if (unidadeMedidaRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
       throw new BusinessException("Já existe outra unidade de medida cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -121,10 +109,7 @@ public class UnidadeMedidaService {
     UnidadeMedida entidade = unidadeMedidaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Unidade de medida não encontrada com ID: " + id));
 
-    SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacao == null) {
-      throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
-    }
+    SituacaoRegistroEnum situacao = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_TEXTO);
 
     if (SituacaoRegistroEnum.INATIVO.equals(situacao)
         && vendaItemRepository.existsByPecaUnidadeMedidaIdAndVendaStatus(id, StatusVendaEnum.ORCAMENTO)) {
@@ -145,12 +130,5 @@ public class UnidadeMedidaService {
     }
 
     unidadeMedidaRepository.delete(entidade);
-  }
-
-  private String normalizarNome(String nome) {
-    if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome da unidade de medida é obrigatório.");
-    }
-    return nome.trim();
   }
 }

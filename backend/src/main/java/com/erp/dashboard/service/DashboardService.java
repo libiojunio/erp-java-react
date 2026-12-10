@@ -2,7 +2,6 @@ package com.erp.dashboard.service;
 
 import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.domain.enums.EnumPersistivelUtils;
-import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.dashboard.dto.DashboardItemEstoqueResponse;
 import com.erp.dashboard.dto.DashboardResumoResponse;
@@ -41,7 +40,7 @@ public class DashboardService {
 
   @Transactional(readOnly = true)
   public DashboardResumoResponse obterResumo(LocalDate dataReferencia) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     LocalDate dia = dataReferencia != null ? dataReferencia : LocalDate.now();
     LocalDateTime inicioDia = dia.atStartOfDay();
     LocalDateTime fimDia = dia.plusDays(1).atStartOfDay();
@@ -117,13 +116,5 @@ public class DashboardService {
             Comparator.nullsLast(Comparator.reverseOrder())
         ))
         .toList();
-  }
-
-  private Long obterEmpresaAtivaId() {
-    Long empresaId = TenantContext.getTenantId();
-    if (empresaId == null) {
-      throw new BusinessException("Nenhuma empresa ativa identificada na sessão");
-    }
-    return empresaId;
   }
 }

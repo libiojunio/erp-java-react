@@ -106,17 +106,15 @@ public class AuthService {
 
   @Transactional
   public ConfirmacaoCadastroResponse confirmarCadastro(String token) {
-    if (token == null || token.trim().isEmpty()) {
-      throw new BusinessException("O token de confirmação é obrigatório.");
-    }
+    String tokenLimpo = validarTokenObrigatorio(token, "O token de confirmação é obrigatório.");
 
-    Usuario usuario = usuarioRepository.findByTokenConfirmacao(token.trim())
+    Usuario usuario = usuarioRepository.findByTokenConfirmacao(tokenLimpo)
         .orElseThrow(() -> new BusinessException("Link de confirmação inválido ou já utilizado."));
 
-    if (usuario.getTokenConfirmacaoExpiraEm() != null
-        && usuario.getTokenConfirmacaoExpiraEm().isBefore(LocalDateTime.now())) {
-      throw new BusinessException("O link de confirmação expirou. Solicite ao administrador o reenvio do e-mail.");
-    }
+    validarExpiracaoToken(
+        usuario.getTokenConfirmacaoExpiraEm(),
+        "O link de confirmação expirou. Solicite ao administrador o reenvio do e-mail."
+    );
 
     if (SituacaoUsuarioEnum.BLOQUEADO.equals(usuario.getSituacao())) {
       throw new BusinessException("Usuário bloqueado. Solicite ao administrador o desbloqueio do acesso.");
@@ -130,26 +128,20 @@ public class AuthService {
     usuario.setSituacao(SituacaoUsuarioEnum.ATIVO);
     usuarioRepository.save(usuario);
 
-    return ConfirmacaoCadastroResponse.builder()
-        .nome(usuario.getNome())
-        .email(usuario.getEmail())
-        .confirmadoEm(agora)
-        .build();
+    return construirRespostaConfirmacao(usuario, agora);
   }
 
   @Transactional
   public ConfirmacaoCadastroResponse confirmarAlteracaoSenha(String token) {
-    if (token == null || token.trim().isEmpty()) {
-      throw new BusinessException("O token de confirmação de alteração de senha é obrigatório.");
-    }
+    String tokenLimpo = validarTokenObrigatorio(token, "O token de confirmação de alteração de senha é obrigatório.");
 
-    Usuario usuario = usuarioRepository.findByTokenAlteracaoSenha(token.trim())
+    Usuario usuario = usuarioRepository.findByTokenAlteracaoSenha(tokenLimpo)
         .orElseThrow(() -> new BusinessException("Link de confirmação inválido ou já utilizado."));
 
-    if (usuario.getTokenAlteracaoSenhaExpiraEm() != null
-        && usuario.getTokenAlteracaoSenhaExpiraEm().isBefore(LocalDateTime.now())) {
-      throw new BusinessException("O link de confirmação expirou. Solicite uma nova alteração de senha ao administrador.");
-    }
+    validarExpiracaoToken(
+        usuario.getTokenAlteracaoSenhaExpiraEm(),
+        "O link de confirmação expirou. Solicite uma nova alteração de senha ao administrador."
+    );
 
     if (usuario.getSenhaPendente() == null || usuario.getSenhaPendente().isBlank()) {
       throw new BusinessException("Não há nenhuma alteração de senha pendente para este usuário.");
@@ -162,26 +154,20 @@ public class AuthService {
     usuario.setTokenAlteracaoSenhaExpiraEm(null);
     usuarioRepository.save(usuario);
 
-    return ConfirmacaoCadastroResponse.builder()
-        .nome(usuario.getNome())
-        .email(usuario.getEmail())
-        .confirmadoEm(agora)
-        .build();
+    return construirRespostaConfirmacao(usuario, agora);
   }
 
   @Transactional
   public ConfirmacaoCadastroResponse confirmarAlteracaoEmail(String token) {
-    if (token == null || token.trim().isEmpty()) {
-      throw new BusinessException("O token de confirmação de alteração de e-mail é obrigatório.");
-    }
+    String tokenLimpo = validarTokenObrigatorio(token, "O token de confirmação de alteração de e-mail é obrigatório.");
 
-    Usuario usuario = usuarioRepository.findByTokenAlteracaoEmail(token.trim())
+    Usuario usuario = usuarioRepository.findByTokenAlteracaoEmail(tokenLimpo)
         .orElseThrow(() -> new BusinessException("Link de confirmação inválido ou já utilizado."));
 
-    if (usuario.getTokenAlteracaoEmailExpiraEm() != null
-        && usuario.getTokenAlteracaoEmailExpiraEm().isBefore(LocalDateTime.now())) {
-      throw new BusinessException("O link de confirmação expirou. Solicite uma nova alteração de e-mail ao administrador.");
-    }
+    validarExpiracaoToken(
+        usuario.getTokenAlteracaoEmailExpiraEm(),
+        "O link de confirmação expirou. Solicite uma nova alteração de e-mail ao administrador."
+    );
 
     String novoEmail = usuario.getEmailPendente();
     if (novoEmail == null || novoEmail.isBlank()) {
@@ -201,11 +187,7 @@ public class AuthService {
     usuario.setTokenAlteracaoEmailExpiraEm(null);
     usuarioRepository.save(usuario);
 
-    return ConfirmacaoCadastroResponse.builder()
-        .nome(usuario.getNome())
-        .email(usuario.getEmail())
-        .confirmadoEm(agora)
-        .build();
+    return construirRespostaConfirmacao(usuario, agora);
   }
 
   @Transactional(readOnly = true)
@@ -309,6 +291,27 @@ public class AuthService {
         "Credenciais de acesso inválidas. Restam " + restantes
             + " tentativa(s) antes do bloqueio do acesso."
     );
+  }
+
+  private String validarTokenObrigatorio(String token, String mensagemErro) {
+    if (token == null || token.trim().isEmpty()) {
+      throw new BusinessException(mensagemErro);
+    }
+    return token.trim();
+  }
+
+  private void validarExpiracaoToken(LocalDateTime expiraEm, String mensagemErro) {
+    if (expiraEm != null && expiraEm.isBefore(LocalDateTime.now())) {
+      throw new BusinessException(mensagemErro);
+    }
+  }
+
+  private ConfirmacaoCadastroResponse construirRespostaConfirmacao(Usuario usuario, LocalDateTime confirmadoEm) {
+    return ConfirmacaoCadastroResponse.builder()
+        .nome(usuario.getNome())
+        .email(usuario.getEmail())
+        .confirmadoEm(confirmadoEm)
+        .build();
   }
 
   private Usuario getUsuarioLogado() {

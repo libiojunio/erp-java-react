@@ -32,6 +32,18 @@ public class OpcaoSelectDto {
     this.descricao = descricao;
   }
 
+  public static OpcaoSelectDto de(Long id, String descricao) {
+    if (id == null) {
+      return null;
+    }
+    return OpcaoSelectDto.builder()
+        .id(id.intValue())
+        .codigo(String.valueOf(id))
+        .valor(String.valueOf(id))
+        .descricao(descricao)
+        .build();
+  }
+
   public static OpcaoSelectDto de(EnumPersistivel enumItem) {
     if (enumItem == null) {
       return null;

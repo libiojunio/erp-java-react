@@ -7,9 +7,10 @@ import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.peca.domain.Peca;
 import com.erp.peca.repository.PecaRepository;
-import com.erp.peca.service.PecaService;
+import com.erp.peca.service.PecaEstoqueService;
 import com.erp.veiculo.domain.Veiculo;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.venda.domain.FormaPagamento;
@@ -50,12 +51,12 @@ public class VendaService {
   private final ClienteRepository clienteRepository;
   private final FormaPagamentoRepository formaPagamentoRepository;
   private final PecaRepository pecaRepository;
-  private final PecaService pecaService;
+  private final PecaEstoqueService pecaEstoqueService;
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(VendaFiltroForm filtro, Pageable pageable) {
-    Long empresaId = obterEmpresaAtivaId();
-    Pageable paginacao = filtro != null ? filtro.toPageable(pageable) : pageable;
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     VendaMapeador mapeador = new VendaMapeador(
         VendaMapeador.ID,
@@ -87,12 +88,7 @@ public class VendaService {
     List<FormaPagamento> formasAtivas = formaPagamentoRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO);
 
     List<OpcaoSelectDto> formas = formasAtivas.stream()
-        .map(fp -> OpcaoSelectDto.builder()
-            .id(fp.getId().intValue())
-            .codigo(String.valueOf(fp.getId()))
-            .valor(String.valueOf(fp.getId()))
-            .descricao(fp.getNome())
-            .build())
+        .map(fp -> OpcaoSelectDto.de(fp.getId(), fp.getNome()))
         .collect(Collectors.toList());
 
     List<FormaPagamentoResponse> formasDetalhes = formasAtivas.stream()
@@ -108,7 +104,7 @@ public class VendaService {
 
   @Transactional(readOnly = true)
   public VendaResponse buscarPorId(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Venda venda = vendaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada com ID: " + id));
     return VendaResponse.fromEntity(venda);
@@ -116,7 +112,7 @@ public class VendaService {
 
   @Transactional
   public VendaResponse criar(VendaRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Veiculo veiculo = validarEBuscarVeiculo(request.getVeiculoId(), empresaId);
     Cliente cliente = validarEBuscarClienteVinculado(veiculo, request.getClienteId(), empresaId);
     FormaPagamento formaPagamento = buscarFormaPagamento(request.getFormaPagamentoId());
@@ -130,7 +126,7 @@ public class VendaService {
         .quantidadeParcelas(parcelas)
         .dataVenda(request.getDataVenda())
         .status(StatusVendaEnum.ORCAMENTO)
-        .observacoes(normalizarObservacoes(request.getObservacoes()))
+        .observacoes(ServiceUtils.normalizarTextoOpcional(request.getObservacoes()))
         .build();
 
     preencherItensETotais(venda, request, empresaId);
@@ -146,7 +142,7 @@ public class VendaService {
 
   @Transactional
   public VendaResponse atualizar(Long id, VendaRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Venda venda = vendaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada com ID: " + id));
 
@@ -154,9 +150,7 @@ public class VendaService {
       throw new BusinessException("Somente vendas com status Orçamento podem ser editadas.");
     }
 
-    if (request.getVersao() != null && !request.getVersao().equals(venda.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), venda.getVersao());
 
     Veiculo veiculo = validarEBuscarVeiculo(request.getVeiculoId(), empresaId);
     Cliente cliente = validarEBuscarClienteVinculado(veiculo, request.getClienteId(), empresaId);
@@ -168,7 +162,7 @@ public class VendaService {
     venda.setFormaPagamento(formaPagamento);
     venda.setQuantidadeParcelas(parcelas);
     venda.setDataVenda(request.getDataVenda());
-    venda.setObservacoes(normalizarObservacoes(request.getObservacoes()));
+    venda.setObservacoes(ServiceUtils.normalizarTextoOpcional(request.getObservacoes()));
 
     preencherItensETotais(venda, request, empresaId);
 
@@ -183,7 +177,7 @@ public class VendaService {
 
   @Transactional
   public VendaResponse finalizar(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Venda venda = vendaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada com ID: " + id));
 
@@ -199,7 +193,7 @@ public class VendaService {
 
   @Transactional
   public VendaResponse cancelar(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Venda venda = vendaRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada com ID: " + id));
 
@@ -209,7 +203,7 @@ public class VendaService {
 
     if (StatusVendaEnum.FINALIZADA.equals(venda.getStatus())) {
       for (VendaItem item : venda.getItens()) {
-        pecaService.registrarEstornoVenda(
+        pecaEstoqueService.registrarEstornoVenda(
             item.getPeca().getId(),
             item.getQuantidade(),
             item.getCustoUnitario(),
@@ -227,7 +221,7 @@ public class VendaService {
 
   @Transactional
   public void deletar(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Venda venda = vendaRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Venda não encontrada com ID: " + id));
 
@@ -244,7 +238,7 @@ public class VendaService {
     }
 
     for (VendaItem item : venda.getItens()) {
-      pecaService.registrarSaidaVenda(
+      pecaEstoqueService.registrarSaidaVenda(
           item.getPeca().getId(),
           item.getQuantidade(),
           item.getCustoUnitario(),
@@ -353,20 +347,5 @@ public class VendaService {
       );
     }
     return parcelas;
-  }
-
-  private String normalizarObservacoes(String observacoes) {
-    if (observacoes == null || observacoes.trim().isEmpty()) {
-      return null;
-    }
-    return observacoes.trim();
-  }
-
-  private Long obterEmpresaAtivaId() {
-    Long empresaId = TenantContext.getTenantId();
-    if (empresaId == null) {
-      throw new BusinessException("Nenhuma empresa ativa identificada na sessão");
-    }
-    return empresaId;
   }
 }

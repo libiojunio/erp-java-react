@@ -1,10 +1,12 @@
 package com.erp.peca.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.peca.domain.MotivoBaixaEstoque;
 import com.erp.peca.dto.MotivoBaixaEstoqueFiltroForm;
 import com.erp.peca.dto.MotivoBaixaEstoqueRequest;
@@ -21,7 +23,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,7 +37,7 @@ public class MotivoBaixaEstoqueService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(MotivoBaixaEstoqueFiltroForm filtro, Pageable pageable) {
-    Pageable paginacao = filtro != null ? filtro.toPageable(pageable) : pageable;
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     MotivoBaixaEstoqueMapeador mapeador = new MotivoBaixaEstoqueMapeador(
         MotivoBaixaEstoqueMapeador.ID,
@@ -53,19 +54,14 @@ public class MotivoBaixaEstoqueService {
   public List<OpcaoSelectDto> listarOpcoes() {
     return motivoRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
-        .map(m -> OpcaoSelectDto.builder()
-            .id(m.getId().intValue())
-            .codigo(String.valueOf(m.getId()))
-            .valor(String.valueOf(m.getId()))
-            .descricao(m.getNome())
-            .build())
+        .map(m -> OpcaoSelectDto.de(m.getId(), m.getNome()))
         .collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public List<Map<String, Object>> buscarPorTermo(String termo, Integer limite) {
     String termoLimpo = termo != null ? termo.trim() : "";
-    int limiteEfetivo = limite != null ? Math.min(Math.max(limite, 1), 50) : 50;
+    int limiteEfetivo = ServiceUtils.resolverLimiteBusca(limite, 50, 50);
 
     List<MotivoBaixaEstoque> motivos = termoLimpo.isEmpty()
         ? motivoRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
@@ -89,13 +85,7 @@ public class MotivoBaixaEstoqueService {
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
-
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -107,7 +97,7 @@ public class MotivoBaixaEstoqueService {
 
   @Transactional
   public MotivoBaixaEstoqueResponse criar(MotivoBaixaEstoqueRequest request) {
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome do motivo de baixa é obrigatório.");
     if (motivoRepository.existsByNomeIgnoreCase(nomeLimpo)) {
       throw new BusinessException("Já existe um motivo cadastrado com o nome '" + nomeLimpo + "'.");
     }
@@ -125,11 +115,9 @@ public class MotivoBaixaEstoqueService {
     MotivoBaixaEstoque entidade = motivoRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Motivo de baixa não encontrado com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(entidade.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), entidade.getVersao());
 
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome do motivo de baixa é obrigatório.");
     if (motivoRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
       throw new BusinessException("Já existe outro motivo cadastrado com o nome '" + nomeLimpo + "'.");
     }
@@ -143,10 +131,7 @@ public class MotivoBaixaEstoqueService {
     MotivoBaixaEstoque entidade = motivoRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Motivo de baixa não encontrado com ID: " + id));
 
-    SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacao == null) {
-      throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
-    }
+    SituacaoRegistroEnum situacao = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_TEXTO);
 
     entidade.setSituacao(situacao);
     return MotivoBaixaEstoqueResponse.fromEntity(motivoRepository.save(entidade));
@@ -162,12 +147,5 @@ public class MotivoBaixaEstoqueService {
     }
 
     motivoRepository.delete(entidade);
-  }
-
-  private String normalizarNome(String nome) {
-    if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome do motivo de baixa é obrigatório.");
-    }
-    return nome.trim();
   }
 }

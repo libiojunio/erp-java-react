@@ -1,10 +1,12 @@
 package com.erp.veiculo.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.veiculo.domain.Marca;
 import com.erp.veiculo.dto.MarcaFiltroForm;
 import com.erp.veiculo.dto.MarcaRequest;
@@ -23,7 +25,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -40,10 +41,7 @@ public class MarcaService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(MarcaFiltroForm filtro, Pageable pageable) {
-    Pageable paginacao = pageable;
-    if (filtro != null) {
-      paginacao = filtro.toPageable(pageable);
-    }
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     MarcaMapeador mapeador = new MarcaMapeador(
         MarcaMapeador.ID,
@@ -60,24 +58,13 @@ public class MarcaService {
   public List<OpcaoSelectDto> listarMarcas() {
     return marcaRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
-        .map(marca -> OpcaoSelectDto.builder()
-            .id(marca.getId().intValue())
-            .codigo(String.valueOf(marca.getId()))
-            .valor(String.valueOf(marca.getId()))
-            .descricao(marca.getNome())
-            .build())
+        .map(marca -> OpcaoSelectDto.de(marca.getId(), marca.getNome()))
         .collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
-
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -89,7 +76,7 @@ public class MarcaService {
 
   @Transactional
   public MarcaResponse criar(MarcaRequest request) {
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "O nome da marca é obrigatório.");
     if (marcaRepository.existsByNomeIgnoreCase(nomeLimpo)) {
       throw new BusinessException("Já existe uma marca cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -109,11 +96,9 @@ public class MarcaService {
     Marca marca = marcaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Marca não encontrada com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(marca.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), marca.getVersao());
 
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "O nome da marca é obrigatório.");
     if (marcaRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
       throw new BusinessException("Já existe outra marca cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -126,10 +111,7 @@ public class MarcaService {
 
   @Transactional
   public MarcaResponse alterarSituacao(Long id, String novaSituacao) {
-    SituacaoRegistroEnum situacaoEnum = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacaoEnum == null) {
-      throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
-    }
+    SituacaoRegistroEnum situacaoEnum = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_PADRAO);
 
     Marca marca = marcaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Marca não encontrada com ID: " + id));
@@ -159,12 +141,5 @@ public class MarcaService {
 
     marcaRepository.delete(marca);
     log.info("Marca ID={} excluída com sucesso", id);
-  }
-
-  private String normalizarNome(String nome) {
-    if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("O nome da marca é obrigatório.");
-    }
-    return nome.trim();
   }
 }

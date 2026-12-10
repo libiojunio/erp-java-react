@@ -1,10 +1,12 @@
 package com.erp.seguranca.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.seguranca.domain.Perfil;
 import com.erp.seguranca.dto.PerfilFiltroForm;
 import com.erp.seguranca.dto.PerfilRequest;
@@ -19,7 +21,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,10 +37,7 @@ public class PerfilService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(PerfilFiltroForm filtroForm, Pageable pageable) {
-    Pageable pageableEfetivo = pageable;
-    if (filtroForm != null) {
-      pageableEfetivo = filtroForm.toPageable(pageable);
-    }
+    Pageable pageableEfetivo = ServiceUtils.resolverPageable(filtroForm, pageable);
 
     PerfilMapeador mapeador = new PerfilMapeador(
         PerfilMapeador.ID,
@@ -64,12 +62,7 @@ public class PerfilService {
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(s -> new OpcaoSelectDto(s.getCodigo(), s.getDescricao()))
-        .collect(Collectors.toList());
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -82,7 +75,7 @@ public class PerfilService {
   @Transactional
   public PerfilResponse criar(PerfilRequest request) {
     String codigoNormalizado = normalizarCodigoPerfil(request.getNome());
-    String descricaoLimpa = normalizarDescricao(request.getDescricao());
+    String descricaoLimpa = ServiceUtils.normalizarTextoObrigatorio(request.getDescricao(), "A descrição do perfil é obrigatória.");
 
     if (perfilRepository.existsByNomeIgnoreCase(codigoNormalizado)) {
       throw new BusinessException("Já existe um perfil cadastrado com o código '" + codigoNormalizado + "'.");
@@ -104,12 +97,10 @@ public class PerfilService {
     Perfil perfil = perfilRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Perfil não encontrado com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(perfil.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), perfil.getVersao());
 
     String codigoNormalizado = normalizarCodigoPerfil(request.getNome());
-    String descricaoLimpa = normalizarDescricao(request.getDescricao());
+    String descricaoLimpa = ServiceUtils.normalizarTextoObrigatorio(request.getDescricao(), "A descrição do perfil é obrigatória.");
 
     if (ROLE_ADMIN.equalsIgnoreCase(perfil.getNome()) && !ROLE_ADMIN.equalsIgnoreCase(codigoNormalizado)) {
       throw new BusinessException("Não é permitido alterar o código identificador do perfil administrativo padrão (ROLE_ADMIN).");
@@ -129,10 +120,7 @@ public class PerfilService {
 
   @Transactional
   public PerfilResponse alterarSituacao(Long id, String novaSituacao) {
-    SituacaoRegistroEnum situacaoEnum = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacaoEnum == null) {
-      throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
-    }
+    SituacaoRegistroEnum situacaoEnum = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_PADRAO);
 
     Perfil perfil = perfilRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Perfil não encontrado com ID: " + id));
@@ -178,13 +166,6 @@ public class PerfilService {
       throw new BusinessException("O código do perfil deve ter no máximo 50 caracteres.");
     }
     return limpo;
-  }
-
-  private String normalizarDescricao(String descricao) {
-    if (descricao == null || descricao.trim().isEmpty()) {
-      throw new BusinessException("A descrição do perfil é obrigatória.");
-    }
-    return descricao.trim();
   }
 
   private String formatarDescricaoOpcao(Perfil perfil) {

@@ -9,6 +9,7 @@ import com.erp.peca.dto.PecaFiltroForm;
 import com.erp.peca.dto.PecaRequest;
 import com.erp.peca.dto.PecaResponse;
 import com.erp.peca.dto.SubtrairEstoquePecaRequest;
+import com.erp.peca.service.PecaEstoqueService;
 import com.erp.peca.service.PecaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -33,6 +34,7 @@ import java.util.Map;
 public class PecaController {
 
   private final PecaService pecaService;
+  private final PecaEstoqueService pecaEstoqueService;
 
   @GetMapping
   @Operation(summary = "Lista produtos da empresa ativa com filtros e paginação")
@@ -67,7 +69,7 @@ public class PecaController {
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarMovimentacoes(
       @PathVariable Long id,
       @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
-    return ResponseEntity.ok(ApiResponse.sucesso(pecaService.listarMovimentacoes(id, pageable)));
+    return ResponseEntity.ok(ApiResponse.sucesso(pecaEstoqueService.listarMovimentacoes(id, pageable)));
   }
 
   @PostMapping
@@ -92,7 +94,7 @@ public class PecaController {
   public ResponseEntity<ApiResponse<PecaResponse>> adicionarEstoque(
       @PathVariable Long id,
       @Valid @RequestBody AdicionarEstoquePecaRequest request) {
-    PecaResponse atualizada = pecaService.adicionarEstoque(id, request);
+    PecaResponse atualizada = pecaEstoqueService.adicionarEstoque(id, request);
     return ResponseEntity.ok(ApiResponse.sucesso("Estoque adicionado com sucesso!", atualizada));
   }
 
@@ -101,7 +103,7 @@ public class PecaController {
   public ResponseEntity<ApiResponse<PecaResponse>> subtrairEstoque(
       @PathVariable Long id,
       @Valid @RequestBody SubtrairEstoquePecaRequest request) {
-    PecaResponse atualizada = pecaService.subtrairEstoque(id, request);
+    PecaResponse atualizada = pecaEstoqueService.subtrairEstoque(id, request);
     return ResponseEntity.ok(ApiResponse.sucesso("Baixa de estoque registrada com sucesso!", atualizada));
   }
 

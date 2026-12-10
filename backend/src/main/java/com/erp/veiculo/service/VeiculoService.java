@@ -7,6 +7,7 @@ import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.veiculo.domain.Cor;
 import com.erp.veiculo.domain.Marca;
 import com.erp.veiculo.domain.Modelo;
@@ -23,12 +24,15 @@ import com.erp.veiculo.repository.MarcaRepository;
 import com.erp.veiculo.repository.ModeloRepository;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.veiculo.repository.VeiculoSpecification;
+import com.erp.veiculo.validation.VeiculoPlacaHelper;
 import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,18 +42,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class VeiculoService {
-
-  private static final Pattern PADRAO_PLACA_ANTIGA = Pattern.compile("^[A-Z]{3}[0-9]{4}$");
-  private static final Pattern PADRAO_PLACA_MERCOSUL = Pattern.compile("^[A-Z]{3}[0-9][A-Z][0-9]{2}$");
 
   private final VeiculoRepository veiculoRepository;
   private final MarcaRepository marcaRepository;
@@ -60,11 +58,8 @@ public class VeiculoService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(VeiculoFiltroForm filtro, Pageable pageable) {
-    Long empresaId = obterEmpresaAtivaId();
-    Pageable paginacao = pageable;
-    if (filtro != null) {
-      paginacao = filtro.toPageable(pageable);
-    }
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     ClienteMapeador clienteMapeador = new ClienteMapeador(
         ClienteMapeador.ID,
@@ -90,19 +85,13 @@ public class VeiculoService {
 
   @Transactional(readOnly = true)
   public List<Map<String, Object>> buscarPorTermo(String termo, Integer limite) {
-    Long empresaId = obterEmpresaAtivaId();
-    String termoLimpo = "";
-    if (termo != null) {
-      termoLimpo = termo.trim();
-    }
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    String termoLimpo = termo != null ? termo.trim() : "";
     if (termoLimpo.length() < 2) {
       return List.of();
     }
 
-    int limiteEfetivo = 50;
-    if (limite != null) {
-      limiteEfetivo = Math.min(Math.max(limite, 1), 50);
-    }
+    int limiteEfetivo = ServiceUtils.resolverLimiteBusca(limite, 50, 50);
 
     VeiculoFiltroForm filtro = VeiculoFiltroForm.builder()
         .termo(termoLimpo)
@@ -138,7 +127,7 @@ public class VeiculoService {
 
   @Transactional(readOnly = true)
   public VeiculoResponse buscarPorId(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Veiculo veiculo = veiculoRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
     long totalVendas = vendaRepository.countByVeiculoIdAndEmpresaId(veiculo.getId(), empresaId);
@@ -147,10 +136,10 @@ public class VeiculoService {
 
   @Transactional
   public VeiculoResponse criar(VeiculoRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
-    String placaNormalizada = normalizarPlaca(request.getPlaca());
-    TipoPlacaEnum tipoPlaca = resolverTipoPlaca(placaNormalizada, request.getTipo());
-    String placaAnterior = resolverPlacaAnteriorCriacao(request.getPlacaAnterior(), tipoPlaca);
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    String placaNormalizada = VeiculoPlacaHelper.normalizarPlaca(request.getPlaca());
+    TipoPlacaEnum tipoPlaca = VeiculoPlacaHelper.resolverTipoPlaca(placaNormalizada, request.getTipo());
+    String placaAnterior = VeiculoPlacaHelper.validarPlacaAnterior(request.getPlacaAnterior());
 
     if (veiculoRepository.existsByEmpresaIdAndPlaca(empresaId, placaNormalizada)) {
       throw new BusinessException("Já existe um veículo cadastrado com a placa " + placaNormalizada + " nesta empresa.");
@@ -184,22 +173,20 @@ public class VeiculoService {
 
   @Transactional
   public VeiculoResponse atualizar(Long id, VeiculoRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Veiculo veiculo = veiculoRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(veiculo.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), veiculo.getVersao());
 
-    String novaPlaca = normalizarPlaca(request.getPlaca());
-    TipoPlacaEnum novoTipo = resolverTipoPlaca(novaPlaca, request.getTipo());
+    String novaPlaca = VeiculoPlacaHelper.normalizarPlaca(request.getPlaca());
+    TipoPlacaEnum novoTipo = VeiculoPlacaHelper.resolverTipoPlaca(novaPlaca, request.getTipo());
 
     if (veiculoRepository.existsByEmpresaIdAndPlacaAndIdNot(empresaId, novaPlaca, id)) {
       throw new BusinessException("Já existe outro veículo cadastrado com a placa " + novaPlaca + " nesta empresa.");
     }
 
-    String placaAnterior = resolverPlacaAnteriorAtualizacao(veiculo, novaPlaca, novoTipo, request.getPlacaAnterior());
+    String placaAnterior = VeiculoPlacaHelper.resolverPlacaAnteriorAtualizacao(veiculo, novaPlaca, novoTipo, request.getPlacaAnterior());
     Marca marca = buscarMarcaOpcional(request.getMarcaId());
     Modelo modelo = buscarModeloOpcionalCompativel(request.getModeloId(), marca);
     Cor cor = buscarCorOpcional(request.getCorId());
@@ -231,7 +218,7 @@ public class VeiculoService {
       throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
     }
 
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Veiculo veiculo = veiculoRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
 
@@ -248,7 +235,7 @@ public class VeiculoService {
 
   @Transactional
   public void deletar(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Veiculo veiculo = veiculoRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Veículo não encontrado com ID: " + id));
 
@@ -274,77 +261,6 @@ public class VeiculoService {
         .situacoes(situacoes)
         .tiposPlaca(tiposPlaca)
         .build();
-  }
-
-  private String normalizarPlaca(String placa) {
-    if (placa == null) {
-      throw new BusinessException("A placa do veículo é obrigatória.");
-    }
-    String limpa = placa.replaceAll("[^A-Za-z0-9]", "").toUpperCase();
-    if (limpa.length() != 7) {
-      throw new BusinessException("A placa deve conter exatamente 7 caracteres (sem hífen).");
-    }
-    return limpa;
-  }
-
-  private TipoPlacaEnum resolverTipoPlaca(String placaNormalizada, String tipoInformado) {
-    TipoPlacaEnum tipoDetectado = null;
-    if (PADRAO_PLACA_ANTIGA.matcher(placaNormalizada).matches()) {
-      tipoDetectado = TipoPlacaEnum.ANTIGO;
-    } else if (PADRAO_PLACA_MERCOSUL.matcher(placaNormalizada).matches()) {
-      tipoDetectado = TipoPlacaEnum.MERCOSUL;
-    }
-
-    if (tipoDetectado == null) {
-      throw new BusinessException("Placa inválida. Utilize o padrão antigo (ABC1234) ou Mercosul (ABC1D23).");
-    }
-
-    if (tipoInformado == null || tipoInformado.trim().isEmpty()) {
-      throw new BusinessException("O tipo da placa é obrigatório.");
-    }
-
-    TipoPlacaEnum tipoSolicitado = TipoPlacaEnum.fromValor(tipoInformado);
-    if (tipoSolicitado == null) {
-      throw new BusinessException("Tipo de placa inválido. Deve ser ANTIGO ou MERCOSUL.");
-    }
-    if (!tipoDetectado.equals(tipoSolicitado)) {
-      throw new BusinessException("O formato da placa (" + placaNormalizada + ") não corresponde ao tipo selecionado (" + tipoSolicitado.getCodigo() + ").");
-    }
-
-    return tipoDetectado;
-  }
-
-  private String validarPlacaAnterior(String placaAnteriorInformada) {
-    if (placaAnteriorInformada == null || placaAnteriorInformada.trim().isEmpty()) {
-      return null;
-    }
-    String placaAntLimpa = normalizarPlaca(placaAnteriorInformada);
-    if (!PADRAO_PLACA_ANTIGA.matcher(placaAntLimpa).matches()
-        && !PADRAO_PLACA_MERCOSUL.matcher(placaAntLimpa).matches()) {
-      throw new BusinessException("A placa anterior deve seguir o padrão antigo (ABC1234) ou Mercosul (ABC1D23).");
-    }
-    return placaAntLimpa;
-  }
-
-  private String resolverPlacaAnteriorCriacao(String placaAnteriorInformada, TipoPlacaEnum tipoAtual) {
-    return validarPlacaAnterior(placaAnteriorInformada);
-  }
-
-  private String resolverPlacaAnteriorAtualizacao(
-      Veiculo veiculoAtual,
-      String novaPlaca,
-      TipoPlacaEnum novoTipo,
-      String placaAnteriorInformada) {
-
-    boolean converteuParaMercosul = TipoPlacaEnum.ANTIGO.equals(veiculoAtual.getTipo())
-        && TipoPlacaEnum.MERCOSUL.equals(novoTipo)
-        && !novaPlaca.equals(veiculoAtual.getPlaca());
-
-    if (converteuParaMercosul) {
-      return veiculoAtual.getPlaca();
-    }
-
-    return validarPlacaAnterior(placaAnteriorInformada);
   }
 
   private Marca buscarMarcaOpcional(Long marcaId) {
@@ -396,13 +312,5 @@ public class VeiculoService {
     }
 
     return clientes;
-  }
-
-  private Long obterEmpresaAtivaId() {
-    Long empresaId = TenantContext.getTenantId();
-    if (empresaId == null) {
-      throw new BusinessException("Nenhuma empresa ativa identificada na sessão");
-    }
-    return empresaId;
   }
 }

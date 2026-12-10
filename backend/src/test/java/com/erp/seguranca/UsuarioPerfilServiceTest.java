@@ -22,8 +22,10 @@ import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
 import com.erp.seguranca.service.AuthService;
 import com.erp.seguranca.service.PerfilService;
+import com.erp.seguranca.service.UsuarioContaService;
 import com.erp.seguranca.service.UsuarioService;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,11 +72,24 @@ class UsuarioPerfilServiceTest {
   @InjectMocks
   private PerfilService perfilService;
 
-  @InjectMocks
+  private UsuarioContaService usuarioContaService;
+
   private UsuarioService usuarioService;
 
   @InjectMocks
   private AuthService authService;
+
+  @BeforeEach
+  void setUpUsuarioServices() {
+    usuarioContaService = new UsuarioContaService(usuarioRepository, passwordEncoder, emailService);
+    usuarioService = new UsuarioService(
+        usuarioRepository,
+        perfilRepository,
+        empresaRepository,
+        passwordEncoder,
+        usuarioContaService
+    );
+  }
 
   @AfterEach
   void limparContextoSeguranca() {
@@ -172,7 +187,7 @@ class UsuarioPerfilServiceTest {
     when(usuarioRepository.findDetalhesById(15L)).thenReturn(Optional.of(salvo));
     when(passwordEncoder.encode("NovaSenha123!")).thenReturn("hash_nova");
 
-    UsuarioResponse altResponse = usuarioService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
+    UsuarioResponse altResponse = usuarioContaService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
         .novaSenha("NovaSenha123!")
         .confirmarNovaSenha("NovaSenha123!")
         .build());
@@ -262,7 +277,7 @@ class UsuarioPerfilServiceTest {
         .when(emailService).enviarEmailConfirmacaoAlteracaoSenha(anyString(), anyString(), anyString());
 
     BusinessException ex = assertThrows(BusinessException.class, () ->
-        usuarioService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
+        usuarioContaService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
             .novaSenha("NovaSenha123!")
             .confirmarNovaSenha("NovaSenha123!")
             .build()));
@@ -289,14 +304,14 @@ class UsuarioPerfilServiceTest {
     when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
     when(usuarioRepository.existsByEmailIgnoreCaseAndIdNot("novo@empresa.com.br", 20L)).thenReturn(false);
 
-    usuarioService.reenviarConfirmacaoAlteracaoSenha(20L);
+    usuarioContaService.reenviarConfirmacaoAlteracaoSenha(20L);
     verify(emailService, times(1)).enviarEmailConfirmacaoAlteracaoSenha(
         eq("antigo@empresa.com.br"),
         eq("Maria Souza"),
         contains("/confirmar-alteracao-senha?token=")
     );
 
-    UsuarioResponse respEmail = usuarioService.alterarEmail(
+    UsuarioResponse respEmail = usuarioContaService.alterarEmail(
         20L,
         AlterarEmailUsuarioRequest.builder().novoEmail("Novo@Empresa.com.br").build()
     );
@@ -311,7 +326,7 @@ class UsuarioPerfilServiceTest {
         contains("/confirmar-alteracao-email?token=")
     );
 
-    usuarioService.reenviarConfirmacaoAlteracaoEmail(20L);
+    usuarioContaService.reenviarConfirmacaoAlteracaoEmail(20L);
     verify(emailService, times(2)).enviarEmailConfirmacaoAlteracaoEmail(
         eq("antigo@empresa.com.br"),
         eq("Maria Souza"),
@@ -348,7 +363,7 @@ class UsuarioPerfilServiceTest {
 
     assertThrows(BusinessException.class, () -> usuarioService.alterarSituacao(30L, "ATIVO"));
 
-    UsuarioResponse response = usuarioService.desbloquearAcesso(30L);
+    UsuarioResponse response = usuarioContaService.desbloquearAcesso(30L);
     assertEquals("ATIVO", response.getSituacao());
     assertEquals(0, response.getTentativasLoginFalhas());
     assertNull(response.getBloqueadoEm());
@@ -374,21 +389,21 @@ class UsuarioPerfilServiceTest {
     when(usuarioRepository.findDetalhesById(40L)).thenReturn(Optional.of(usuario));
     when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
 
-    UsuarioResponse respSenha = usuarioService.cancelarAlteracaoSenha(40L);
+    UsuarioResponse respSenha = usuarioContaService.cancelarAlteracaoSenha(40L);
     assertFalse(Boolean.TRUE.equals(respSenha.getAlteracaoSenhaPendente()));
     assertNull(usuario.getSenhaPendente());
     assertNull(usuario.getTokenAlteracaoSenha());
     assertEquals("hash_atual", usuario.getSenha());
 
-    UsuarioResponse respEmail = usuarioService.cancelarAlteracaoEmail(40L);
+    UsuarioResponse respEmail = usuarioContaService.cancelarAlteracaoEmail(40L);
     assertFalse(Boolean.TRUE.equals(respEmail.getAlteracaoEmailPendente()));
     assertNull(respEmail.getEmailPendente());
     assertNull(usuario.getEmailPendente());
     assertNull(usuario.getTokenAlteracaoEmail());
     assertEquals("ana@empresa.com.br", usuario.getEmail());
 
-    assertThrows(BusinessException.class, () -> usuarioService.cancelarAlteracaoSenha(40L));
-    assertThrows(BusinessException.class, () -> usuarioService.cancelarAlteracaoEmail(40L));
+    assertThrows(BusinessException.class, () -> usuarioContaService.cancelarAlteracaoSenha(40L));
+    assertThrows(BusinessException.class, () -> usuarioContaService.cancelarAlteracaoEmail(40L));
   }
 
   @Test
@@ -403,7 +418,7 @@ class UsuarioPerfilServiceTest {
 
     for (String senhaFraca : senhasFracas) {
       assertThrows(BusinessException.class, () ->
-          usuarioService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
+          usuarioContaService.alterarSenha(15L, AlterarSenhaUsuarioRequest.builder()
               .novaSenha(senhaFraca)
               .confirmarNovaSenha(senhaFraca)
               .build()));

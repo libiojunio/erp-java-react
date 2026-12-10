@@ -8,6 +8,7 @@ import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.comum.validation.CnpjValidator;
 import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
@@ -145,9 +146,7 @@ public class EmpresaService {
     Empresa empresa = empresaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Empresa não encontrada com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(empresa.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), empresa.getVersao());
 
     String cnpjLimpo = normalizarCnpj(request.getCnpj());
     String cnpjPersistir = null;
@@ -163,21 +162,10 @@ public class EmpresaService {
     }
 
     empresa.setRazaoSocial(request.getRazaoSocial().trim());
-
-    if (request.getNomeFantasia() != null) {
-      empresa.setNomeFantasia(request.getNomeFantasia().trim());
-    } else {
-      empresa.setNomeFantasia(null);
-    }
-
+    empresa.setNomeFantasia(ServiceUtils.normalizarTextoOpcional(request.getNomeFantasia()));
     empresa.setCnpj(cnpjPersistir);
     empresa.setInscricaoEstadual(request.getInscricaoEstadual());
-
-    if (request.getCep() != null) {
-      empresa.setCep(request.getCep().replaceAll("\\D", ""));
-    } else {
-      empresa.setCep(null);
-    }
+    empresa.setCep(request.getCep() != null ? request.getCep().replaceAll("\\D", "") : null);
 
     empresa.setLogradouro(request.getLogradouro());
     empresa.setNumero(request.getNumero());

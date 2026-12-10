@@ -3,8 +3,6 @@ package com.erp.cliente.service;
 import com.erp.arquivo.dto.ArquivoDto;
 import com.erp.arquivo.service.ArquivoService;
 import com.erp.cliente.domain.Cliente;
-import com.erp.cliente.domain.ClienteContato;
-import com.erp.cliente.domain.ClienteEndereco;
 import com.erp.cliente.domain.enums.SituacaoClienteEnum;
 import com.erp.cliente.domain.enums.TipoContatoEnum;
 import com.erp.cliente.domain.enums.TipoEnderecoEnum;
@@ -13,23 +11,23 @@ import com.erp.cliente.dto.*;
 import com.erp.cliente.mapper.ClienteMapeador;
 import com.erp.cliente.repository.ClienteRepository;
 import com.erp.cliente.repository.ClienteSpecification;
+import com.erp.cliente.validation.ClienteValidador;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
-import com.erp.comum.validation.CnpjValidator;
-import com.erp.comum.validation.CpfValidator;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.veiculo.repository.VeiculoRepository;
 import com.erp.venda.domain.enums.StatusVendaEnum;
 import com.erp.venda.repository.VendaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -47,15 +45,9 @@ public class ClienteService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(ClienteFiltroForm filtroForm, Pageable pageable) {
-    Long empresaId = obterEmpresaAtivaId();
-    Pageable resolvedPageable = pageable;
-    ClienteFiltroForm filtro = filtroForm;
-
-    if (filtro == null) {
-      filtro = new ClienteFiltroForm();
-    } else {
-      resolvedPageable = filtro.toPageable(pageable);
-    }
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    ClienteFiltroForm filtro = filtroForm != null ? filtroForm : new ClienteFiltroForm();
+    Pageable resolvedPageable = filtroForm != null ? filtro.toPageable(pageable) : pageable;
 
     log.debug("Pesquisando clientes da empresa ID {} com filtros: {}", empresaId, filtro);
 
@@ -76,11 +68,8 @@ public class ClienteService {
     if (termo == null || termo.trim().length() < 3) {
       return List.of();
     }
-    int limiteEfetivo = 50;
-    if (limite != null && limite > 0 && limite < 50) {
-      limiteEfetivo = limite;
-    }
-    Long empresaId = obterEmpresaAtivaId();
+    int limiteEfetivo = (limite != null && limite > 0 && limite < 50) ? limite : 50;
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     String termoNormalizado = termo.trim();
     String termoLimpo = termoNormalizado.replaceAll("[^A-Za-z0-9]", "").toUpperCase();
     List<Cliente> encontrados = clienteRepository.buscarAtivosPorNome(
@@ -88,7 +77,7 @@ public class ClienteService {
         SituacaoClienteEnum.ATIVO,
         termoNormalizado,
         termoLimpo,
-        org.springframework.data.domain.PageRequest.of(0, limiteEfetivo)
+        PageRequest.of(0, limiteEfetivo)
     );
 
     ClienteMapeador mapeador = new ClienteMapeador(
@@ -102,7 +91,7 @@ public class ClienteService {
 
   @Transactional(readOnly = true)
   public List<ClienteResponse> listarTodos() {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     return clienteRepository.findByEmpresaIdOrderByIdDesc(empresaId).stream()
         .map(this::carregarResponse)
         .collect(Collectors.toList());
@@ -110,7 +99,7 @@ public class ClienteService {
 
   @Transactional(readOnly = true)
   public ClienteResponse buscarPorId(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Cliente cliente = clienteRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
 
@@ -119,63 +108,27 @@ public class ClienteService {
 
   @Transactional
   public ClienteResponse criar(ClienteRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
-    validarDadosCliente(request, null, empresaId);
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    ClienteValidador.validarDadosCliente(request, null, empresaId, clienteRepository);
 
     TipoPessoaEnum tipoPessoaEnum = TipoPessoaEnum.fromValor(request.getTipoPessoa());
-    String docLimpo = normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
-    String docPersistir = null;
-    if (!docLimpo.isEmpty()) {
-      docPersistir = docLimpo;
-    }
-
-    String nomeFantasia = null;
-    if (request.getNomeFantasia() != null) {
-      nomeFantasia = request.getNomeFantasia().trim();
-    }
-
-    String inscricaoEstadual = null;
-    if (request.getInscricaoEstadual() != null) {
-      inscricaoEstadual = request.getInscricaoEstadual().trim();
-    }
-
-    String email = null;
-    if (request.getEmail() != null) {
-      email = request.getEmail().trim();
-    }
-
-    String telefone = null;
-    if (request.getTelefone() != null) {
-      telefone = request.getTelefone().replaceAll("\\D", "");
-    }
+    String docLimpo = ClienteValidador.normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
 
     Cliente cliente = Cliente.builder()
         .empresaId(empresaId)
         .tipoPessoa(tipoPessoaEnum)
-        .documento(docPersistir)
+        .documento(docLimpo.isEmpty() ? null : docLimpo)
         .nomeRazaoSocial(request.getNomeRazaoSocial().trim())
-        .nomeFantasia(nomeFantasia)
-        .inscricaoEstadual(inscricaoEstadual)
+        .nomeFantasia(ServiceUtils.normalizarTextoOpcional(request.getNomeFantasia()))
+        .inscricaoEstadual(ServiceUtils.normalizarTextoOpcional(request.getInscricaoEstadual()))
         .dataNascimento(request.getDataNascimento())
-        .email(email)
-        .telefone(telefone)
+        .email(ServiceUtils.normalizarTextoOpcional(request.getEmail()))
+        .telefone(limparDigitosMantendoVazio(request.getTelefone()))
         .arquivoId(request.getArquivoId())
         .situacao(SituacaoClienteEnum.ATIVO)
         .build();
 
-    if (request.getEnderecos() != null) {
-      for (ClienteEnderecoDto endDto : request.getEnderecos()) {
-        ClienteEndereco end = endDto.toEntity();
-        cliente.adicionarEndereco(end);
-      }
-    }
-
-    if (request.getContatos() != null) {
-      for (ClienteContatoDto ctoDto : request.getContatos()) {
-        ClienteContato cto = ctoDto.toEntity();
-        cliente.adicionarContato(cto);
-      }
-    }
+    adicionarEnderecosEContatos(cliente, request);
 
     Cliente salvo = clienteRepository.save(cliente);
     log.info("Cliente criado com sucesso: ID={}, Nome={}, EmpresaID={}", salvo.getId(), salvo.getNomeRazaoSocial(), empresaId);
@@ -184,88 +137,40 @@ public class ClienteService {
 
   @Transactional
   public ClienteResponse atualizar(Long id, ClienteRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Cliente cliente = clienteRepository.findWithDetailsByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
 
-    validarDadosCliente(request, id, empresaId);
-
-    if (request.getVersao() != null && !request.getVersao().equals(cliente.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ClienteValidador.validarDadosCliente(request, id, empresaId, clienteRepository);
+    ServiceUtils.validarVersao(request.getVersao(), cliente.getVersao());
 
     TipoPessoaEnum tipoPessoaEnum = TipoPessoaEnum.fromValor(request.getTipoPessoa());
-    String docLimpo = normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
-    String docPersistir = null;
-    if (!docLimpo.isEmpty()) {
-      docPersistir = docLimpo;
-    }
+    String docLimpo = ClienteValidador.normalizarDocumento(request.getDocumento(), tipoPessoaEnum);
 
     cliente.setTipoPessoa(tipoPessoaEnum);
-    cliente.setDocumento(docPersistir);
+    cliente.setDocumento(docLimpo.isEmpty() ? null : docLimpo);
     cliente.setNomeRazaoSocial(request.getNomeRazaoSocial().trim());
-
-    if (request.getNomeFantasia() != null) {
-      cliente.setNomeFantasia(request.getNomeFantasia().trim());
-    } else {
-      cliente.setNomeFantasia(null);
-    }
-
-    if (request.getInscricaoEstadual() != null) {
-      cliente.setInscricaoEstadual(request.getInscricaoEstadual().trim());
-    } else {
-      cliente.setInscricaoEstadual(null);
-    }
-
+    cliente.setNomeFantasia(ServiceUtils.normalizarTextoOpcional(request.getNomeFantasia()));
+    cliente.setInscricaoEstadual(ServiceUtils.normalizarTextoOpcional(request.getInscricaoEstadual()));
     cliente.setDataNascimento(request.getDataNascimento());
-
-    if (request.getEmail() != null) {
-      cliente.setEmail(request.getEmail().trim());
-    } else {
-      cliente.setEmail(null);
-    }
-
-    if (request.getTelefone() != null) {
-      cliente.setTelefone(request.getTelefone().replaceAll("\\D", ""));
-    } else {
-      cliente.setTelefone(null);
-    }
+    cliente.setEmail(ServiceUtils.normalizarTextoOpcional(request.getEmail()));
+    cliente.setTelefone(limparDigitosMantendoVazio(request.getTelefone()));
 
     Long arquivoAntigoId = cliente.getArquivoId();
     cliente.setArquivoId(request.getArquivoId());
+    removerArquivoSubstituido(arquivoAntigoId, request.getArquivoId());
 
-    if (arquivoAntigoId != null) {
-      boolean arquivoFoiAlterado = false;
-      if (request.getArquivoId() == null) {
-        arquivoFoiAlterado = true;
-      } else if (!arquivoAntigoId.equals(request.getArquivoId())) {
-        arquivoFoiAlterado = true;
-      }
-
-      if (arquivoFoiAlterado) {
-        try {
-          arquivoService.deletar(arquivoAntigoId);
-        } catch (Exception e) {
-          log.warn("Não foi possível excluir arquivo antigo ID {}: {}", arquivoAntigoId, e.getMessage());
-        }
-      }
-    }
-
-    // Atualizar endereços somente quando enviados explicitamente no payload
     if (request.getEnderecos() != null) {
       cliente.getEnderecos().clear();
       for (ClienteEnderecoDto endDto : request.getEnderecos()) {
-        ClienteEndereco end = endDto.toEntity();
-        cliente.adicionarEndereco(end);
+        cliente.adicionarEndereco(endDto.toEntity());
       }
     }
 
-    // Atualizar contatos somente quando enviados explicitamente no payload
     if (request.getContatos() != null) {
       cliente.getContatos().clear();
       for (ClienteContatoDto ctoDto : request.getContatos()) {
-        ClienteContato cto = ctoDto.toEntity();
-        cliente.adicionarContato(cto);
+        cliente.adicionarContato(ctoDto.toEntity());
       }
     }
 
@@ -281,7 +186,7 @@ public class ClienteService {
       throw new BusinessException("A situação deve ser ATIVO (1) ou INATIVO (2)");
     }
 
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Cliente cliente = clienteRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
 
@@ -298,7 +203,7 @@ public class ClienteService {
 
   @Transactional
   public void deletar(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Cliente cliente = clienteRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Cliente não encontrado com ID: " + id));
 
@@ -318,101 +223,6 @@ public class ClienteService {
       arquivoService.deletar(arquivoId);
       log.info("Arquivo vinculado ID={} excluído após a remoção do cliente", arquivoId);
     }
-  }
-
-  private ClienteResponse carregarResponse(Cliente cliente) {
-    if (cliente == null) {
-      return null;
-    }
-    ArquivoDto arquivoDto = null;
-    if (cliente.getArquivoId() != null) {
-      try {
-        arquivoDto = arquivoService.buscarDtoPorId(cliente.getArquivoId());
-      } catch (Exception e) {
-        log.warn("Arquivo ID {} não encontrado para cliente ID {}", cliente.getArquivoId(), cliente.getId());
-      }
-    }
-    return ClienteResponse.fromEntity(cliente, arquivoDto);
-  }
-
-  private String normalizarDocumento(String documento, TipoPessoaEnum tipoPessoa) {
-    if (documento == null) {
-      return "";
-    }
-    if (TipoPessoaEnum.PJ.equals(tipoPessoa)) {
-      return CnpjValidator.normalizar(documento);
-    }
-    return documento.replaceAll("\\D", "");
-  }
-
-  private void validarDadosCliente(ClienteRequest request, Long clienteId, Long empresaId) {
-    TipoPessoaEnum tipo = TipoPessoaEnum.fromValor(request.getTipoPessoa());
-    if (tipo == null) {
-      throw new BusinessException("Tipo de pessoa deve ser PF (1) ou PJ (2)");
-    }
-    String docLimpo = normalizarDocumento(request.getDocumento(), tipo);
-
-    if (TipoPessoaEnum.PF.equals(tipo)) {
-      if (!docLimpo.isEmpty() && (docLimpo.length() != 11 || !CpfValidator.isValid(docLimpo))) {
-        throw new BusinessException("CPF informado é inválido: " + request.getDocumento());
-      }
-      if (request.getDataNascimento() != null && request.getDataNascimento().isAfter(LocalDate.now())) {
-        throw new BusinessException("Data de nascimento não pode ser no futuro");
-      }
-    } else if (TipoPessoaEnum.PJ.equals(tipo)) {
-      if (!docLimpo.isEmpty() && (docLimpo.length() != 14 || !CnpjValidator.isValid(docLimpo))) {
-        throw new BusinessException("CNPJ informado é inválido: " + request.getDocumento());
-      }
-    }
-
-    // Unicidade na empresa (apenas quando documento foi informado)
-    if (!docLimpo.isEmpty()) {
-      if (clienteId == null) {
-        if (clienteRepository.existsByEmpresaIdAndDocumento(empresaId, docLimpo)) {
-          throw new BusinessException("Já existe um cliente cadastrado com este documento (" + request.getDocumento() + ") nesta empresa.");
-        }
-      } else {
-        if (clienteRepository.existsByEmpresaIdAndDocumentoAndIdNot(empresaId, docLimpo, clienteId)) {
-          throw new BusinessException("Já existe outro cliente cadastrado com este documento (" + request.getDocumento() + ") nesta empresa.");
-        }
-      }
-    }
-
-    // Regra de múltiplos endereços: se houver endereços, pelo menos um deve ser PRINCIPAL
-    if (request.getEnderecos() != null && !request.getEnderecos().isEmpty()) {
-      long principais = request.getEnderecos().stream()
-          .filter(e -> TipoEnderecoEnum.PRINCIPAL.equals(TipoEnderecoEnum.fromValor(e.getTipo())))
-          .count();
-      if (principais == 0) {
-        throw new BusinessException("É obrigatório informar ao menos um endereço com o tipo 'PRINCIPAL'.");
-      }
-    }
-
-    validarTelefone(request.getTelefone(), "Telefone principal");
-
-    if (request.getContatos() != null) {
-      for (ClienteContatoDto contato : request.getContatos()) {
-        validarTelefone(contato.getTelefone(), "Telefone do contato");
-      }
-    }
-  }
-
-  private void validarTelefone(String telefone, String rotuloCampo) {
-    if (telefone == null || telefone.isBlank()) {
-      return;
-    }
-    String digitos = telefone.replaceAll("\\D", "");
-    if (!digitos.isEmpty() && digitos.length() < 10) {
-      throw new BusinessException(rotuloCampo + " deve conter pelo menos 10 dígitos.");
-    }
-  }
-
-  private Long obterEmpresaAtivaId() {
-    Long empresaId = TenantContext.getTenantId();
-    if (empresaId == null) {
-      throw new BusinessException("Nenhuma empresa ativa identificada na sessão");
-    }
-    return empresaId;
   }
 
   @Transactional(readOnly = true)
@@ -439,5 +249,50 @@ public class ClienteService {
         .tiposEndereco(tiposEndereco)
         .tiposContato(tiposContato)
         .build();
+  }
+
+  private void adicionarEnderecosEContatos(Cliente cliente, ClienteRequest request) {
+    if (request.getEnderecos() != null) {
+      for (ClienteEnderecoDto endDto : request.getEnderecos()) {
+        cliente.adicionarEndereco(endDto.toEntity());
+      }
+    }
+    if (request.getContatos() != null) {
+      for (ClienteContatoDto ctoDto : request.getContatos()) {
+        cliente.adicionarContato(ctoDto.toEntity());
+      }
+    }
+  }
+
+  private void removerArquivoSubstituido(Long arquivoAntigoId, Long novoArquivoId) {
+    if (arquivoAntigoId == null) {
+      return;
+    }
+    if (novoArquivoId == null || !arquivoAntigoId.equals(novoArquivoId)) {
+      try {
+        arquivoService.deletar(arquivoAntigoId);
+      } catch (Exception e) {
+        log.warn("Não foi possível excluir arquivo antigo ID {}: {}", arquivoAntigoId, e.getMessage());
+      }
+    }
+  }
+
+  private String limparDigitosMantendoVazio(String valor) {
+    return valor != null ? valor.replaceAll("\\D", "") : null;
+  }
+
+  private ClienteResponse carregarResponse(Cliente cliente) {
+    if (cliente == null) {
+      return null;
+    }
+    ArquivoDto arquivoDto = null;
+    if (cliente.getArquivoId() != null) {
+      try {
+        arquivoDto = arquivoService.buscarDtoPorId(cliente.getArquivoId());
+      } catch (Exception e) {
+        log.warn("Arquivo ID {} não encontrado para cliente ID {}", cliente.getArquivoId(), cliente.getId());
+      }
+    }
+    return ClienteResponse.fromEntity(cliente, arquivoDto);
   }
 }

@@ -11,7 +11,7 @@ import com.erp.peca.domain.Peca;
 import com.erp.peca.domain.TipoPeca;
 import com.erp.peca.domain.UnidadeMedida;
 import com.erp.peca.repository.PecaRepository;
-import com.erp.peca.service.PecaService;
+import com.erp.peca.service.PecaEstoqueService;
 import com.erp.veiculo.domain.Veiculo;
 import com.erp.veiculo.domain.enums.TipoPlacaEnum;
 import com.erp.veiculo.repository.VeiculoRepository;
@@ -62,7 +62,7 @@ class VendaServiceTest {
   private PecaRepository pecaRepository;
 
   @Mock
-  private PecaService pecaService;
+  private PecaEstoqueService pecaEstoqueService;
 
   @InjectMocks
   private VendaService vendaService;
@@ -196,7 +196,7 @@ class VendaServiceTest {
     assertNotNull(response);
     assertEquals("FINALIZADA", response.getStatus());
     assertEquals(new BigDecimal("210.00"), response.getValorTotal());
-    verify(pecaService).registrarSaidaVenda(100L, new BigDecimal("4"), new BigDecimal("30.00"), 500L, 1L);
+    verify(pecaEstoqueService).registrarSaidaVenda(100L, new BigDecimal("4"), new BigDecimal("30.00"), 500L, 1L);
   }
 
   @Test
@@ -226,7 +226,7 @@ class VendaServiceTest {
     VendaResponse response = vendaService.cancelar(700L);
 
     assertEquals("CANCELADA", response.getStatus());
-    verify(pecaService).registrarEstornoVenda(100L, new BigDecimal("3"), new BigDecimal("30.00"), 700L, 1L);
+    verify(pecaEstoqueService).registrarEstornoVenda(100L, new BigDecimal("3"), new BigDecimal("30.00"), 700L, 1L);
   }
 
   @Test

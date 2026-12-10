@@ -1,10 +1,12 @@
 package com.erp.peca.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.peca.domain.TipoPeca;
 import com.erp.peca.dto.TipoPecaFiltroForm;
 import com.erp.peca.dto.TipoPecaRequest;
@@ -22,7 +24,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,10 +39,7 @@ public class TipoPecaService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(TipoPecaFiltroForm filtro, Pageable pageable) {
-    Pageable paginacao = pageable;
-    if (filtro != null) {
-      paginacao = filtro.toPageable(pageable);
-    }
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     TipoPecaMapeador mapeador = new TipoPecaMapeador(
         TipoPecaMapeador.ID,
@@ -58,24 +56,13 @@ public class TipoPecaService {
   public List<OpcaoSelectDto> listarOpcoes() {
     return tipoPecaRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
-        .map(tipo -> OpcaoSelectDto.builder()
-            .id(tipo.getId().intValue())
-            .codigo(String.valueOf(tipo.getId()))
-            .valor(String.valueOf(tipo.getId()))
-            .descricao(tipo.getNome())
-            .build())
+        .map(tipo -> OpcaoSelectDto.de(tipo.getId(), tipo.getNome()))
         .collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
-
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -87,7 +74,7 @@ public class TipoPecaService {
 
   @Transactional
   public TipoPecaResponse criar(TipoPecaRequest request) {
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome do tipo de produto é obrigatório.");
     if (tipoPecaRepository.existsByNomeIgnoreCase(nomeLimpo)) {
       throw new BusinessException("Já existe um tipo de produto cadastrado com o nome '" + nomeLimpo + "'.");
     }
@@ -107,11 +94,9 @@ public class TipoPecaService {
     TipoPeca tipo = tipoPecaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Tipo de produto não encontrado com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(tipo.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), tipo.getVersao());
 
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome do tipo de produto é obrigatório.");
     if (tipoPecaRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
       throw new BusinessException("Já existe outro tipo de produto cadastrado com o nome '" + nomeLimpo + "'.");
     }
@@ -127,10 +112,7 @@ public class TipoPecaService {
     TipoPeca tipo = tipoPecaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Tipo de produto não encontrado com ID: " + id));
 
-    SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacao == null) {
-      throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
-    }
+    SituacaoRegistroEnum situacao = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_TEXTO);
 
     if (SituacaoRegistroEnum.INATIVO.equals(situacao)
         && vendaItemRepository.existsByPecaTipoPecaIdAndVendaStatus(id, StatusVendaEnum.ORCAMENTO)) {
@@ -152,12 +134,5 @@ public class TipoPecaService {
     }
 
     tipoPecaRepository.delete(tipo);
-  }
-
-  private String normalizarNome(String nome) {
-    if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome do tipo de produto é obrigatório.");
-    }
-    return nome.trim();
   }
 }

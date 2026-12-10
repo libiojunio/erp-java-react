@@ -21,6 +21,7 @@ import com.erp.peca.repository.PecaMovimentacaoRepository;
 import com.erp.peca.repository.PecaRepository;
 import com.erp.peca.repository.TipoPecaRepository;
 import com.erp.peca.repository.UnidadeMedidaRepository;
+import com.erp.peca.service.PecaEstoqueService;
 import com.erp.peca.service.PecaService;
 import com.erp.venda.repository.VendaItemRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -67,7 +68,8 @@ class PecaServiceTest {
   @Mock
   private MotivoBaixaEstoqueRepository motivoBaixaEstoqueRepository;
 
-  @InjectMocks
+  private PecaEstoqueService pecaEstoqueService;
+
   private PecaService pecaService;
 
   private TipoPeca tipoPeca;
@@ -77,6 +79,22 @@ class PecaServiceTest {
   @BeforeEach
   void setUp() {
     TenantContext.setTenantId(1L);
+    pecaEstoqueService = new PecaEstoqueService(
+        pecaRepository,
+        movimentacaoRepository,
+        fornecedorRepository,
+        motivoBaixaEstoqueRepository
+    );
+    pecaService = new PecaService(
+        pecaRepository,
+        tipoPecaRepository,
+        marcaPecaRepository,
+        unidadeMedidaRepository,
+        movimentacaoRepository,
+        vendaItemRepository,
+        motivoBaixaEstoqueRepository,
+        pecaEstoqueService
+    );
     tipoPeca = TipoPeca.builder().id(10L).nome("Óleo").situacao(SituacaoRegistroEnum.ATIVO).build();
     marcaPeca = MarcaPeca.builder().id(30L).nome("Lubrax").situacao(SituacaoRegistroEnum.ATIVO).build();
     unidadeMedida = UnidadeMedida.builder().id(20L).nome("Litro (L)").situacao(SituacaoRegistroEnum.ATIVO).build();
@@ -154,7 +172,7 @@ class PecaServiceTest {
         .observacao("NF 1234")
         .build();
 
-    PecaResponse response = pecaService.adicionarEstoque(5L, req);
+    PecaResponse response = pecaEstoqueService.adicionarEstoque(5L, req);
 
     assertEquals(new BigDecimal("10"), response.getEstoqueAtual());
     assertEquals(new BigDecimal("21.50"), response.getUltimoCusto());
@@ -181,7 +199,7 @@ class PecaServiceTest {
     when(pecaRepository.findByIdAndEmpresaIdComLock(5L, 1L)).thenReturn(Optional.of(peca));
 
     assertThrows(BusinessException.class, () ->
-        pecaService.registrarSaidaVenda(5L, new BigDecimal("5"), new BigDecimal("20.00"), 99L, 1L)
+        pecaEstoqueService.registrarSaidaVenda(5L, new BigDecimal("5"), new BigDecimal("20.00"), 99L, 1L)
     );
   }
 
@@ -219,7 +237,7 @@ class PecaServiceTest {
         .observacao("Embalagem violada")
         .build();
 
-    PecaResponse response = pecaService.subtrairEstoque(5L, req);
+    PecaResponse response = pecaEstoqueService.subtrairEstoque(5L, req);
 
     assertEquals(new BigDecimal("7"), response.getEstoqueAtual());
     ArgumentCaptor<PecaMovimentacao> movCaptor = ArgumentCaptor.forClass(PecaMovimentacao.class);

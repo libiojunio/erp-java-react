@@ -1,11 +1,13 @@
 package com.erp.fornecedor.service;
 
 import com.erp.cliente.domain.enums.TipoPessoaEnum;
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.fornecedor.domain.Fornecedor;
 import com.erp.fornecedor.dto.FornecedorDadosIniciaisResponse;
 import com.erp.fornecedor.dto.FornecedorFiltroForm;
@@ -38,8 +40,8 @@ public class FornecedorService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(FornecedorFiltroForm filtro, Pageable pageable) {
-    Long empresaId = obterEmpresaAtivaId();
-    Pageable paginacao = filtro != null ? filtro.toPageable(pageable) : pageable;
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     FornecedorMapeador mapeador = new FornecedorMapeador(
         FornecedorMapeador.ID,
@@ -58,13 +60,13 @@ public class FornecedorService {
 
   @Transactional(readOnly = true)
   public List<Map<String, Object>> buscarPorTermo(String termo, Integer limite) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     String termoLimpo = termo != null ? termo.trim() : "";
     if (termoLimpo.length() < 2) {
       return List.of();
     }
 
-    int limiteEfetivo = limite != null ? Math.min(Math.max(limite, 1), 50) : 50;
+    int limiteEfetivo = ServiceUtils.resolverLimiteBusca(limite, 50, 50);
 
     List<Fornecedor> fornecedores = fornecedorRepository.buscarAtivosPorTermo(
         empresaId,
@@ -91,9 +93,7 @@ public class FornecedorService {
         .map(OpcaoSelectDto::de)
         .collect(Collectors.toList());
 
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
+    List<OpcaoSelectDto> situacoes = ServiceUtils.listarOpcoesSituacaoRegistro();
 
     return FornecedorDadosIniciaisResponse.builder()
         .tiposPessoa(tipos)
@@ -103,7 +103,7 @@ public class FornecedorService {
 
   @Transactional(readOnly = true)
   public FornecedorResponse buscarPorId(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Fornecedor fornecedor = fornecedorRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Fornecedor não encontrado com ID: " + id));
     return FornecedorResponse.fromEntity(fornecedor);
@@ -111,7 +111,7 @@ public class FornecedorService {
 
   @Transactional
   public FornecedorResponse criar(FornecedorRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     TipoPessoaEnum tipo = resolverTipoPessoa(request.getTipoPessoa());
     String docLimpo = normalizarDocumento(request.getDocumento());
 
@@ -123,11 +123,11 @@ public class FornecedorService {
         .empresaId(empresaId)
         .tipoPessoa(tipo)
         .documento(docLimpo)
-        .nomeRazaoSocial(normalizarTextoObrigatorio(request.getNomeRazaoSocial(), "Nome / Razão Social"))
-        .nomeFantasia(normalizarTextoOpcional(request.getNomeFantasia()))
-        .email(normalizarTextoOpcional(request.getEmail()))
-        .telefone(normalizarTextoOpcional(request.getTelefone()))
-        .observacoes(normalizarTextoOpcional(request.getObservacoes()))
+        .nomeRazaoSocial(ServiceUtils.normalizarTextoObrigatorio(request.getNomeRazaoSocial(), "Nome / Razão Social é obrigatório."))
+        .nomeFantasia(ServiceUtils.normalizarTextoOpcional(request.getNomeFantasia()))
+        .email(ServiceUtils.normalizarTextoOpcional(request.getEmail()))
+        .telefone(ServiceUtils.normalizarTextoOpcional(request.getTelefone()))
+        .observacoes(ServiceUtils.normalizarTextoOpcional(request.getObservacoes()))
         .situacao(SituacaoRegistroEnum.ATIVO)
         .build();
 
@@ -136,13 +136,11 @@ public class FornecedorService {
 
   @Transactional
   public FornecedorResponse atualizar(Long id, FornecedorRequest request) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Fornecedor fornecedor = fornecedorRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Fornecedor não encontrado com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(fornecedor.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), fornecedor.getVersao());
 
     TipoPessoaEnum tipo = resolverTipoPessoa(request.getTipoPessoa());
     String docLimpo = normalizarDocumento(request.getDocumento());
@@ -153,25 +151,22 @@ public class FornecedorService {
 
     fornecedor.setTipoPessoa(tipo);
     fornecedor.setDocumento(docLimpo);
-    fornecedor.setNomeRazaoSocial(normalizarTextoObrigatorio(request.getNomeRazaoSocial(), "Nome / Razão Social"));
-    fornecedor.setNomeFantasia(normalizarTextoOpcional(request.getNomeFantasia()));
-    fornecedor.setEmail(normalizarTextoOpcional(request.getEmail()));
-    fornecedor.setTelefone(normalizarTextoOpcional(request.getTelefone()));
-    fornecedor.setObservacoes(normalizarTextoOpcional(request.getObservacoes()));
+    fornecedor.setNomeRazaoSocial(ServiceUtils.normalizarTextoObrigatorio(request.getNomeRazaoSocial(), "Nome / Razão Social é obrigatório."));
+    fornecedor.setNomeFantasia(ServiceUtils.normalizarTextoOpcional(request.getNomeFantasia()));
+    fornecedor.setEmail(ServiceUtils.normalizarTextoOpcional(request.getEmail()));
+    fornecedor.setTelefone(ServiceUtils.normalizarTextoOpcional(request.getTelefone()));
+    fornecedor.setObservacoes(ServiceUtils.normalizarTextoOpcional(request.getObservacoes()));
 
     return FornecedorResponse.fromEntity(fornecedorRepository.save(fornecedor));
   }
 
   @Transactional
   public FornecedorResponse alterarSituacao(Long id, String novaSituacao) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Fornecedor fornecedor = fornecedorRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Fornecedor não encontrado com ID: " + id));
 
-    SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacao == null) {
-      throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
-    }
+    SituacaoRegistroEnum situacao = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_TEXTO);
 
     fornecedor.setSituacao(situacao);
     return FornecedorResponse.fromEntity(fornecedorRepository.save(fornecedor));
@@ -179,7 +174,7 @@ public class FornecedorService {
 
   @Transactional
   public void deletar(Long id) {
-    Long empresaId = obterEmpresaAtivaId();
+    Long empresaId = TenantContext.obterEmpresaAtivaId();
     Fornecedor fornecedor = fornecedorRepository.findByIdAndEmpresaId(id, empresaId)
         .orElseThrow(() -> new ResourceNotFoundException("Fornecedor não encontrado com ID: " + id));
 
@@ -204,27 +199,5 @@ public class FornecedorService {
     }
     String limpo = doc.replaceAll("[^A-Za-z0-9]", "").toUpperCase();
     return limpo.isEmpty() ? null : limpo;
-  }
-
-  private String normalizarTextoObrigatorio(String valor, String campo) {
-    if (valor == null || valor.trim().isEmpty()) {
-      throw new BusinessException(campo + " é obrigatório.");
-    }
-    return valor.trim();
-  }
-
-  private String normalizarTextoOpcional(String valor) {
-    if (valor == null || valor.trim().isEmpty()) {
-      return null;
-    }
-    return valor.trim();
-  }
-
-  private Long obterEmpresaAtivaId() {
-    Long empresaId = TenantContext.getTenantId();
-    if (empresaId == null) {
-      throw new BusinessException("Nenhuma empresa ativa identificada na sessão");
-    }
-    return empresaId;
   }
 }

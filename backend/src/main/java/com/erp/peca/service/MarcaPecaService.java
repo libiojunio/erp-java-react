@@ -1,10 +1,12 @@
 package com.erp.peca.service;
 
+import com.erp.comum.constants.MensagensComuns;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.exception.ResourceNotFoundException;
+import com.erp.comum.util.ServiceUtils;
 import com.erp.peca.domain.MarcaPeca;
 import com.erp.peca.dto.MarcaPecaFiltroForm;
 import com.erp.peca.dto.MarcaPecaRequest;
@@ -22,7 +24,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -38,10 +39,7 @@ public class MarcaPecaService {
 
   @Transactional(readOnly = true)
   public Page<Map<String, Object>> listarPaginado(MarcaPecaFiltroForm filtro, Pageable pageable) {
-    Pageable paginacao = pageable;
-    if (filtro != null) {
-      paginacao = filtro.toPageable(pageable);
-    }
+    Pageable paginacao = ServiceUtils.resolverPageable(filtro, pageable);
 
     MarcaPecaMapeador mapeador = new MarcaPecaMapeador(
         MarcaPecaMapeador.ID,
@@ -58,24 +56,13 @@ public class MarcaPecaService {
   public List<OpcaoSelectDto> listarOpcoes() {
     return marcaPecaRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
-        .map(marca -> OpcaoSelectDto.builder()
-            .id(marca.getId().intValue())
-            .codigo(String.valueOf(marca.getId()))
-            .valor(String.valueOf(marca.getId()))
-            .descricao(marca.getNome())
-            .build())
+        .map(marca -> OpcaoSelectDto.de(marca.getId(), marca.getNome()))
         .collect(Collectors.toList());
   }
 
   @Transactional(readOnly = true)
   public CadastroSituacaoDadosIniciaisResponse obterDadosIniciais() {
-    List<OpcaoSelectDto> situacoes = Arrays.stream(SituacaoRegistroEnum.values())
-        .map(OpcaoSelectDto::de)
-        .collect(Collectors.toList());
-
-    return CadastroSituacaoDadosIniciaisResponse.builder()
-        .situacoes(situacoes)
-        .build();
+    return CadastroSituacaoDadosIniciaisResponse.comSituacoesPadrao();
   }
 
   @Transactional(readOnly = true)
@@ -87,7 +74,7 @@ public class MarcaPecaService {
 
   @Transactional
   public MarcaPecaResponse criar(MarcaPecaRequest request) {
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome da marca do produto é obrigatório.");
     if (marcaPecaRepository.existsByNomeIgnoreCase(nomeLimpo)) {
       throw new BusinessException("Já existe uma marca de produto cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -107,11 +94,9 @@ public class MarcaPecaService {
     MarcaPeca marca = marcaPecaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Marca de produto não encontrada com ID: " + id));
 
-    if (request.getVersao() != null && !request.getVersao().equals(marca.getVersao())) {
-      throw new BusinessException("Registro foi modificado por outro usuário (concorrência detectada). Por favor, atualize a tela e tente novamente.");
-    }
+    ServiceUtils.validarVersao(request.getVersao(), marca.getVersao());
 
-    String nomeLimpo = normalizarNome(request.getNome());
+    String nomeLimpo = ServiceUtils.normalizarTextoObrigatorio(request.getNome(), "Nome da marca do produto é obrigatório.");
     if (marcaPecaRepository.existsByNomeIgnoreCaseAndIdNot(nomeLimpo, id)) {
       throw new BusinessException("Já existe outra marca de produto cadastrada com o nome '" + nomeLimpo + "'.");
     }
@@ -127,10 +112,7 @@ public class MarcaPecaService {
     MarcaPeca marca = marcaPecaRepository.findById(id)
         .orElseThrow(() -> new ResourceNotFoundException("Marca de produto não encontrada com ID: " + id));
 
-    SituacaoRegistroEnum situacao = SituacaoRegistroEnum.fromValor(novaSituacao);
-    if (situacao == null) {
-      throw new BusinessException("Situação inválida. Valores permitidos: ATIVO ou INATIVO.");
-    }
+    SituacaoRegistroEnum situacao = ServiceUtils.resolverSituacaoRegistro(novaSituacao, MensagensComuns.ERRO_SITUACAO_TEXTO);
 
     if (SituacaoRegistroEnum.INATIVO.equals(situacao)
         && vendaItemRepository.existsByPecaMarcaPecaIdAndVendaStatus(id, StatusVendaEnum.ORCAMENTO)) {
@@ -152,12 +134,5 @@ public class MarcaPecaService {
     }
 
     marcaPecaRepository.delete(marca);
-  }
-
-  private String normalizarNome(String nome) {
-    if (nome == null || nome.trim().isEmpty()) {
-      throw new BusinessException("Nome da marca do produto é obrigatório.");
-    }
-    return nome.trim();
   }
 }
