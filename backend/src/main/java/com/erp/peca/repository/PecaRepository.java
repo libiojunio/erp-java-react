@@ -21,10 +21,10 @@ import java.util.Optional;
 public interface PecaRepository extends JpaRepository<Peca, Long>, JpaSpecificationExecutor<Peca> {
 
   @Override
-  @EntityGraph(attributePaths = {"tipoPeca", "unidadeMedida"})
+  @EntityGraph(attributePaths = {"tipoPeca", "marcaPeca", "unidadeMedida"})
   Page<Peca> findAll(Specification<Peca> spec, Pageable pageable);
 
-  @EntityGraph(attributePaths = {"tipoPeca", "unidadeMedida"})
+  @EntityGraph(attributePaths = {"tipoPeca", "marcaPeca", "unidadeMedida"})
   Optional<Peca> findWithDetailsByIdAndEmpresaId(Long id, Long empresaId);
 
   Optional<Peca> findByIdAndEmpresaId(Long id, Long empresaId);
@@ -35,7 +35,7 @@ public interface PecaRepository extends JpaRepository<Peca, Long>, JpaSpecificat
   @Query("SELECT p FROM Peca p WHERE p.id = :id AND p.empresaId = :empresaId")
   Optional<Peca> findByIdAndEmpresaIdComLock(@Param("id") Long id, @Param("empresaId") Long empresaId);
 
-  @EntityGraph(attributePaths = {"tipoPeca", "unidadeMedida"})
+  @EntityGraph(attributePaths = {"tipoPeca", "marcaPeca", "unidadeMedida"})
   @Query("""
       SELECT p FROM Peca p
       WHERE p.empresaId = :empresaId
@@ -44,6 +44,7 @@ public interface PecaRepository extends JpaRepository<Peca, Long>, JpaSpecificat
           LOWER(p.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
           OR LOWER(COALESCE(p.codigo, '')) LIKE LOWER(CONCAT('%', :termo, '%'))
           OR LOWER(p.tipoPeca.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
+          OR LOWER(p.marcaPeca.nome) LIKE LOWER(CONCAT('%', :termo, '%'))
         )
       ORDER BY p.nome ASC
       """)
@@ -58,6 +59,8 @@ public interface PecaRepository extends JpaRepository<Peca, Long>, JpaSpecificat
   boolean existsByEmpresaIdAndCodigoIgnoreCaseAndIdNot(Long empresaId, String codigo, Long id);
 
   boolean existsByTipoPecaId(Long tipoPecaId);
+
+  boolean existsByMarcaPecaId(Long marcaPecaId);
 
   boolean existsByUnidadeMedidaId(Long unidadeMedidaId);
 }

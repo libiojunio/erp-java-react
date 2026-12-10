@@ -67,31 +67,39 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   const location = useLocation();
   const { usuario } = useAuth();
 
-  const rotaPertenceAoModuloClientes = location.pathname.startsWith('/clientes');
+  const rotaCorresponde = (prefixo: string): boolean => {
+    if (prefixo === '/') {
+      return location.pathname === '/';
+    }
+    return location.pathname === prefixo || location.pathname.startsWith(`${prefixo}/`);
+  };
+
+  const rotaPertenceAoModuloClientes = rotaCorresponde('/clientes');
 
   const rotaPertenceAoModuloVeiculos =
-    location.pathname.startsWith('/veiculos') ||
-    location.pathname.startsWith('/marcas') ||
-    location.pathname.startsWith('/modelos') ||
-    location.pathname.startsWith('/cores');
+    rotaCorresponde('/veiculos') ||
+    rotaCorresponde('/marcas') ||
+    rotaCorresponde('/modelos') ||
+    rotaCorresponde('/cores');
 
-  const rotaPertenceAoModuloFornecedores = location.pathname.startsWith('/fornecedores');
+  const rotaPertenceAoModuloFornecedores = rotaCorresponde('/fornecedores');
 
   const rotaPertenceAoModuloProdutos =
-    location.pathname.startsWith('/produtos') ||
-    location.pathname.startsWith('/pecas') ||
-    location.pathname.startsWith('/tipos-produto') ||
-    location.pathname.startsWith('/tipos-peca') ||
-    location.pathname.startsWith('/unidades-medida') ||
-    location.pathname.startsWith('/motivos-baixa-estoque');
+    rotaCorresponde('/produtos') ||
+    rotaCorresponde('/pecas') ||
+    rotaCorresponde('/tipos-produto') ||
+    rotaCorresponde('/tipos-peca') ||
+    rotaCorresponde('/marcas-produto') ||
+    rotaCorresponde('/unidades-medida') ||
+    rotaCorresponde('/motivos-baixa-estoque');
 
   const rotaPertenceAoModuloVendas =
-    location.pathname.startsWith('/vendas') ||
-    location.pathname.startsWith('/formas-pagamento');
+    rotaCorresponde('/vendas') ||
+    rotaCorresponde('/formas-pagamento');
 
   const rotaPertenceAoModuloSistema =
-    location.pathname.startsWith('/sistema') ||
-    location.pathname.startsWith('/empresas');
+    rotaCorresponde('/sistema') ||
+    rotaCorresponde('/empresas');
 
   const [gruposAbertos, setGruposAbertos] = useState<Record<string, boolean>>({
     Clientes: rotaPertenceAoModuloClientes,
@@ -209,6 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corSelecionado: '#0f766e',
       submenus: [
         { text: 'Cadastro de tipos de produtos', icon: <CategoryIcon fontSize="small" />, path: '/tipos-produto' },
+        { text: 'Cadastro de marcas de produtos', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas-produto' },
         { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida' },
         { text: 'Cadastro de motivos de baixa', icon: <RemoveShoppingCartIcon fontSize="small" />, path: '/motivos-baixa-estoque' },
         { text: 'Cadastro de produtos', icon: <BuildIcon fontSize="small" />, path: '/produtos' },
@@ -244,12 +253,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     drawerVariant = 'temporary';
   }
 
-  const rotaEstaAtiva = (path: string): boolean => {
-    if (path === '/') {
-      return location.pathname === '/';
-    }
-    return location.pathname.startsWith(path);
-  };
+  const rotaEstaAtiva = (path: string): boolean => rotaCorresponde(path);
 
   const alternarGrupo = (nomeGrupo: string) => {
     setGruposAbertos((prev) => ({

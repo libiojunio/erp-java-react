@@ -59,6 +59,7 @@ import { LIMITES_CAMPOS } from '../utils/mascaras';
 
 const formVazio: PecaForm = {
   tipoPecaId: '',
+  marcaPecaId: '',
   unidadeMedidaId: '',
   codigo: '',
   nome: '',
@@ -165,6 +166,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
     if (pecaCarregada) {
       const carregado: PecaForm = {
         tipoPecaId: pecaCarregada.tipoPecaId ? String(pecaCarregada.tipoPecaId) : '',
+        marcaPecaId: pecaCarregada.marcaPecaId ? String(pecaCarregada.marcaPecaId) : '',
         unidadeMedidaId: pecaCarregada.unidadeMedidaId ? String(pecaCarregada.unidadeMedidaId) : '',
         codigo: pecaCarregada.codigo || '',
         nome: pecaCarregada.nome || '',
@@ -213,6 +215,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const formularioValido = Boolean(
     formData.nome.trim() &&
       formData.tipoPecaId &&
+      formData.marcaPecaId &&
       formData.unidadeMedidaId &&
       formData.precoVenda !== '' &&
       !Number.isNaN(precoVendaNum) &&
@@ -226,6 +229,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
     mutationFn: async () => {
       const payload: Record<string, any> = {
         tipoPecaId: Number(formData.tipoPecaId),
+        marcaPecaId: Number(formData.marcaPecaId),
         unidadeMedidaId: Number(formData.unidadeMedidaId),
         nome: formData.nome.trim(),
         descricao: formData.descricao.trim() || null,
@@ -728,7 +732,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
                 />
               </Grid>
 
-              <Grid size={{ xs: 12, sm: 6 }}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <CampoSelect
                   required
                   visualizando={isVisualizacao}
@@ -743,7 +747,22 @@ export const ProdutoDetalhesPage: React.FC = () => {
                   onChange={(val) => setFormData((prev) => ({ ...prev, tipoPecaId: val }))}
                 />
               </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
+              <Grid size={{ xs: 12, sm: 4 }}>
+                <CampoSelect
+                  required
+                  visualizando={isVisualizacao}
+                  label="Marca do Produto"
+                  valor={formData.marcaPecaId}
+                  opcoes={dadosIniciais?.marcasPeca || []}
+                  disabled={salvarMutation.isPending}
+                  exibirDescricaoNaVisualizacao
+                  rotaPesquisa="/marcas-produto"
+                  textoLinkPesquisa="Abrir tela de marcas de produto"
+                  tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de marcas de produto"
+                  onChange={(val) => setFormData((prev) => ({ ...prev, marcaPecaId: val }))}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <CampoSelect
                   required
                   visualizando={isVisualizacao}

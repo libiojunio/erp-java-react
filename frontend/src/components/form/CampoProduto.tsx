@@ -31,8 +31,9 @@ function formatarDescricaoPeca(peca: PecaItem): string {
     partes.push(`[${peca.codigo}]`);
   }
   partes.push(peca.nome);
-  if (peca.tipoPecaNome) {
-    partes.push(`(${peca.tipoPecaNome})`);
+  const detalhes = [peca.tipoPecaNome, peca.marcaPecaNome].filter(Boolean);
+  if (detalhes.length > 0) {
+    partes.push(`(${detalhes.join(' · ')})`);
   }
   const estoqueFmt = `${formatarQuantidade(peca.estoqueAtual)} ${peca.unidadeMedidaNome || ''}`.trim();
   return `${partes.join(' ')} — Estoque: ${estoqueFmt} · ${formatarMoeda(peca.precoVenda)}`;

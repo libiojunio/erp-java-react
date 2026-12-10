@@ -4,6 +4,7 @@ import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.fornecedor.repository.FornecedorRepository;
+import com.erp.peca.domain.MarcaPeca;
 import com.erp.peca.domain.MotivoBaixaEstoque;
 import com.erp.peca.domain.Peca;
 import com.erp.peca.domain.PecaMovimentacao;
@@ -14,6 +15,7 @@ import com.erp.peca.dto.AdicionarEstoquePecaRequest;
 import com.erp.peca.dto.PecaRequest;
 import com.erp.peca.dto.PecaResponse;
 import com.erp.peca.dto.SubtrairEstoquePecaRequest;
+import com.erp.peca.repository.MarcaPecaRepository;
 import com.erp.peca.repository.MotivoBaixaEstoqueRepository;
 import com.erp.peca.repository.PecaMovimentacaoRepository;
 import com.erp.peca.repository.PecaRepository;
@@ -48,6 +50,9 @@ class PecaServiceTest {
   private TipoPecaRepository tipoPecaRepository;
 
   @Mock
+  private MarcaPecaRepository marcaPecaRepository;
+
+  @Mock
   private UnidadeMedidaRepository unidadeMedidaRepository;
 
   @Mock
@@ -66,12 +71,14 @@ class PecaServiceTest {
   private PecaService pecaService;
 
   private TipoPeca tipoPeca;
+  private MarcaPeca marcaPeca;
   private UnidadeMedida unidadeMedida;
 
   @BeforeEach
   void setUp() {
     TenantContext.setTenantId(1L);
-    tipoPeca = TipoPeca.builder().id(10L).nome("Lubrificante").situacao(SituacaoRegistroEnum.ATIVO).build();
+    tipoPeca = TipoPeca.builder().id(10L).nome("Óleo").situacao(SituacaoRegistroEnum.ATIVO).build();
+    marcaPeca = MarcaPeca.builder().id(30L).nome("Lubrax").situacao(SituacaoRegistroEnum.ATIVO).build();
     unidadeMedida = UnidadeMedida.builder().id(20L).nome("Litro (L)").situacao(SituacaoRegistroEnum.ATIVO).build();
   }
 
@@ -85,6 +92,7 @@ class PecaServiceTest {
   void deveCadastrarPecaGerandoSkuAutomatico() {
     PecaRequest request = PecaRequest.builder()
         .tipoPecaId(10L)
+        .marcaPecaId(30L)
         .unidadeMedidaId(20L)
         .nome("Óleo Sintético 5W30 1L")
         .estoqueMinimo(new BigDecimal("5"))
@@ -95,6 +103,7 @@ class PecaServiceTest {
         .build();
 
     when(tipoPecaRepository.findById(10L)).thenReturn(Optional.of(tipoPeca));
+    when(marcaPecaRepository.findById(30L)).thenReturn(Optional.of(marcaPeca));
     when(unidadeMedidaRepository.findById(20L)).thenReturn(Optional.of(unidadeMedida));
     when(pecaRepository.existsByEmpresaIdAndCodigoIgnoreCase(1L, "PEC-00001")).thenReturn(false);
     when(pecaRepository.save(any(Peca.class))).thenAnswer(inv -> {

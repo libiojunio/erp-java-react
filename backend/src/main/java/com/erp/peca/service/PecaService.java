@@ -7,6 +7,7 @@ import com.erp.comum.exception.ResourceNotFoundException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.fornecedor.domain.Fornecedor;
 import com.erp.fornecedor.repository.FornecedorRepository;
+import com.erp.peca.domain.MarcaPeca;
 import com.erp.peca.domain.MotivoBaixaEstoque;
 import com.erp.peca.domain.Peca;
 import com.erp.peca.domain.PecaMovimentacao;
@@ -21,6 +22,7 @@ import com.erp.peca.dto.PecaResponse;
 import com.erp.peca.dto.SubtrairEstoquePecaRequest;
 import com.erp.peca.mapper.PecaMapeador;
 import com.erp.peca.mapper.PecaMovimentacaoMapeador;
+import com.erp.peca.repository.MarcaPecaRepository;
 import com.erp.peca.repository.MotivoBaixaEstoqueRepository;
 import com.erp.peca.repository.PecaMovimentacaoRepository;
 import com.erp.peca.repository.PecaRepository;
@@ -53,6 +55,7 @@ public class PecaService {
 
   private final PecaRepository pecaRepository;
   private final TipoPecaRepository tipoPecaRepository;
+  private final MarcaPecaRepository marcaPecaRepository;
   private final UnidadeMedidaRepository unidadeMedidaRepository;
   private final PecaMovimentacaoRepository movimentacaoRepository;
   private final VendaItemRepository vendaItemRepository;
@@ -72,6 +75,7 @@ public class PecaService {
         PecaMapeador.CODIGO,
         PecaMapeador.NOME,
         PecaMapeador.TIPO_PECA_NOME,
+        PecaMapeador.MARCA_PECA_NOME,
         PecaMapeador.UNIDADE_MEDIDA_NOME,
         PecaMapeador.ESTOQUE_ATUAL,
         PecaMapeador.ESTOQUE_MINIMO,
@@ -108,6 +112,7 @@ public class PecaService {
         PecaMapeador.CODIGO,
         PecaMapeador.NOME,
         PecaMapeador.TIPO_PECA_NOME,
+        PecaMapeador.MARCA_PECA_NOME,
         PecaMapeador.UNIDADE_MEDIDA_NOME,
         PecaMapeador.ESTOQUE_ATUAL,
         PecaMapeador.PRECO_VENDA,
@@ -143,6 +148,16 @@ public class PecaService {
             .build())
         .collect(Collectors.toList());
 
+    List<OpcaoSelectDto> marcasPeca = marcaPecaRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
+        .stream()
+        .map(marca -> OpcaoSelectDto.builder()
+            .id(marca.getId().intValue())
+            .codigo(String.valueOf(marca.getId()))
+            .valor(String.valueOf(marca.getId()))
+            .descricao(marca.getNome())
+            .build())
+        .collect(Collectors.toList());
+
     List<OpcaoSelectDto> motivosBaixa = motivoBaixaEstoqueRepository.findBySituacaoOrderByNomeAsc(SituacaoRegistroEnum.ATIVO)
         .stream()
         .map(motivo -> OpcaoSelectDto.builder()
@@ -157,6 +172,7 @@ public class PecaService {
         .situacoes(situacoes)
         .unidades(unidades)
         .tiposPeca(tiposPeca)
+        .marcasPeca(marcasPeca)
         .motivosBaixa(motivosBaixa)
         .build();
   }
@@ -212,6 +228,7 @@ public class PecaService {
     String nomeLimpo = normalizarNome(request.getNome());
 
     TipoPeca tipoPeca = buscarTipoPeca(request.getTipoPecaId());
+    MarcaPeca marcaPeca = buscarMarcaPeca(request.getMarcaPecaId());
     UnidadeMedida unidadeMedida = buscarUnidadeMedida(request.getUnidadeMedidaId());
 
     BigDecimal quantidadeInicial = valorNaoNegativo(request.getQuantidadeInicial());
@@ -226,6 +243,7 @@ public class PecaService {
     Peca peca = Peca.builder()
         .empresaId(empresaId)
         .tipoPeca(tipoPeca)
+        .marcaPeca(marcaPeca)
         .unidadeMedida(unidadeMedida)
         .codigo(null)
         .nome(nomeLimpo)
@@ -281,9 +299,11 @@ public class PecaService {
     }
 
     TipoPeca tipoPeca = buscarTipoPeca(request.getTipoPecaId());
+    MarcaPeca marcaPeca = buscarMarcaPeca(request.getMarcaPecaId());
     UnidadeMedida unidadeMedida = buscarUnidadeMedida(request.getUnidadeMedidaId());
 
     peca.setTipoPeca(tipoPeca);
+    peca.setMarcaPeca(marcaPeca);
     peca.setUnidadeMedida(unidadeMedida);
     peca.setNome(normalizarNome(request.getNome()));
     peca.setDescricao(normalizarTextoOpcional(request.getDescricao()));
@@ -552,6 +572,11 @@ public class PecaService {
   private TipoPeca buscarTipoPeca(Long tipoPecaId) {
     return tipoPecaRepository.findById(tipoPecaId)
         .orElseThrow(() -> new BusinessException("Tipo de produto não encontrado com ID: " + tipoPecaId));
+  }
+
+  private MarcaPeca buscarMarcaPeca(Long marcaPecaId) {
+    return marcaPecaRepository.findById(marcaPecaId)
+        .orElseThrow(() -> new BusinessException("Marca de produto não encontrada com ID: " + marcaPecaId));
   }
 
   private UnidadeMedida buscarUnidadeMedida(Long unidadeMedidaId) {

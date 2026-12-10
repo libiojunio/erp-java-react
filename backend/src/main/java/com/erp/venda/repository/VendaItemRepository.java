@@ -14,5 +14,7 @@ public interface VendaItemRepository extends JpaRepository<VendaItem, Long> {
 
   boolean existsByPecaTipoPecaIdAndVendaStatus(Long tipoPecaId, StatusVendaEnum status);
 
+  boolean existsByPecaMarcaPecaIdAndVendaStatus(Long marcaPecaId, StatusVendaEnum status);
+
   boolean existsByPecaUnidadeMedidaIdAndVendaStatus(Long unidadeMedidaId, StatusVendaEnum status);
 }

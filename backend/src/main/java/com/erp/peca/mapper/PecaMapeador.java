@@ -13,6 +13,8 @@ public class PecaMapeador extends AbstractMapeador<Peca> {
   public static final String EMPRESA_ID = "empresaId";
   public static final String TIPO_PECA_ID = "tipoPecaId";
   public static final String TIPO_PECA_NOME = "tipoPecaNome";
+  public static final String MARCA_PECA_ID = "marcaPecaId";
+  public static final String MARCA_PECA_NOME = "marcaPecaNome";
   public static final String UNIDADE_MEDIDA_ID = "unidadeMedidaId";
   public static final String UNIDADE_MEDIDA_NOME = "unidadeMedidaNome";
   public static final String CODIGO = "codigo";
@@ -41,6 +43,8 @@ public class PecaMapeador extends AbstractMapeador<Peca> {
     add(EMPRESA_ID, (contexto, peca) -> peca.getEmpresaId());
     add(TIPO_PECA_ID, (contexto, peca) -> peca.getTipoPeca() != null ? peca.getTipoPeca().getId() : null);
     add(TIPO_PECA_NOME, (contexto, peca) -> peca.getTipoPeca() != null ? peca.getTipoPeca().getNome() : null);
+    add(MARCA_PECA_ID, (contexto, peca) -> peca.getMarcaPeca() != null ? peca.getMarcaPeca().getId() : null);
+    add(MARCA_PECA_NOME, (contexto, peca) -> peca.getMarcaPeca() != null ? peca.getMarcaPeca().getNome() : null);
     add(UNIDADE_MEDIDA_ID, (contexto, peca) -> peca.getUnidadeMedida() != null ? peca.getUnidadeMedida().getId() : null);
     add(UNIDADE_MEDIDA_NOME, (contexto, peca) -> peca.getUnidadeMedida() != null ? peca.getUnidadeMedida().getNome() : null);
     add(CODIGO, (contexto, peca) -> peca.getCodigo());

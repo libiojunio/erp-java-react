@@ -10,6 +10,8 @@ export interface PecaItem {
   empresaId?: number;
   tipoPecaId?: number;
   tipoPecaNome?: string | null;
+  marcaPecaId?: number;
+  marcaPecaNome?: string | null;
   unidadeMedidaId?: number;
   unidadeMedidaNome?: string | null;
   codigo?: string | null;
@@ -28,6 +30,7 @@ export interface PecaDadosIniciais {
   situacoes: { id?: number; codigo: string; valor: string; descricao: string }[];
   unidades: { id?: number; codigo: string; valor: string; descricao: string }[];
   tiposPeca: { id?: number; codigo: string; valor: string; descricao: string }[];
+  marcasPeca: { id?: number; codigo: string; valor: string; descricao: string }[];
   motivosBaixa: { id?: number; codigo: string; valor: string; descricao: string }[];
 }
 
@@ -53,6 +56,7 @@ export interface PecaMovimentacaoItem {
 
 export interface PecaForm {
   tipoPecaId: string;
+  marcaPecaId: string;
   unidadeMedidaId: string;
   codigo: string;
   nome: string;

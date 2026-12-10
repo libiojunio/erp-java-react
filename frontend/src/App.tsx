@@ -19,6 +19,8 @@ import { CoresPage } from './pages/CoresPage';
 import { CorDetalhesPage } from './pages/CorDetalhesPage';
 import { TiposProdutoPage } from './pages/TiposProdutoPage';
 import { TipoProdutoDetalhesPage } from './pages/TipoProdutoDetalhesPage';
+import { MarcasProdutoPage } from './pages/MarcasProdutoPage';
+import { MarcaProdutoDetalhesPage } from './pages/MarcaProdutoDetalhesPage';
 import { UnidadesMedidaPage } from './pages/UnidadesMedidaPage';
 import { UnidadeMedidaDetalhesPage } from './pages/UnidadeMedidaDetalhesPage';
 import { MotivosBaixaEstoquePage } from './pages/MotivosBaixaEstoquePage';
@@ -60,6 +62,7 @@ const MODULOS_TITULO: { prefixo: string; nome: string }[] = [
   { prefixo: '/pecas', nome: 'Produtos' },
   { prefixo: '/tipos-produto', nome: 'Tipos de produtos' },
   { prefixo: '/tipos-peca', nome: 'Tipos de produtos' },
+  { prefixo: '/marcas-produto', nome: 'Marcas de produtos' },
   { prefixo: '/unidades-medida', nome: 'Unidades de medida' },
   { prefixo: '/motivos-baixa-estoque', nome: 'Motivos de baixa' },
   { prefixo: '/formas-pagamento', nome: 'Formas de pagamento' },
@@ -182,6 +185,11 @@ export const App: React.FC = () => {
         <Route path="tipos-peca/novo" element={<Navigate to="/tipos-produto/novo" replace />} />
         <Route path="tipos-peca/visualizar/:id" element={<TipoProdutoDetalhesPage />} />
         <Route path="tipos-peca/editar/:id" element={<TipoProdutoDetalhesPage />} />
+
+        <Route path="marcas-produto" element={<MarcasProdutoPage />} />
+        <Route path="marcas-produto/novo" element={<MarcaProdutoDetalhesPage />} />
+        <Route path="marcas-produto/visualizar/:id" element={<MarcaProdutoDetalhesPage />} />
+        <Route path="marcas-produto/editar/:id" element={<MarcaProdutoDetalhesPage />} />
 
         <Route path="unidades-medida" element={<UnidadesMedidaPage />} />
         <Route path="unidades-medida/novo" element={<UnidadeMedidaDetalhesPage />} />

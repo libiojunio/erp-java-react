@@ -17,5 +17,6 @@ public class PecaDadosIniciaisResponse {
   private List<OpcaoSelectDto> situacoes;
   private List<OpcaoSelectDto> unidades;
   private List<OpcaoSelectDto> tiposPeca;
+  private List<OpcaoSelectDto> marcasPeca;
   private List<OpcaoSelectDto> motivosBaixa;
 }

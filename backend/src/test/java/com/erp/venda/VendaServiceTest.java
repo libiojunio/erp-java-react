@@ -6,6 +6,7 @@ import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
+import com.erp.peca.domain.MarcaPeca;
 import com.erp.peca.domain.Peca;
 import com.erp.peca.domain.TipoPeca;
 import com.erp.peca.domain.UnidadeMedida;
@@ -98,12 +99,14 @@ class VendaServiceTest {
 
     formaPagamento = FormaPagamento.builder().id(1L).nome("PIX").situacao(SituacaoRegistroEnum.ATIVO).build();
 
-    TipoPeca tipoPeca = TipoPeca.builder().id(1L).nome("Lubrificante").situacao(SituacaoRegistroEnum.ATIVO).build();
+    TipoPeca tipoPeca = TipoPeca.builder().id(1L).nome("Óleo").situacao(SituacaoRegistroEnum.ATIVO).build();
+    MarcaPeca marcaPeca = MarcaPeca.builder().id(3L).nome("Lubrax").situacao(SituacaoRegistroEnum.ATIVO).build();
     UnidadeMedida unidadeMedida = UnidadeMedida.builder().id(2L).nome("Litro (L)").situacao(SituacaoRegistroEnum.ATIVO).build();
     peca = Peca.builder()
         .id(100L)
         .empresaId(1L)
         .tipoPeca(tipoPeca)
+        .marcaPeca(marcaPeca)
         .unidadeMedida(unidadeMedida)
         .codigo("PEC-00100")
         .nome("Óleo 5W30")

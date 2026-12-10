@@ -20,6 +20,8 @@ public class PecaResponse {
   private Long empresaId;
   private Long tipoPecaId;
   private String tipoPecaNome;
+  private Long marcaPecaId;
+  private String marcaPecaNome;
   private Long unidadeMedidaId;
   private String unidadeMedidaNome;
   private String codigo;
@@ -49,6 +51,13 @@ public class PecaResponse {
       tipoNome = entidade.getTipoPeca().getNome();
     }
 
+    Long marcaId = null;
+    String marcaNome = null;
+    if (entidade.getMarcaPeca() != null) {
+      marcaId = entidade.getMarcaPeca().getId();
+      marcaNome = entidade.getMarcaPeca().getNome();
+    }
+
     Long unidadeId = null;
     String unidadeNome = null;
     if (entidade.getUnidadeMedida() != null) {
@@ -65,6 +74,8 @@ public class PecaResponse {
         .empresaId(entidade.getEmpresaId())
         .tipoPecaId(tipoId)
         .tipoPecaNome(tipoNome)
+        .marcaPecaId(marcaId)
+        .marcaPecaNome(marcaNome)
         .unidadeMedidaId(unidadeId)
         .unidadeMedidaNome(unidadeNome)
         .codigo(entidade.getCodigo())

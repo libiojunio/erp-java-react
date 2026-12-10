@@ -45,6 +45,7 @@ interface PecaFiltrosState {
   codigo: string;
   nome: string;
   tipoPecaId: string;
+  marcaPecaId: string;
   situacoes: string[];
   apenasEstoqueBaixo: boolean;
 }
@@ -53,6 +54,7 @@ const filtrosVazios: PecaFiltrosState = {
   codigo: '',
   nome: '',
   tipoPecaId: '',
+  marcaPecaId: '',
   situacoes: [],
   apenasEstoqueBaixo: false,
 };
@@ -68,6 +70,9 @@ function montarParametrosPesquisa(filtros: PecaFiltrosState): Record<string, any
   }
   if (filtros.tipoPecaId) {
     params.tipoPecaId = filtros.tipoPecaId;
+  }
+  if (filtros.marcaPecaId) {
+    params.marcaPecaId = filtros.marcaPecaId;
   }
   if (filtros.situacoes.length > 0) {
     params.situacoes = filtros.situacoes;
@@ -171,8 +176,14 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
     criarColunaTexto<PecaItem>({
       field: 'tipoPecaNome',
       headerName: 'Tipo',
-      flex: 1,
+      flex: 0.95,
       minWidth: 95,
+    }),
+    criarColunaTexto<PecaItem>({
+      field: 'marcaPecaNome',
+      headerName: 'Marca',
+      flex: 0.9,
+      minWidth: 90,
     }),
     {
       field: 'estoqueAtual',
@@ -261,7 +272,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
         onLimpar={handleLimparFiltros}
       >
         <Grid container spacing={2} alignItems="center">
-          <Grid size={{ xs: 12, sm: 5 }}>
+          <Grid size={{ xs: 12, sm: 4 }}>
             <CampoTexto
               autoFocus
               size="small"
@@ -271,7 +282,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
               onChange={(val) => setFiltrosForm({ ...filtrosForm, nome: val })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 3 }}>
+          <Grid size={{ xs: 12, sm: 2 }}>
             <CampoTexto
               size="small"
               label="Código / SKU"
@@ -280,7 +291,7 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
               onChange={(val) => setFiltrosForm({ ...filtrosForm, codigo: val })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 4 }}>
+          <Grid size={{ xs: 12, sm: 3 }}>
             <CampoSelect
               size="small"
               label="Tipo de Produto"
@@ -290,6 +301,18 @@ export const ProdutosPage: React.FC<PecasPageProps> = ({
               textoLinkPesquisa="Abrir tela de tipos de produto"
               tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de tipos de produto"
               onChange={(val) => setFiltrosForm({ ...filtrosForm, tipoPecaId: val })}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 3 }}>
+            <CampoSelect
+              size="small"
+              label="Marca do Produto"
+              valor={filtrosForm.marcaPecaId}
+              opcoes={dadosIniciais?.marcasPeca || []}
+              rotaPesquisa="/marcas-produto"
+              textoLinkPesquisa="Abrir tela de marcas de produto"
+              tooltipLinkPesquisa="Abrir tela de cadastro e pesquisa de marcas de produto"
+              onChange={(val) => setFiltrosForm({ ...filtrosForm, marcaPecaId: val })}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>

@@ -22,6 +22,7 @@ public class PecaFiltroForm extends PaginacaoFiltroForm {
   private String codigo;
   private String nome;
   private Long tipoPecaId;
+  private Long marcaPecaId;
   private Boolean apenasEstoqueBaixo;
   private List<String> situacoes;
 

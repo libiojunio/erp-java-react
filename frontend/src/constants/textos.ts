@@ -45,6 +45,8 @@ export const STORAGE_KEYS = {
   ESTADO_TELA_PERFIS: 'perfis_estado_tela',
   PAGINACAO_TIPOS_PECA: 'tipos_peca_pagination',
   ESTADO_TELA_TIPOS_PECA: 'tipos_peca_estado_tela',
+  PAGINACAO_MARCAS_PECA: 'marcas_peca_pagination',
+  ESTADO_TELA_MARCAS_PECA: 'marcas_peca_estado_tela',
   PAGINACAO_UNIDADES_MEDIDA: 'unidades_medida_pagination',
   ESTADO_TELA_UNIDADES_MEDIDA: 'unidades_medida_estado_tela',
   PAGINACAO_MOTIVOS_BAIXA_ESTOQUE: 'motivos_baixa_estoque_pagination',

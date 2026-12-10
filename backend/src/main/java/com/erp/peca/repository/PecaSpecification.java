@@ -38,6 +38,10 @@ public final class PecaSpecification {
         predicates.add(cb.equal(root.get("tipoPeca").get("id"), filtro.getTipoPecaId()));
       }
 
+      if (filtro.getMarcaPecaId() != null) {
+        predicates.add(cb.equal(root.get("marcaPeca").get("id"), filtro.getMarcaPecaId()));
+      }
+
       if (Boolean.TRUE.equals(filtro.getApenasEstoqueBaixo())) {
         predicates.add(cb.lessThanOrEqualTo(root.get("estoqueAtual"), root.get("estoqueMinimo")));
       }

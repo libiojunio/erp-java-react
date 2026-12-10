@@ -20,6 +20,9 @@ public class PecaRequest {
   @NotNull(message = "Tipo de produto é obrigatório.")
   private Long tipoPecaId;
 
+  @NotNull(message = "Marca do produto é obrigatória.")
+  private Long marcaPecaId;
+
   @NotNull(message = "Unidade de medida é obrigatória.")
   private Long unidadeMedidaId;
 

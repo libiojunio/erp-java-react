@@ -28,6 +28,10 @@ public class Peca extends AuditableEntity {
   private TipoPeca tipoPeca;
 
   @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "marca_peca_id", nullable = false)
+  private MarcaPeca marcaPeca;
+
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "unidade_medida_id", nullable = false)
   private UnidadeMedida unidadeMedida;
 
