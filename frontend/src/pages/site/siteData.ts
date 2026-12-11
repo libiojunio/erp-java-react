@@ -30,9 +30,9 @@ export const DADOS_CONTATO_DELTA = {
   enderecoLinha: 'Av. Ver. Cícero Idelfonso, 65 - B. Dom Cabral - BH',
   cidadeEstado: 'Belo Horizonte - MG',
   mapsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Av.+Vereador+Cicero+Idelfonso,+65+-+Dom+Cabral,+Belo+Horizonte+-+MG',
+    'https://www.google.com/maps/place/Delta+Lubrificantes+BH/@-19.925315,-43.999542,16z/data=!4m15!1m8!3m7!1s0xa696f497a1dc77:0x48d24681872818be!2sAv.+Ver.+C%C3%ADcero+Ildefonso,+65+-+Jo%C3%A3o+Pinheiro,+Belo+Horizonte+-+MG,+30530-000,+Brasil!3b1!8m2!3d-19.9253147!4d-43.9995423!16s%2Fg%2F11cnd8kjx7!3m5!1s0xa697dbe1097f81:0x9f6ece2b50cef8b0!8m2!3d-19.9253147!4d-43.9995423!16s%2Fg%2F11lvdh0_p8?hl=pt-BR&entry=ttu&g_ep=EgoyMDI2MTIwOC4wIKXMDSoASAFQAw%3D%3D',
   mapsEmbedUrl:
-    'https://maps.google.com/maps?q=Av.%20Vereador%20Cicero%20Idelfonso%2C%2065%20-%20Dom%20Cabral%2C%20Belo%20Horizonte%20-%20MG&t=&z=16&ie=UTF8&iwloc=&output=embed',
+    'https://maps.google.com/maps?q=Delta%20Lubrificantes%20BH%2C%20Av.%20Ver.%20C%C3%ADcero%20Ildefonso%2C%2065%20-%20Belo%20Horizonte%20-%20MG&ll=-19.9253147,-43.9995423&z=17&hl=pt-BR&output=embed',
   horarioFuncionamento: [
     'Segunda a Sexta: 08:00 às 18:00',
     'Sábado: 08:00 às 13:00',
