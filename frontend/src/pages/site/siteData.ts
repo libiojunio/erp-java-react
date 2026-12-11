@@ -41,6 +41,7 @@ export const ITENS_MENU_SITE: ItemMenuSite[] = [
   { idSecao: 'servicos', rotulo: 'Serviços' },
   { idSecao: 'produtos', rotulo: 'Produtos & Marcas' },
   { idSecao: 'sobre', rotulo: 'Por que a Delta' },
+  { idSecao: 'galeria', rotulo: 'Galeria' },
   { idSecao: 'contato', rotulo: 'Localização & Contato' },
 ];
 

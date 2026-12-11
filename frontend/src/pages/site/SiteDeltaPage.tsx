@@ -6,6 +6,7 @@ import { HeroSite } from './HeroSite';
 import { SecaoServicos } from './SecaoServicos';
 import { SecaoProdutosMarcas } from './SecaoProdutosMarcas';
 import { SecaoSobreAtendimento } from './SecaoSobreAtendimento';
+import { SecaoGaleriaInstagram } from './SecaoGaleriaInstagram';
 import { SecaoContatoMapa } from './SecaoContatoMapa';
 import { CORES_SITE, DADOS_CONTATO_DELTA } from './siteData';
 
@@ -34,6 +35,7 @@ export const SiteDeltaPage: React.FC = () => {
       <SecaoServicos />
       <SecaoProdutosMarcas />
       <SecaoSobreAtendimento />
+      <SecaoGaleriaInstagram />
       <SecaoContatoMapa />
 
       <Tooltip title={`WhatsApp ${DADOS_CONTATO_DELTA.telefoneExibicao}`} placement="left">

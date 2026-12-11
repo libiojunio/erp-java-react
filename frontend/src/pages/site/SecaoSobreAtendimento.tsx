@@ -3,7 +3,8 @@ import { Box, Container, Typography, Paper, Button } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import atendimentoCliente from '../../imagens/site/atendimento_cliente.jpg';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import fachadaDeltaReal from '../../imagens/site/delta_1_tratada.jpg';
 import { BlocoRevelarScroll } from './BlocoRevelarScroll';
 import {
   CORES_SITE,
@@ -126,19 +127,39 @@ export const SecaoSobreAtendimento: React.FC = () => {
                   overflow: 'hidden',
                   border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
                   boxShadow: '0 22px 48px rgba(41, 43, 141, 0.14)',
+                  bgcolor: CORES_SITE.FUNDO_BRANCO,
                 }}
               >
                 <Box
                   component="img"
-                  src={atendimentoCliente}
-                  alt="Equipe Delta Lubrificantes atendendo cliente"
+                  src={fachadaDeltaReal}
+                  alt="Fachada da Delta Lubrificantes no Bairro Dom Cabral em Belo Horizonte"
                   sx={{
                     width: '100%',
-                    height: { xs: 280, sm: 360, md: 420 },
+                    aspectRatio: { xs: '1 / 1', sm: '10 / 9' },
+                    maxHeight: { xs: 380, sm: 450, md: 480 },
                     objectFit: 'cover',
+                    objectPosition: 'center top',
+                    filter: 'contrast(1.04) saturate(1.06)',
                     display: 'block',
                   }}
                 />
+                <Box
+                  sx={{
+                    px: 2.25,
+                    py: 1.35,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    bgcolor: CORES_SITE.AZUL_DELTA,
+                    color: '#ffffff',
+                  }}
+                >
+                  <LocationOnIcon fontSize="small" />
+                  <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: 0.2 }}>
+                    Nossa loja · {DADOS_CONTATO_DELTA.enderecoLinha}
+                  </Typography>
+                </Box>
               </Paper>
             </BlocoRevelarScroll>
           </Grid>

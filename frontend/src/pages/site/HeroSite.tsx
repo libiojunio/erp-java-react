@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Container,
@@ -6,6 +6,7 @@ import {
   Button,
   Chip,
   Paper,
+  IconButton,
 } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
@@ -14,9 +15,31 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import SpeedIcon from '@mui/icons-material/Speed';
 import OilBarrelIcon from '@mui/icons-material/OilBarrel';
-import heroTrocaOleo from '../../imagens/site/hero_troca_oleo.jpg';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import heroCompassPrata from '../../imagens/site/delta_7_tratada.jpg';
+import heroCompassPreto from '../../imagens/site/delta_8_tratada.jpg';
+import heroCivicBranco from '../../imagens/site/delta_9_tratada.jpg';
 import logoDelta from '../../imagens/logo/logo_delta.png';
 import { CORES_SITE, DADOS_CONTATO_DELTA } from './siteData';
+
+const FOTOS_HERO = [
+  {
+    src: heroCompassPrata,
+    alt: 'Super troca de óleo em SUV no box da Delta Lubrificantes',
+    legenda: 'Atendimento no box · Linha SUV e utilitários',
+  },
+  {
+    src: heroCivicBranco,
+    alt: 'Revisão e troca de óleo em sedan na Delta Lubrificantes',
+    legenda: 'Troca completa · Óleos sintéticos e filtros',
+  },
+  {
+    src: heroCompassPreto,
+    alt: 'Manutenção preventiva no motor na Delta Lubrificantes',
+    legenda: 'Especificação original para cada motor',
+  },
+];
 
 export interface HeroSiteProps {
   onVerServicos: () => void;
@@ -24,6 +47,25 @@ export interface HeroSiteProps {
 }
 
 export const HeroSite: React.FC<HeroSiteProps> = ({ onVerServicos, onVerMapa }) => {
+  const [indiceFoto, setIndiceFoto] = useState(0);
+  const [pausado, setPausado] = useState(false);
+
+  useEffect(() => {
+    if (pausado) return;
+    const timer = window.setInterval(() => {
+      setIndiceFoto((prev) => (prev + 1) % FOTOS_HERO.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [pausado]);
+
+  const irParaAnterior = () => {
+    setIndiceFoto((prev) => (prev - 1 + FOTOS_HERO.length) % FOTOS_HERO.length);
+  };
+
+  const irParaProxima = () => {
+    setIndiceFoto((prev) => (prev + 1) % FOTOS_HERO.length);
+  };
+
   return (
     <Box
       id="inicio-site"
@@ -206,27 +248,138 @@ export const HeroSite: React.FC<HeroSiteProps> = ({ onVerServicos, onVerMapa }) 
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
-            <Box sx={{ position: 'relative' }}>
+            <Box
+              sx={{ position: 'relative' }}
+              onMouseEnter={() => setPausado(true)}
+              onMouseLeave={() => setPausado(false)}
+            >
               <Paper
                 elevation={8}
                 sx={{
+                  position: 'relative',
                   borderRadius: 4,
                   overflow: 'hidden',
                   border: '3px solid rgba(255,255,255,0.28)',
                   boxShadow: '0 24px 60px rgba(10, 12, 54, 0.45)',
+                  height: { xs: 290, sm: 380, md: 430 },
+                  bgcolor: CORES_SITE.AZUL_DELTA_ESCURO,
                 }}
               >
+                {FOTOS_HERO.map((foto, idx) => (
+                  <Box
+                    key={foto.alt}
+                    component="img"
+                    src={foto.src}
+                    alt={foto.alt}
+                    sx={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      objectPosition: 'center center',
+                      filter: 'contrast(1.03) saturate(1.05)',
+                      opacity: idx === indiceFoto ? 1 : 0,
+                      transition: 'opacity 550ms ease',
+                      pointerEvents: idx === indiceFoto ? 'auto' : 'none',
+                    }}
+                  />
+                ))}
+
                 <Box
-                  component="img"
-                  src={heroTrocaOleo}
-                  alt="Super troca de óleo na Delta Lubrificantes"
                   sx={{
-                    width: '100%',
-                    height: { xs: 280, sm: 370, md: 420 },
-                    objectFit: 'cover',
-                    display: 'block',
+                    position: 'absolute',
+                    inset: 0,
+                    background:
+                      'linear-gradient(180deg, rgba(17, 19, 64, 0.36) 0%, rgba(17, 19, 64, 0) 35%, rgba(17, 19, 64, 0.25) 100%)',
+                    pointerEvents: 'none',
                   }}
                 />
+
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: 14,
+                    left: 14,
+                    right: 14,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 1,
+                    zIndex: 2,
+                  }}
+                >
+                  <Chip
+                    label={FOTOS_HERO[indiceFoto].legenda}
+                    size="small"
+                    sx={{
+                      bgcolor: 'rgba(17, 19, 64, 0.78)',
+                      color: '#ffffff',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      backdropFilter: 'blur(6px)',
+                      border: '1px solid rgba(255,255,255,0.22)',
+                    }}
+                  />
+
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                    {FOTOS_HERO.map((foto, idx) => (
+                      <Box
+                        key={foto.legenda}
+                        component="button"
+                        type="button"
+                        aria-label={`Mostrar foto ${idx + 1}`}
+                        onClick={() => setIndiceFoto(idx)}
+                        sx={{
+                          width: idx === indiceFoto ? 22 : 8,
+                          height: 8,
+                          p: 0,
+                          border: 'none',
+                          borderRadius: 4,
+                          cursor: 'pointer',
+                          bgcolor: idx === indiceFoto ? '#ffffff' : 'rgba(255,255,255,0.48)',
+                          transition: 'all 220ms ease',
+                        }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+
+                <IconButton
+                  aria-label="Foto anterior"
+                  onClick={irParaAnterior}
+                  size="small"
+                  sx={{
+                    position: 'absolute',
+                    left: 10,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 2,
+                    bgcolor: 'rgba(17, 19, 64, 0.62)',
+                    color: '#ffffff',
+                    '&:hover': { bgcolor: 'rgba(17, 19, 64, 0.88)' },
+                  }}
+                >
+                  <ChevronLeftIcon />
+                </IconButton>
+
+                <IconButton
+                  aria-label="Próxima foto"
+                  onClick={irParaProxima}
+                  size="small"
+                  sx={{
+                    position: 'absolute',
+                    right: 10,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 2,
+                    bgcolor: 'rgba(17, 19, 64, 0.62)',
+                    color: '#ffffff',
+                    '&:hover': { bgcolor: 'rgba(17, 19, 64, 0.88)' },
+                  }}
+                >
+                  <ChevronRightIcon />
+                </IconButton>
               </Paper>
 
               <Paper
@@ -235,6 +388,7 @@ export const HeroSite: React.FC<HeroSiteProps> = ({ onVerServicos, onVerMapa }) 
                   position: { xs: 'static', sm: 'absolute' },
                   bottom: -20,
                   left: 24,
+                  zIndex: 3,
                   mt: { xs: 2, sm: 0 },
                   px: 2.5,
                   py: 1.5,
