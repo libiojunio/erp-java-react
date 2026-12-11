@@ -5,12 +5,12 @@ import { GridColDef } from '@mui/x-data-grid';
 import { AppDataTable } from '../../components/table/AppDataTable';
 import { criarColunaId, criarColunaTexto } from '../../components/table/colunasTabela';
 import { TipoMovimentacaoChip } from '../../components/common/TipoMovimentacaoChip';
-import { DashboardItemEstoque } from '../../types/dashboard';
+import { InicioItemEstoque } from '../../types/inicio';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { formatarDataHoraBr, formatarQuantidade } from '../../utils/formatadores';
 
 export interface TabelaEstoqueAlteradoHojeProps {
-  itens: DashboardItemEstoque[];
+  itens: InicioItemEstoque[];
   loading: boolean;
 }
 
@@ -18,21 +18,21 @@ export const TabelaEstoqueAlteradoHoje: React.FC<TabelaEstoqueAlteradoHojeProps>
   itens,
   loading,
 }) => {
-  const colunas: GridColDef<DashboardItemEstoque>[] = [
-    criarColunaId<DashboardItemEstoque>({
+  const colunas: GridColDef<InicioItemEstoque>[] = [
+    criarColunaId<InicioItemEstoque>({
       rotaVisualizacao: (id) => `/produtos/visualizar/${id}`,
       tooltip: 'Clique para visualizar o produto em nova aba',
       novaAba: true,
       flex: 0.45,
       minWidth: 65,
     }),
-    criarColunaTexto<DashboardItemEstoque>({
+    criarColunaTexto<InicioItemEstoque>({
       field: 'codigo',
       headerName: 'Código / SKU',
       flex: 0.75,
       minWidth: 95,
     }),
-    criarColunaTexto<DashboardItemEstoque>({
+    criarColunaTexto<InicioItemEstoque>({
       field: 'nome',
       headerName: 'Produto',
       flex: 1.5,
@@ -52,7 +52,7 @@ export const TabelaEstoqueAlteradoHoje: React.FC<TabelaEstoqueAlteradoHojeProps>
         />
       ),
     },
-    criarColunaTexto<DashboardItemEstoque>({
+    criarColunaTexto<InicioItemEstoque>({
       field: 'quantidadeMovimentacoes',
       headerName: 'Mov. Hoje',
       flex: 0.65,
@@ -84,7 +84,7 @@ export const TabelaEstoqueAlteradoHoje: React.FC<TabelaEstoqueAlteradoHojeProps>
         );
       },
     },
-    criarColunaTexto<DashboardItemEstoque>({
+    criarColunaTexto<InicioItemEstoque>({
       field: 'saldoInicialDia',
       headerName: 'Saldo (Início -> Atual)',
       flex: 1.05,
@@ -93,7 +93,7 @@ export const TabelaEstoqueAlteradoHoje: React.FC<TabelaEstoqueAlteradoHojeProps>
       valueGetter: (_, row) =>
         `${formatarQuantidade(row.saldoInicialDia)} -> ${formatarQuantidade(row.estoqueAtual)}`,
     }),
-    criarColunaTexto<DashboardItemEstoque>({
+    criarColunaTexto<InicioItemEstoque>({
       field: 'estoqueAtual',
       headerName: 'Estoque Atual',
       flex: 0.85,
@@ -104,7 +104,7 @@ export const TabelaEstoqueAlteradoHoje: React.FC<TabelaEstoqueAlteradoHojeProps>
         return `${formatarQuantidade(row.estoqueAtual)}${unidade}`;
       },
     }),
-    criarColunaTexto<DashboardItemEstoque>({
+    criarColunaTexto<InicioItemEstoque>({
       field: 'ultimaMovimentacaoEm',
       headerName: 'Última Alteração',
       flex: 1.05,
@@ -149,12 +149,12 @@ export const TabelaEstoqueAlteradoHoje: React.FC<TabelaEstoqueAlteradoHojeProps>
         />
       </Box>
 
-      <AppDataTable<DashboardItemEstoque>
+      <AppDataTable<InicioItemEstoque>
         rows={itens}
         columns={colunas}
         loading={loading}
         paginationMode="client"
-        storageKey={STORAGE_KEYS.PAGINACAO_DASHBOARD_ESTOQUE}
+        storageKey={STORAGE_KEYS.PAGINACAO_INICIO_ESTOQUE}
         searchPlaceholder="Pesquisar por código, produto ou movimentação..."
         minHeight={360}
         onRowClick={(row) => window.open(`/produtos/visualizar/${row.id}`, '_blank', 'noopener,noreferrer')}

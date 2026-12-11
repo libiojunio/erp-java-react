@@ -8,9 +8,9 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import { buscarResumoDashboard } from '../../services/dashboardService';
+import { buscarResumoInicio } from '../../services/inicioService';
 import { Alerta } from '../../components/common/Alerta';
-import { CardIndicadorDashboard } from './CardIndicadorDashboard';
+import { CardIndicadorInicio } from './CardIndicadorInicio';
 import { TabelaEstoqueAlteradoHoje } from './TabelaEstoqueAlteradoHoje';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 import {
@@ -18,7 +18,7 @@ import {
   obterNomeExibicaoEmpresa,
 } from '../../utils/formatadores';
 
-export const DashboardPage: React.FC = () => {
+export const InicioPage: React.FC = () => {
   const { usuario, empresaAtiva } = useAuth();
   const [backendStatus, setBackendStatus] = useState<'UP' | 'DOWN' | 'CHECKING'>('CHECKING');
 
@@ -33,8 +33,8 @@ export const DashboardPage: React.FC = () => {
   }, []);
 
   const { data: resumo, isLoading: isLoadingResumo } = useQuery({
-    queryKey: ['dashboard', 'resumo', empresaAtiva?.id],
-    queryFn: buscarResumoDashboard,
+    queryKey: ['inicio', 'resumo', empresaAtiva?.id],
+    queryFn: buscarResumoInicio,
     enabled: !!empresaAtiva,
   });
 
@@ -61,7 +61,7 @@ export const DashboardPage: React.FC = () => {
     <Box>
       <Box sx={{ mb: { xs: 2.5, sm: 4 } }}>
         <Typography variant="h4" gutterBottom sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
-          Painel de Controle
+          Início
         </Typography>
         <Typography variant="body1" color="text.secondary">
           Bem-vindo, <strong>{usuario?.nome}</strong>. Você está operando na empresa:{' '}
@@ -79,7 +79,7 @@ export const DashboardPage: React.FC = () => {
 
       <Grid container spacing={3}>
         <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <CardIndicadorDashboard
+          <CardIndicadorInicio
             titulo="Status da API"
             valor={backendStatus}
             subtitulo="Proxy /api configurado"
@@ -90,7 +90,7 @@ export const DashboardPage: React.FC = () => {
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <CardIndicadorDashboard
+          <CardIndicadorInicio
             titulo="Clientes Cadastrados Hoje"
             valor={resumo?.clientesCadastradosHoje ?? 0}
             subtitulo={subtituloEmpresa}
@@ -101,7 +101,7 @@ export const DashboardPage: React.FC = () => {
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <CardIndicadorDashboard
+          <CardIndicadorInicio
             titulo="Veículos Cadastrados Hoje"
             valor={resumo?.veiculosCadastradosHoje ?? 0}
             subtitulo={subtituloEmpresa}
@@ -112,7 +112,7 @@ export const DashboardPage: React.FC = () => {
         </Grid>
 
         <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <CardIndicadorDashboard
+          <CardIndicadorInicio
             titulo="Vendas Realizadas Hoje"
             valor={resumo?.vendasRealizadasHoje ?? 0}
             subtitulo="Vendas finalizadas hoje"
@@ -131,4 +131,4 @@ export const DashboardPage: React.FC = () => {
   );
 };
 
-export default DashboardPage;
+export default InicioPage;

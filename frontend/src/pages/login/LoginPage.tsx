@@ -8,7 +8,7 @@ import {
   CircularProgress,
   Avatar,
 } from '@mui/material';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Alerta } from '../../components/common/Alerta';
 import { Render } from '../../components/common/Render';
@@ -28,7 +28,7 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  let rotaOrigem = '/';
+  let rotaOrigem = '/inicio';
   const estadoRota = location.state as any;
   if (estadoRota && estadoRota.from && estadoRota.from.pathname) {
     rotaOrigem = estadoRota.from.pathname;
@@ -133,9 +133,19 @@ export const LoginPage: React.FC = () => {
               variant="contained"
               size="large"
               disabled={loading}
-              sx={{ mt: 3, mb: 2, py: 1.2 }}
+              sx={{ mt: 3, mb: 1.5, py: 1.2 }}
             >
               {conteudoBotaoEntrar}
+            </Button>
+            <Button
+              component={RouterLink}
+              to="/"
+              fullWidth
+              variant="text"
+              size="small"
+              sx={{ textTransform: 'none' }}
+            >
+              Voltar para o site da Delta Lubrificantes
             </Button>
           </Box>
         </Box>

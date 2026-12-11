@@ -1,10 +1,10 @@
-package com.erp.dashboard.service;
+package com.erp.inicio.service;
 
 import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.domain.enums.EnumPersistivelUtils;
 import com.erp.comum.multitenancy.TenantContext;
-import com.erp.dashboard.dto.DashboardItemEstoqueResponse;
-import com.erp.dashboard.dto.DashboardResumoResponse;
+import com.erp.inicio.dto.InicioItemEstoqueResponse;
+import com.erp.inicio.dto.InicioResumoResponse;
 import com.erp.produto.domain.Produto;
 import com.erp.produto.domain.ProdutoMovimentacao;
 import com.erp.produto.domain.enums.TipoMovimentacaoProdutoEnum;
@@ -26,7 +26,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
-public class DashboardService {
+public class InicioService {
 
   private final ClienteRepository clienteRepository;
   private final VeiculoRepository veiculoRepository;
@@ -34,12 +34,12 @@ public class DashboardService {
   private final ProdutoMovimentacaoRepository produtoMovimentacaoRepository;
 
   @Transactional(readOnly = true)
-  public DashboardResumoResponse obterResumoHoje() {
+  public InicioResumoResponse obterResumoHoje() {
     return obterResumo(LocalDate.now());
   }
 
   @Transactional(readOnly = true)
-  public DashboardResumoResponse obterResumo(LocalDate dataReferencia) {
+  public InicioResumoResponse obterResumo(LocalDate dataReferencia) {
     Long empresaId = TenantContext.obterEmpresaAtivaId();
     LocalDate dia = dataReferencia != null ? dataReferencia : LocalDate.now();
     LocalDateTime inicioDia = dia.atStartOfDay();
@@ -59,9 +59,9 @@ public class DashboardService {
         empresaId, inicioDia, fimDia
     );
 
-    List<DashboardItemEstoqueResponse> itensAlterados = consolidarItensEstoque(movimentacoes);
+    List<InicioItemEstoqueResponse> itensAlterados = consolidarItensEstoque(movimentacoes);
 
-    return DashboardResumoResponse.builder()
+    return InicioResumoResponse.builder()
         .clientesCadastradosHoje(clientesHoje)
         .veiculosCadastradosHoje(veiculosHoje)
         .vendasRealizadasHoje(vendasHoje)
@@ -69,8 +69,8 @@ public class DashboardService {
         .build();
   }
 
-  private List<DashboardItemEstoqueResponse> consolidarItensEstoque(List<ProdutoMovimentacao> movimentacoes) {
-    Map<Long, DashboardItemEstoqueResponse> porProduto = new LinkedHashMap<>();
+  private List<InicioItemEstoqueResponse> consolidarItensEstoque(List<ProdutoMovimentacao> movimentacoes) {
+    Map<Long, InicioItemEstoqueResponse> porProduto = new LinkedHashMap<>();
 
     for (ProdutoMovimentacao mov : movimentacoes) {
       Produto produto = mov.getProduto();
@@ -84,10 +84,10 @@ public class DashboardService {
           || TipoMovimentacaoProdutoEnum.BAIXA_MANUAL.equals(mov.getTipo());
       BigDecimal delta = ehSaida ? qtd.negate() : qtd;
 
-      DashboardItemEstoqueResponse item = porProduto.get(produtoId);
+      InicioItemEstoqueResponse item = porProduto.get(produtoId);
       if (item == null) {
         String unidade = produto.getUnidadeMedida() != null ? produto.getUnidadeMedida().getNome() : null;
-        item = DashboardItemEstoqueResponse.builder()
+        item = InicioItemEstoqueResponse.builder()
             .id(produtoId)
             .codigo(produto.getCodigo())
             .nome(produto.getNome())
@@ -112,7 +112,7 @@ public class DashboardService {
 
     return porProduto.values().stream()
         .sorted(Comparator.comparing(
-            DashboardItemEstoqueResponse::getUltimaMovimentacaoEm,
+            InicioItemEstoqueResponse::getUltimaMovimentacaoEm,
             Comparator.nullsLast(Comparator.reverseOrder())
         ))
         .toList();

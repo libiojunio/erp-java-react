@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
-import { DashboardPage } from './pages/dashboard/DashboardPage';
+import { SiteDeltaPage } from './pages/site/SiteDeltaPage';
+import { InicioPage } from './pages/inicio/InicioPage';
 import { AtendimentoRapidoPage } from './pages/atendimento/AtendimentoRapidoPage';
 import { LoginPage } from './pages/login/LoginPage';
 import { ClientesPage } from './pages/clientes/ClientesPage';
@@ -43,7 +44,8 @@ import { ConfirmarAlteracaoEmailPage } from './pages/confirmacao/ConfirmarAltera
 import { PerfilEnum } from './enums/PerfilEnum';
 
 const ROTAS_FIXAS_TITULO: Record<string, string> = {
-  '/': 'Início',
+  '/': 'Delta Lubrificantes - Super troca de óleo',
+  '/inicio': 'Início',
   '/atendimento': 'Atendimento rápido',
   '/login': 'Login',
   '/confirmar-cadastro': 'Confirmação de cadastro',
@@ -112,19 +114,19 @@ export const App: React.FC = () => {
     <>
       <TituloNavegador />
       <Routes>
+      <Route path="/" element={<SiteDeltaPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/confirmar-cadastro" element={<ConfirmarCadastroPage />} />
       <Route path="/confirmar-alteracao-senha" element={<ConfirmarAlteracaoSenhaPage />} />
       <Route path="/confirmar-alteracao-email" element={<ConfirmarAlteracaoEmailPage />} />
       <Route
-        path="/"
         element={
           <ProtectedRoute>
             <AppLayout />
           </ProtectedRoute>
         }
       >
-        <Route index element={<DashboardPage />} />
+        <Route path="inicio" element={<InicioPage />} />
         <Route path="atendimento" element={<AtendimentoRapidoPage />} />
 
         {/* Rotas de Clientes */}

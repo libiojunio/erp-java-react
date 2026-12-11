@@ -1,4 +1,4 @@
-export interface DashboardItemEstoque {
+export interface InicioItemEstoque {
   id: number;
   codigo?: string | null;
   nome: string;
@@ -12,9 +12,9 @@ export interface DashboardItemEstoque {
   ultimaMovimentacaoEm: string;
 }
 
-export interface DashboardResumo {
+export interface InicioResumo {
   clientesCadastradosHoje: number;
   veiculosCadastradosHoje: number;
   vendasRealizadasHoje: number;
-  itensEstoqueAlteradosHoje: DashboardItemEstoque[];
+  itensEstoqueAlteradosHoje: InicioItemEstoque[];
 }

@@ -11,7 +11,7 @@ import {
   Box,
   Typography,
 } from '@mui/material';
-import DashboardIcon from '@mui/icons-material/Dashboard';
+import HomeIcon from '@mui/icons-material/Home';
 import BoltIcon from '@mui/icons-material/Bolt';
 import PeopleIcon from '@mui/icons-material/People';
 import BusinessIcon from '@mui/icons-material/Business';
@@ -68,8 +68,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   const { usuario } = useAuth();
 
   const rotaCorresponde = (prefixo: string): boolean => {
-    if (prefixo === '/') {
-      return location.pathname === '/';
+    if (prefixo === '/inicio') {
+      return location.pathname === '/inicio';
     }
     return location.pathname === prefixo || location.pathname.startsWith(`${prefixo}/`);
   };
@@ -146,9 +146,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
 
   const menuItems: MenuItemConfig[] = [
     {
-      text: 'Inicio',
-      icon: <DashboardIcon />,
-      path: '/',
+      text: 'Início',
+      icon: <HomeIcon />,
+      path: '/inicio',
       corClaro: '#3949ab',
       corEscuro: '#8c9eff',
       corSelecionado: '#283593',
@@ -385,7 +385,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
               );
             }
 
-            const isSelected = rotaEstaAtiva(item.path || '/');
+            const isSelected = rotaEstaAtiva(item.path || '/inicio');
             const corIcone = isSelected ? '#ffffff' : corModulo;
             const pesoFonte = isSelected ? 600 : 500;
 
@@ -393,7 +393,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
               <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
                 <ListItemButton
                   component={RouterLink}
-                  to={item.path || '/'}
+                  to={item.path || '/inicio'}
                   selected={isSelected}
                   sx={{
                     borderRadius: 2,

@@ -1,10 +1,10 @@
-package com.erp.dashboard;
+package com.erp.inicio;
 
 import com.erp.cliente.repository.ClienteRepository;
 import com.erp.comum.multitenancy.TenantContext;
-import com.erp.dashboard.dto.DashboardItemEstoqueResponse;
-import com.erp.dashboard.dto.DashboardResumoResponse;
-import com.erp.dashboard.service.DashboardService;
+import com.erp.inicio.dto.InicioItemEstoqueResponse;
+import com.erp.inicio.dto.InicioResumoResponse;
+import com.erp.inicio.service.InicioService;
 import com.erp.produto.domain.Produto;
 import com.erp.produto.domain.ProdutoMovimentacao;
 import com.erp.produto.domain.UnidadeMedida;
@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class DashboardServiceTest {
+class InicioServiceTest {
 
   @Mock
   private ClienteRepository clienteRepository;
@@ -46,7 +46,7 @@ class DashboardServiceTest {
   private ProdutoMovimentacaoRepository produtoMovimentacaoRepository;
 
   @InjectMocks
-  private DashboardService dashboardService;
+  private InicioService inicioService;
 
   @BeforeEach
   void setUp() {
@@ -107,14 +107,14 @@ class DashboardServiceTest {
     when(produtoMovimentacaoRepository.findMovimentacoesDoDia(1L, inicio, fim))
         .thenReturn(List.of(mov1, mov2));
 
-    DashboardResumoResponse resumo = dashboardService.obterResumo(dia);
+    InicioResumoResponse resumo = inicioService.obterResumo(dia);
 
     assertEquals(3L, resumo.getClientesCadastradosHoje());
     assertEquals(2L, resumo.getVeiculosCadastradosHoje());
     assertEquals(4L, resumo.getVendasRealizadasHoje());
     assertEquals(1, resumo.getItensEstoqueAlteradosHoje().size());
 
-    DashboardItemEstoqueResponse item = resumo.getItensEstoqueAlteradosHoje().get(0);
+    InicioItemEstoqueResponse item = resumo.getItensEstoqueAlteradosHoje().get(0);
     assertEquals(10L, item.getId());
     assertEquals("PRD-00010", item.getCodigo());
     assertEquals("Filtro de Óleo", item.getNome());

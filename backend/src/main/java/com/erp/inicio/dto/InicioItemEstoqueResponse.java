@@ -1,4 +1,4 @@
-package com.erp.dashboard.dto;
+package com.erp.inicio.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class DashboardItemEstoqueResponse {
+public class InicioItemEstoqueResponse {
 
   private Long id;
   private String codigo;

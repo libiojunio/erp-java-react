@@ -1,4 +1,4 @@
-package com.erp.dashboard.dto;
+package com.erp.inicio.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,10 +11,10 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class DashboardResumoResponse {
+public class InicioResumoResponse {
 
   private long clientesCadastradosHoje;
   private long veiculosCadastradosHoje;
   private long vendasRealizadasHoje;
-  private List<DashboardItemEstoqueResponse> itensEstoqueAlteradosHoje;
+  private List<InicioItemEstoqueResponse> itensEstoqueAlteradosHoje;
 }

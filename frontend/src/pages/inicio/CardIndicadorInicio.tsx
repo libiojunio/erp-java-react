@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Card, CardContent, Typography } from '@mui/material';
 
-export interface CardIndicadorDashboardProps {
+export interface CardIndicadorInicioProps {
   titulo: string;
   valor: React.ReactNode;
   subtitulo: string;
@@ -10,7 +10,7 @@ export interface CardIndicadorDashboardProps {
   corEscuro: string;
 }
 
-export const CardIndicadorDashboard: React.FC<CardIndicadorDashboardProps> = ({
+export const CardIndicadorInicio: React.FC<CardIndicadorInicioProps> = ({
   titulo,
   valor,
   subtitulo,
@@ -48,4 +48,4 @@ export const CardIndicadorDashboard: React.FC<CardIndicadorDashboardProps> = ({
   );
 };
 
-export default CardIndicadorDashboard;
+export default CardIndicadorInicio;
