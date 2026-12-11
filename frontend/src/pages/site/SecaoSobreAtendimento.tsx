@@ -17,7 +17,8 @@ export const SecaoSobreAtendimento: React.FC = () => {
     <Box
       id="sobre"
       sx={{
-        bgcolor: CORES_SITE.FUNDO_CLARO,
+        bgcolor: CORES_SITE.FUNDO_FAIXA_ESCURA,
+        borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
         py: { xs: 7, md: 10 },
       }}
     >
@@ -33,7 +34,7 @@ export const SecaoSobreAtendimento: React.FC = () => {
               <Typography
                 variant="overline"
                 sx={{
-                  color: CORES_SITE.AZUL_DELTA,
+                  color: CORES_SITE.TEXTO_CLARO_DESTAQUE,
                   fontWeight: 800,
                   letterSpacing: 1.5,
                   fontSize: '0.85rem',
@@ -45,7 +46,7 @@ export const SecaoSobreAtendimento: React.FC = () => {
                 variant="h3"
                 sx={{
                   fontWeight: 800,
-                  color: CORES_SITE.TEXTO_PRINCIPAL,
+                  color: '#ffffff',
                   fontSize: { xs: '1.85rem', md: '2.35rem' },
                   mt: 0.75,
                   mb: 2,
@@ -55,7 +56,7 @@ export const SecaoSobreAtendimento: React.FC = () => {
               </Typography>
               <Typography
                 variant="body1"
-                sx={{ color: CORES_SITE.TEXTO_SECUNDARIO, lineHeight: 1.7, mb: 3 }}
+                sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE, lineHeight: 1.7, mb: 3 }}
               >
                 Mais do que uma troca de óleo rápida, entregamos confiança em cada revisão. Nossa equipe orienta você na frente do veículo, explicando exatamente o que está sendo aplicado.
               </Typography>
@@ -69,22 +70,26 @@ export const SecaoSobreAtendimento: React.FC = () => {
                         p: 2,
                         height: '100%',
                         borderRadius: 2.5,
-                        bgcolor: CORES_SITE.FUNDO_BRANCO,
-                        border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
+                        bgcolor: CORES_SITE.FUNDO_CARD_AZUL,
+                        backdropFilter: 'blur(8px)',
+                        border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                       }}
                     >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
-                        <VerifiedUserIcon fontSize="small" sx={{ color: CORES_SITE.AZUL_DELTA }} />
+                        <VerifiedUserIcon
+                          fontSize="small"
+                          sx={{ color: CORES_SITE.VERDE_DESTAQUE_CLARO }}
+                        />
                         <Typography
                           variant="subtitle2"
-                          sx={{ fontWeight: 800, color: CORES_SITE.TEXTO_PRINCIPAL }}
+                          sx={{ fontWeight: 800, color: '#ffffff' }}
                         >
                           {item.titulo}
                         </Typography>
                       </Box>
                       <Typography
                         variant="caption"
-                        sx={{ color: CORES_SITE.TEXTO_SECUNDARIO, lineHeight: 1.5, display: 'block' }}
+                        sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE, lineHeight: 1.5, display: 'block' }}
                       >
                         {item.descricao}
                       </Typography>
@@ -102,14 +107,15 @@ export const SecaoSobreAtendimento: React.FC = () => {
                 size="large"
                 startIcon={<WhatsAppIcon />}
                 sx={{
-                  bgcolor: CORES_SITE.AZUL_DELTA,
-                  color: '#ffffff',
-                  fontWeight: 700,
+                  bgcolor: CORES_SITE.VERDE_WHATSAPP,
+                  color: '#072411',
+                  fontWeight: 800,
                   px: 3,
                   py: 1.35,
                   borderRadius: 2.5,
+                  boxShadow: '0 10px 26px rgba(37, 211, 102, 0.35)',
                   '&:hover': {
-                    bgcolor: CORES_SITE.AZUL_DELTA_ESCURO,
+                    bgcolor: '#1ebe5b',
                   },
                 }}
               >
@@ -125,9 +131,9 @@ export const SecaoSobreAtendimento: React.FC = () => {
                 sx={{
                   borderRadius: 4,
                   overflow: 'hidden',
-                  border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
-                  boxShadow: '0 22px 48px rgba(41, 43, 141, 0.14)',
-                  bgcolor: CORES_SITE.FUNDO_BRANCO,
+                  border: `2px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
+                  boxShadow: '0 22px 48px rgba(8, 10, 40, 0.45)',
+                  bgcolor: 'rgba(13, 15, 58, 0.92)',
                 }}
               >
                 <Box
@@ -151,11 +157,12 @@ export const SecaoSobreAtendimento: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 1,
-                    bgcolor: CORES_SITE.AZUL_DELTA,
+                    bgcolor: 'rgba(13, 15, 58, 0.94)',
+                    borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                     color: '#ffffff',
                   }}
                 >
-                  <LocationOnIcon fontSize="small" />
+                  <LocationOnIcon fontSize="small" sx={{ color: CORES_SITE.TEXTO_CLARO_DESTAQUE }} />
                   <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: 0.2 }}>
                     Nossa loja · {DADOS_CONTATO_DELTA.enderecoLinha}
                   </Typography>

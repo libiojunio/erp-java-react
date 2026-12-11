@@ -22,8 +22,9 @@ export const SiteDeltaPage: React.FC = () => {
     <Box
       sx={{
         minHeight: '100vh',
-        bgcolor: CORES_SITE.FUNDO_BRANCO,
-        color: CORES_SITE.TEXTO_PRINCIPAL,
+        background: `linear-gradient(135deg, ${CORES_SITE.AZUL_DELTA_ESCURO} 0%, ${CORES_SITE.AZUL_DELTA} 56%, ${CORES_SITE.AZUL_DELTA_CLARO} 100%)`,
+        backgroundAttachment: { md: 'fixed' },
+        color: '#ffffff',
         scrollBehavior: 'smooth',
       }}
     >

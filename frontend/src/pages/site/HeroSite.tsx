@@ -72,7 +72,6 @@ export const HeroSite: React.FC<HeroSiteProps> = ({ onVerServicos, onVerMapa }) 
       sx={{
         position: 'relative',
         overflow: 'hidden',
-        background: `linear-gradient(135deg, ${CORES_SITE.AZUL_DELTA_ESCURO} 0%, ${CORES_SITE.AZUL_DELTA} 56%, ${CORES_SITE.AZUL_DELTA_CLARO} 100%)`,
         color: '#ffffff',
         pt: { xs: 6, md: 9 },
         pb: { xs: 7, md: 10 },

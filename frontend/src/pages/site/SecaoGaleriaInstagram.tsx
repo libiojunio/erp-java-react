@@ -67,7 +67,7 @@ export const SecaoGaleriaInstagram: React.FC = () => {
     <Box
       id="galeria"
       sx={{
-        bgcolor: CORES_SITE.FUNDO_BRANCO,
+        borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
         py: { xs: 7, md: 10 },
       }}
     >
@@ -87,7 +87,7 @@ export const SecaoGaleriaInstagram: React.FC = () => {
               <Typography
                 variant="overline"
                 sx={{
-                  color: CORES_SITE.AZUL_DELTA,
+                  color: CORES_SITE.TEXTO_CLARO_DESTAQUE,
                   fontWeight: 800,
                   letterSpacing: 1.5,
                   fontSize: '0.85rem',
@@ -99,7 +99,7 @@ export const SecaoGaleriaInstagram: React.FC = () => {
                 variant="h3"
                 sx={{
                   fontWeight: 800,
-                  color: CORES_SITE.TEXTO_PRINCIPAL,
+                  color: '#ffffff',
                   fontSize: { xs: '1.85rem', md: '2.35rem' },
                   mt: 0.75,
                   mb: 1,
@@ -107,7 +107,7 @@ export const SecaoGaleriaInstagram: React.FC = () => {
               >
                 Conteúdos e cuidados para o seu veículo
               </Typography>
-              <Typography variant="body1" sx={{ color: CORES_SITE.TEXTO_SECUNDARIO }}>
+              <Typography variant="body1" sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE }}>
                 Dicas práticas sobre troca de óleo, conservação do motor e novidades da nossa loja no Dom Cabral.
               </Typography>
             </Box>
@@ -121,16 +121,16 @@ export const SecaoGaleriaInstagram: React.FC = () => {
               size="large"
               startIcon={<InstagramIcon />}
               sx={{
-                borderColor: CORES_SITE.AZUL_DELTA,
-                color: CORES_SITE.AZUL_DELTA,
+                borderColor: CORES_SITE.BORDA_BRANCA_FORTE,
+                color: '#ffffff',
                 fontWeight: 700,
                 borderRadius: 2.5,
                 px: 2.75,
                 py: 1.2,
                 whiteSpace: 'nowrap',
                 '&:hover': {
-                  borderColor: CORES_SITE.AZUL_DELTA_ESCURO,
-                  bgcolor: CORES_SITE.AZUL_ACENTO_SUAVE,
+                  borderColor: '#ffffff',
+                  bgcolor: 'rgba(255, 255, 255, 0.12)',
                 },
               }}
             >
@@ -153,13 +153,14 @@ export const SecaoGaleriaInstagram: React.FC = () => {
                     borderRadius: 3.5,
                     overflow: 'hidden',
                     cursor: 'pointer',
-                    bgcolor: CORES_SITE.FUNDO_CLARO,
-                    border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
+                    bgcolor: CORES_SITE.FUNDO_CARD_AZUL,
+                    backdropFilter: 'blur(8px)',
+                    border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                     transition: 'transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease',
                     '&:hover': {
                       transform: 'translateY(-6px)',
-                      borderColor: CORES_SITE.AZUL_DELTA,
-                      boxShadow: '0 20px 42px rgba(41, 43, 141, 0.14)',
+                      borderColor: CORES_SITE.BORDA_BRANCA_FORTE,
+                      boxShadow: '0 20px 42px rgba(8, 10, 40, 0.45)',
                     },
                     '&:hover .img-post': {
                       transform: 'scale(1.03)',
@@ -175,6 +176,7 @@ export const SecaoGaleriaInstagram: React.FC = () => {
                       width: '100%',
                       aspectRatio: '4 / 5',
                       bgcolor: post.fundoCarta,
+                      borderBottom: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                       overflow: 'hidden',
                     }}
                   >
@@ -202,11 +204,12 @@ export const SecaoGaleriaInstagram: React.FC = () => {
                         position: 'absolute',
                         top: 12,
                         right: 12,
-                        bgcolor: 'rgba(20, 23, 56, 0.78)',
+                        bgcolor: 'rgba(20, 23, 56, 0.82)',
                         color: '#ffffff',
                         fontWeight: 700,
+                        border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                         backdropFilter: 'blur(4px)',
-                        opacity: { xs: 0.95, md: 0.85 },
+                        opacity: { xs: 0.95, md: 0.88 },
                         transition: 'opacity 200ms ease',
                       }}
                     />
@@ -215,13 +218,13 @@ export const SecaoGaleriaInstagram: React.FC = () => {
                   <Box sx={{ p: 2.5, flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
                     <Typography
                       variant="subtitle1"
-                      sx={{ fontWeight: 800, color: CORES_SITE.TEXTO_PRINCIPAL, mb: 0.75 }}
+                      sx={{ fontWeight: 800, color: '#ffffff', mb: 0.75 }}
                     >
                       {post.titulo}
                     </Typography>
                     <Typography
                       variant="body2"
-                      sx={{ color: CORES_SITE.TEXTO_SECUNDARIO, lineHeight: 1.55 }}
+                      sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE, lineHeight: 1.55 }}
                     >
                       {post.descricao}
                     </Typography>

@@ -36,7 +36,9 @@ export const LightboxImagemSite: React.FC<LightboxImagemSiteProps> = ({ dados, o
         sx: {
           borderRadius: 3.5,
           overflow: 'hidden',
-          bgcolor: CORES_SITE.FUNDO_BRANCO,
+          bgcolor: CORES_SITE.AZUL_DELTA_ESCURO,
+          color: '#ffffff',
+          border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
         },
       }}
     >
@@ -50,9 +52,10 @@ export const LightboxImagemSite: React.FC<LightboxImagemSiteProps> = ({ dados, o
               top: 10,
               right: 10,
               zIndex: 2,
-              bgcolor: 'rgba(20, 23, 56, 0.78)',
+              bgcolor: 'rgba(20, 23, 56, 0.82)',
               color: '#ffffff',
-              '&:hover': { bgcolor: 'rgba(20, 23, 56, 0.94)' },
+              border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
+              '&:hover': { bgcolor: 'rgba(20, 23, 56, 0.96)' },
             }}
           >
             <CloseIcon />
@@ -80,10 +83,10 @@ export const LightboxImagemSite: React.FC<LightboxImagemSiteProps> = ({ dados, o
           </Box>
 
           <Box sx={{ p: 3 }}>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: CORES_SITE.TEXTO_PRINCIPAL, mb: 0.75 }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: '#ffffff', mb: 0.75 }}>
               {dados.titulo}
             </Typography>
-            <Typography variant="body2" sx={{ color: CORES_SITE.TEXTO_SECUNDARIO, mb: 2.5 }}>
+            <Typography variant="body2" sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE, mb: 2.5 }}>
               {dados.descricao}
             </Typography>
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
@@ -111,9 +114,13 @@ export const LightboxImagemSite: React.FC<LightboxImagemSiteProps> = ({ dados, o
                 variant="outlined"
                 startIcon={<InstagramIcon />}
                 sx={{
-                  borderColor: CORES_SITE.AZUL_DELTA,
-                  color: CORES_SITE.AZUL_DELTA,
+                  borderColor: CORES_SITE.BORDA_BRANCA_FORTE,
+                  color: '#ffffff',
                   fontWeight: 700,
+                  '&:hover': {
+                    borderColor: '#ffffff',
+                    bgcolor: 'rgba(255,255,255,0.12)',
+                  },
                 }}
               >
                 Ver no Instagram

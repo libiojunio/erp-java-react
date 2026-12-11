@@ -24,7 +24,8 @@ export const SecaoServicos: React.FC = () => {
     <Box
       id="servicos"
       sx={{
-        bgcolor: CORES_SITE.FUNDO_CLARO,
+        bgcolor: CORES_SITE.FUNDO_FAIXA_ESCURA,
+        borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
         py: { xs: 7, md: 10 },
       }}
     >
@@ -34,7 +35,7 @@ export const SecaoServicos: React.FC = () => {
             <Typography
               variant="overline"
               sx={{
-                color: CORES_SITE.AZUL_DELTA,
+                color: CORES_SITE.TEXTO_CLARO_DESTAQUE,
                 fontWeight: 800,
                 letterSpacing: 1.5,
                 fontSize: '0.85rem',
@@ -46,7 +47,7 @@ export const SecaoServicos: React.FC = () => {
               variant="h3"
               sx={{
                 fontWeight: 800,
-                color: CORES_SITE.TEXTO_PRINCIPAL,
+                color: '#ffffff',
                 fontSize: { xs: '1.85rem', md: '2.45rem' },
                 mt: 0.75,
                 mb: 1.5,
@@ -54,7 +55,7 @@ export const SecaoServicos: React.FC = () => {
             >
               Tudo o que seu veículo precisa na hora da troca de óleo
             </Typography>
-            <Typography variant="body1" sx={{ color: CORES_SITE.TEXTO_SECUNDARIO }}>
+            <Typography variant="body1" sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE }}>
               Execução cuidadosa, peças de procedência e registro completo da manutenção do seu carro.
             </Typography>
           </Box>
@@ -69,27 +70,29 @@ export const SecaoServicos: React.FC = () => {
                   sx={{
                     height: '100%',
                     borderRadius: 3,
-                    bgcolor: CORES_SITE.FUNDO_BRANCO,
-                    border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
+                    bgcolor: CORES_SITE.FUNDO_CARD_AZUL,
+                    backdropFilter: 'blur(8px)',
+                    border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                     transition: 'transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease',
                     '&:hover': {
                       transform: 'translateY(-6px)',
-                      borderColor: CORES_SITE.AZUL_DELTA,
-                      boxShadow: '0 16px 36px rgba(41, 43, 141, 0.12)',
+                      borderColor: CORES_SITE.BORDA_BRANCA_FORTE,
+                      boxShadow: '0 18px 40px rgba(8, 10, 40, 0.42)',
                     },
                   }}
                 >
                   <CardContent sx={{ p: 3.25 }}>
                     <Box
                       sx={{
-                        width: 50,
-                        height: 50,
+                        width: 52,
+                        height: 52,
                         borderRadius: 2.5,
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        bgcolor: CORES_SITE.AZUL_DELTA,
+                        bgcolor: CORES_SITE.FUNDO_ICONE_AZUL,
                         color: '#ffffff',
+                        border: `1.5px solid ${CORES_SITE.BORDA_BRANCA_FORTE}`,
                         mb: 2.25,
                       }}
                     >
@@ -98,14 +101,14 @@ export const SecaoServicos: React.FC = () => {
 
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 800, color: CORES_SITE.TEXTO_PRINCIPAL, mb: 1 }}
+                      sx={{ fontWeight: 800, color: '#ffffff', mb: 1 }}
                     >
                       {servico.titulo}
                     </Typography>
 
                     <Typography
                       variant="body2"
-                      sx={{ color: CORES_SITE.TEXTO_SECUNDARIO, lineHeight: 1.65, mb: 2 }}
+                      sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE, lineHeight: 1.65, mb: 2 }}
                     >
                       {servico.descricao}
                     </Typography>
@@ -117,8 +120,9 @@ export const SecaoServicos: React.FC = () => {
                         px: 1.25,
                         py: 0.45,
                         borderRadius: 1.5,
-                        bgcolor: CORES_SITE.AZUL_ACENTO_SUAVE,
-                        color: CORES_SITE.AZUL_DELTA,
+                        bgcolor: CORES_SITE.FUNDO_ICONE_AZUL,
+                        color: CORES_SITE.TEXTO_CLARO_DESTAQUE,
+                        border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                         fontWeight: 700,
                       }}
                     >

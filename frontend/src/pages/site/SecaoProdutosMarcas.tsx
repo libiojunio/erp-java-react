@@ -43,7 +43,7 @@ export const SecaoProdutosMarcas: React.FC = () => {
     <Box
       id="produtos"
       sx={{
-        bgcolor: CORES_SITE.FUNDO_BRANCO,
+        borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
         py: { xs: 7, md: 10 },
       }}
     >
@@ -62,13 +62,13 @@ export const SecaoProdutosMarcas: React.FC = () => {
                       borderRadius: 3.5,
                       overflow: 'hidden',
                       cursor: 'pointer',
-                      border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
-                      boxShadow: '0 18px 42px rgba(41, 43, 141, 0.12)',
+                      border: `2px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
+                      boxShadow: '0 20px 44px rgba(8, 10, 40, 0.4)',
                       transition: 'transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease',
                       '&:hover': {
                         transform: 'translateY(-4px)',
-                        borderColor: CORES_SITE.AZUL_DELTA,
-                        boxShadow: '0 22px 48px rgba(41, 43, 141, 0.18)',
+                        borderColor: CORES_SITE.BORDA_BRANCA_FORTE,
+                        boxShadow: '0 24px 50px rgba(8, 10, 40, 0.5)',
                       },
                       '&:hover .img-estoque': {
                         transform: 'scale(1.03)',
@@ -99,14 +99,15 @@ export const SecaoProdutosMarcas: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 1,
-                        bgcolor: CORES_SITE.AZUL_DELTA_ESCURO,
+                        bgcolor: 'rgba(13, 15, 58, 0.92)',
+                        borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                         color: '#ffffff',
                       }}
                     >
                       <Typography variant="caption" sx={{ fontWeight: 700, letterSpacing: 0.2 }}>
                         {foto.legenda}
                       </Typography>
-                      <ZoomInIcon sx={{ fontSize: 17, opacity: 0.85 }} />
+                      <ZoomInIcon sx={{ fontSize: 17, opacity: 0.9 }} />
                     </Box>
                   </Paper>
                 ))}
@@ -119,7 +120,7 @@ export const SecaoProdutosMarcas: React.FC = () => {
               <Typography
                 variant="overline"
                 sx={{
-                  color: CORES_SITE.AZUL_DELTA,
+                  color: CORES_SITE.TEXTO_CLARO_DESTAQUE,
                   fontWeight: 800,
                   letterSpacing: 1.5,
                   fontSize: '0.85rem',
@@ -131,7 +132,7 @@ export const SecaoProdutosMarcas: React.FC = () => {
                 variant="h3"
                 sx={{
                   fontWeight: 800,
-                  color: CORES_SITE.TEXTO_PRINCIPAL,
+                  color: '#ffffff',
                   fontSize: { xs: '1.85rem', md: '2.35rem' },
                   mt: 0.75,
                   mb: 2,
@@ -141,7 +142,7 @@ export const SecaoProdutosMarcas: React.FC = () => {
               </Typography>
               <Typography
                 variant="body1"
-                sx={{ color: CORES_SITE.TEXTO_SECUNDARIO, lineHeight: 1.7, mb: 3 }}
+                sx={{ color: CORES_SITE.TEXTO_CLARO_SUAVE, lineHeight: 1.7, mb: 3 }}
               >
                 Estoque selecionado com lubrificantes 100% sintéticos, semissintéticos e filtros específicos para linhas Chevrolet, Fiat/Jeep, Ford, Volkswagen, Toyota, Honda, Hyundai e muito mais.
               </Typography>
@@ -151,11 +152,11 @@ export const SecaoProdutosMarcas: React.FC = () => {
                   <Box key={categoria} sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
                     <CheckCircleOutlineIcon
                       fontSize="small"
-                      sx={{ color: CORES_SITE.AZUL_DELTA }}
+                      sx={{ color: CORES_SITE.VERDE_DESTAQUE_CLARO }}
                     />
                     <Typography
                       variant="body2"
-                      sx={{ fontWeight: 600, color: CORES_SITE.TEXTO_PRINCIPAL }}
+                      sx={{ fontWeight: 600, color: '#ffffff' }}
                     >
                       {categoria}
                     </Typography>
@@ -165,7 +166,7 @@ export const SecaoProdutosMarcas: React.FC = () => {
 
               <Typography
                 variant="subtitle2"
-                sx={{ fontWeight: 800, color: CORES_SITE.AZUL_DELTA, mb: 1.25 }}
+                sx={{ fontWeight: 800, color: CORES_SITE.TEXTO_CLARO_DESTAQUE, mb: 1.25 }}
               >
                 Marcas disponíveis:
               </Typography>
@@ -176,10 +177,10 @@ export const SecaoProdutosMarcas: React.FC = () => {
                     label={marca}
                     size="small"
                     sx={{
-                      bgcolor: CORES_SITE.AZUL_ACENTO_SUAVE,
-                      color: CORES_SITE.AZUL_DELTA_ESCURO,
+                      bgcolor: CORES_SITE.FUNDO_ICONE_AZUL,
+                      color: '#ffffff',
                       fontWeight: 700,
-                      border: `1px solid ${CORES_SITE.BORDA_SUAVE}`,
+                      border: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                     }}
                   />
                 ))}

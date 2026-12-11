@@ -24,7 +24,8 @@ export const SecaoContatoMapa: React.FC = () => {
       <Box
         id="contato"
         sx={{
-          bgcolor: CORES_SITE.FUNDO_BRANCO,
+          bgcolor: CORES_SITE.FUNDO_FAIXA_ESCURA,
+          borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
           py: { xs: 7, md: 10 },
         }}
       >
@@ -35,9 +36,11 @@ export const SecaoContatoMapa: React.FC = () => {
               sx={{
                 borderRadius: 4,
                 overflow: 'hidden',
-                background: `linear-gradient(135deg, ${CORES_SITE.AZUL_DELTA_ESCURO} 0%, ${CORES_SITE.AZUL_DELTA} 100%)`,
+                bgcolor: CORES_SITE.FUNDO_CARD_AZUL,
+                backdropFilter: 'blur(8px)',
+                border: `1.5px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
                 color: '#ffffff',
-                boxShadow: '0 24px 60px rgba(41, 43, 141, 0.25)',
+                boxShadow: '0 24px 60px rgba(8, 10, 40, 0.45)',
               }}
             >
               <Grid container>
@@ -262,10 +265,10 @@ export const SecaoContatoMapa: React.FC = () => {
       <Box
         component="footer"
         sx={{
-          bgcolor: CORES_SITE.AZUL_DELTA_ESCURO,
+          bgcolor: 'rgba(13, 15, 58, 0.9)',
           color: '#ffffff',
           py: 4,
-          borderTop: '1px solid rgba(255,255,255,0.14)',
+          borderTop: `1px solid ${CORES_SITE.BORDA_BRANCA_SUAVE}`,
         }}
       >
         <Container maxWidth="lg">
