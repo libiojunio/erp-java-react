@@ -29,8 +29,15 @@ import { formatarTelefone, limparDigitos } from '../../utils/documentos';
 import { clonarObjeto, obterMensagemErroApi } from '../../utils/formatadores';
 import { LIMITES_CAMPOS, mascaraEmail, telefoneValido } from '../../utils/mascaras';
 
+interface DadosGeraisContato {
+  nome?: string;
+  email?: string;
+  telefone?: string;
+}
+
 interface TabContatosClienteProps {
   clienteId: number | string;
+  dadosGeraisContato?: DadosGeraisContato;
   onNotificar?: (message: string, severity: SeveridadeAlertaEnum) => void;
   onTotalChange?: (total: number) => void;
   onEditandoChange?: (editando: boolean) => void;
@@ -48,6 +55,7 @@ function normalizarListaContatos(lista: ContatoForm[]): ContatoForm[] {
 
 export const TabContatosCliente: React.FC<TabContatosClienteProps> = ({
   clienteId,
+  dadosGeraisContato,
   onNotificar,
   onTotalChange,
   onEditandoChange,
@@ -129,11 +137,18 @@ export const TabContatosCliente: React.FC<TabContatosClienteProps> = ({
     },
   });
 
+  const criarContatoInicial = (): ContatoForm => ({
+    nome: (dadosGeraisContato?.nome || '').trim().slice(0, LIMITES_CAMPOS.NOME_CONTATO),
+    cargo: '',
+    email: mascaraEmail(dadosGeraisContato?.email || ''),
+    telefone: formatarTelefone(dadosGeraisContato?.telefone || ''),
+  });
+
   const handleIniciarEdicao = () => {
     const base = clonarObjeto(contatosVisualizacao);
     setContatosIniciais(clonarObjeto(base));
     if (base.length === 0) {
-      setContatosEdit([{ nome: '', cargo: '', email: '', telefone: '' }]);
+      setContatosEdit([criarContatoInicial()]);
     } else {
       setContatosEdit(base);
     }
@@ -148,10 +163,7 @@ export const TabContatosCliente: React.FC<TabContatosClienteProps> = ({
   };
 
   const handleAdicionarContato = () => {
-    setContatosEdit((prev) => [
-      ...prev,
-      { nome: '', cargo: '', email: '', telefone: '' },
-    ]);
+    setContatosEdit((prev) => [...prev, criarContatoInicial()]);
   };
 
   const handleAtualizarContato = (index: number, campo: keyof ContatoForm, valor: string) => {

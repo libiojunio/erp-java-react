@@ -404,6 +404,11 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
           <Render podeExibir={abaAtiva === 2 && !isNovo && Boolean(id)}>
             <TabContatosCliente
               clienteId={id!}
+              dadosGeraisContato={{
+                nome: formData.nomeRazaoSocial,
+                email: formData.email,
+                telefone: formData.telefone,
+              }}
               onTotalChange={setTotalContatos}
               onEditandoChange={setEditandoContatos}
               onNotificar={(message, severity) => mostrarSnackbar(message, severity)}
