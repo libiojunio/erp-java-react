@@ -22,6 +22,12 @@ export interface ContatoForm {
   telefone: string;
 }
 
+export interface DadosGeraisContato {
+  nome?: string;
+  email?: string;
+  telefone?: string;
+}
+
 export interface OpcaoSelect {
   id?: number;
   codigo?: string;

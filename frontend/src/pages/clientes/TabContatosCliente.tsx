@@ -28,20 +28,7 @@ import { ContatoForm } from '../../types/cliente';
 import { formatarTelefone, limparDigitos } from '../../utils/documentos';
 import { clonarObjeto, obterMensagemErroApi } from '../../utils/formatadores';
 import { LIMITES_CAMPOS, mascaraEmail, telefoneValido } from '../../utils/mascaras';
-
-interface DadosGeraisContato {
-  nome?: string;
-  email?: string;
-  telefone?: string;
-}
-
-interface TabContatosClienteProps {
-  clienteId: number | string;
-  dadosGeraisContato?: DadosGeraisContato;
-  onNotificar?: (message: string, severity: SeveridadeAlertaEnum) => void;
-  onTotalChange?: (total: number) => void;
-  onEditandoChange?: (editando: boolean) => void;
-}
+import { TabContatosClienteProps } from './TabContatosCliente.types';
 
 function normalizarListaContatos(lista: ContatoForm[]): ContatoForm[] {
   return lista.map((cto) => ({
