@@ -11,6 +11,7 @@ spring:
       connection-timeout: 20000
 
   jpa:
+    generate-ddl: false
     hibernate:
       ddl-auto: validate
     show-sql: false
@@ -23,6 +24,8 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     validate-on-migrate: true
+    out-of-order: false
+    clean-disabled: true
 
   mail:
     host: ${MAIL_HOST:smtp.gmail.com}
