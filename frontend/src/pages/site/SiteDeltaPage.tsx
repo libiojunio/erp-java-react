@@ -1,6 +1,7 @@
 import React from 'react';
 import { Box, Fab, Tooltip } from '@mui/material';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import InstagramIcon from '@mui/icons-material/Instagram';
 import { NavbarSite } from './NavbarSite';
 import { HeroSite } from './HeroSite';
 import { SecaoServicos } from './SecaoServicos';
@@ -38,6 +39,31 @@ export const SiteDeltaPage: React.FC = () => {
       <SecaoSobreAtendimento />
       <SecaoGaleriaInstagram />
       <SecaoContatoMapa />
+
+      <Tooltip title={`Instagram ${DADOS_CONTATO_DELTA.instagramHandle}`} placement="left">
+        <Fab
+          component="a"
+          href={DADOS_CONTATO_DELTA.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Abrir Instagram"
+          sx={{
+            position: 'fixed',
+            bottom: { xs: 84, md: 96 },
+            right: { xs: 18, md: 28 },
+            bgcolor: CORES_SITE.VERMELHO_INSTAGRAM,
+            color: '#ffffff',
+            border: '1.5px solid rgba(255,255,255,0.35)',
+            zIndex: 1200,
+            boxShadow: '0 10px 28px rgba(228, 64, 95, 0.42)',
+            '&:hover': {
+              bgcolor: CORES_SITE.VERMELHO_INSTAGRAM_HOVER,
+            },
+          }}
+        >
+          <InstagramIcon fontSize="large" />
+        </Fab>
+      </Tooltip>
 
       <Tooltip title={`WhatsApp ${DADOS_CONTATO_DELTA.telefoneExibicao}`} placement="left">
         <Fab

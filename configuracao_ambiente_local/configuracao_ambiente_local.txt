@@ -23,3 +23,6 @@ banco de dados:
 	erp_password123
 
 Todos os comandos como NPM install devem ser rodados dentro do linux no windows.
+
+ssh root@189.11.181.20
+senha: 6

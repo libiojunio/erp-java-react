@@ -125,16 +125,17 @@ export const NavbarSite: React.FC<NavbarSiteProps> = ({ onNavegarSecao }) => {
                 href={DADOS_CONTATO_DELTA.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="outlined"
+                variant="contained"
                 startIcon={<InstagramIcon />}
                 sx={{
+                  bgcolor: CORES_SITE.VERMELHO_INSTAGRAM,
                   color: '#ffffff',
-                  borderColor: 'rgba(255,255,255,0.42)',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   borderRadius: 2,
+                  boxShadow: 'none',
                   '&:hover': {
-                    borderColor: '#ffffff',
-                    bgcolor: 'rgba(255,255,255,0.12)',
+                    bgcolor: CORES_SITE.VERMELHO_INSTAGRAM_HOVER,
+                    boxShadow: '0 6px 18px rgba(228, 64, 95, 0.35)',
                   },
                 }}
               >
@@ -231,12 +232,13 @@ export const NavbarSite: React.FC<NavbarSiteProps> = ({ onNavegarSecao }) => {
             target="_blank"
             rel="noopener noreferrer"
             fullWidth
-            variant="outlined"
+            variant="contained"
             startIcon={<InstagramIcon />}
             sx={{
+              bgcolor: CORES_SITE.VERMELHO_INSTAGRAM,
               color: '#ffffff',
-              borderColor: 'rgba(255,255,255,0.42)',
-              fontWeight: 600,
+              fontWeight: 700,
+              '&:hover': { bgcolor: CORES_SITE.VERMELHO_INSTAGRAM_HOVER },
             }}
           >
             {DADOS_CONTATO_DELTA.instagramHandle}

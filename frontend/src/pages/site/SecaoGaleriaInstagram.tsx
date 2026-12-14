@@ -87,7 +87,7 @@ export const SecaoGaleriaInstagram: React.FC = () => {
               <Typography
                 variant="overline"
                 sx={{
-                  color: CORES_SITE.TEXTO_CLARO_DESTAQUE,
+                  color: CORES_SITE.VERMELHO_INSTAGRAM,
                   fontWeight: 800,
                   letterSpacing: 1.5,
                   fontSize: '0.85rem',
@@ -117,20 +117,20 @@ export const SecaoGaleriaInstagram: React.FC = () => {
               href={DADOS_CONTATO_DELTA.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              variant="outlined"
+              variant="contained"
               size="large"
               startIcon={<InstagramIcon />}
               sx={{
-                borderColor: CORES_SITE.BORDA_BRANCA_FORTE,
+                bgcolor: CORES_SITE.VERMELHO_INSTAGRAM,
                 color: '#ffffff',
                 fontWeight: 700,
                 borderRadius: 2.5,
                 px: 2.75,
                 py: 1.2,
                 whiteSpace: 'nowrap',
+                boxShadow: '0 8px 22px rgba(228, 64, 95, 0.35)',
                 '&:hover': {
-                  borderColor: '#ffffff',
-                  bgcolor: 'rgba(255, 255, 255, 0.12)',
+                  bgcolor: CORES_SITE.VERMELHO_INSTAGRAM_HOVER,
                 },
               }}
             >

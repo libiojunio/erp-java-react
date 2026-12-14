@@ -116,12 +116,12 @@ export const SecaoContatoMapa: React.FC = () => {
                         '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' },
                       }}
                     >
-                      <InstagramIcon sx={{ color: '#ffffff', mt: 0.25 }} />
+                      <InstagramIcon sx={{ color: CORES_SITE.VERMELHO_INSTAGRAM, mt: 0.25 }} />
                       <Box>
-                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.75)', display: 'block' }}>
+                        <Typography variant="caption" sx={{ color: CORES_SITE.VERMELHO_INSTAGRAM, fontWeight: 700, display: 'block' }}>
                           Instagram Oficial (clique para abrir)
                         </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+                        <Typography variant="h6" sx={{ fontWeight: 700, color: CORES_SITE.VERMELHO_INSTAGRAM }}>
                           {DADOS_CONTATO_DELTA.instagramHandle}
                         </Typography>
                       </Box>
@@ -199,17 +199,16 @@ export const SecaoContatoMapa: React.FC = () => {
                       href={DADOS_CONTATO_DELTA.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      variant="outlined"
+                      variant="contained"
                       size="large"
                       startIcon={<InstagramIcon />}
                       sx={{
+                        bgcolor: CORES_SITE.VERMELHO_INSTAGRAM,
                         color: '#ffffff',
-                        borderColor: 'rgba(255,255,255,0.55)',
-                        fontWeight: 700,
+                        fontWeight: 800,
                         borderRadius: 2.5,
                         '&:hover': {
-                          borderColor: '#ffffff',
-                          bgcolor: 'rgba(255,255,255,0.12)',
+                          bgcolor: CORES_SITE.VERMELHO_INSTAGRAM_HOVER,
                         },
                       }}
                     >
@@ -309,7 +308,7 @@ export const SecaoContatoMapa: React.FC = () => {
                 rel="noopener noreferrer"
                 size="small"
                 startIcon={<InstagramIcon />}
-                sx={{ color: '#ffffff', fontWeight: 600 }}
+                sx={{ color: CORES_SITE.VERMELHO_INSTAGRAM, fontWeight: 700 }}
               >
                 {DADOS_CONTATO_DELTA.instagramHandle}
               </Button>
