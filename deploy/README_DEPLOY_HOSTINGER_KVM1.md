@@ -153,3 +153,13 @@ certbot --nginx -d deltalubrificantes.com.br -d www.deltalubrificantes.com.br
 1. Acesse `https://www.deltalubrificantes.com.br` no navegador e no celular (site Delta Lubrificantes).
 2. Acesse `https://www.deltalubrificantes.com.br/login` e faça login como administrador.
 3. No painel da Hostinger, confirme que o **Backup semanal da VPS** está habilitado.
+
+---
+
+## 12. Atualizações futuras com 1 clique
+Sempre que alterar o projeto no seu computador, execute na raiz do projeto:
+- `atualizar-producao.bat` (ou `.\atualizar-producao.ps1 -Modo frontend`, `-Modo backend` ou `-Modo all`).
+
+Ele empacota o código atual, envia via `scp` para `/opt/delta-lubrificantes`, executa `deploy/atualizar_remoto.sh` e valida a resposta HTTPS automaticamente (sem sobrescrever o `.env` nem o banco Oracle).
+
+*(Dica: para não digitar a senha SSH a cada envio, gere uma chave pessoal com `ssh-keygen -t ed25519` e cadastre em `/root/.ssh/authorized_keys` na VPS.)*
