@@ -1,0 +1,23 @@
+services:
+  oracle-db:
+    image: gvenzl/oracle-free:latest
+    container_name: erp-oracle-free
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1521:1521"
+    environment:
+      - ORACLE_PASSWORD=${ORACLE_ADMIN_PASSWORD}
+      - APP_USER=${DB_USERNAME}
+      - APP_USER_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  oracle_data:
+    driver: local

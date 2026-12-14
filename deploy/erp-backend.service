@@ -1,0 +1,17 @@
+[Unit]
+Description=Delta Lubrificantes - ERP Backend (Spring Boot)
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/delta-lubrificantes/backend
+EnvironmentFile=/opt/delta-lubrificantes/.env
+ExecStart=/usr/bin/java -Xms256m -Xmx768m -jar /opt/delta-lubrificantes/backend/target/erp-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+Restart=always
+RestartSec=10
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target
