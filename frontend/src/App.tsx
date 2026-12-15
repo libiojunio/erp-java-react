@@ -1,8 +1,9 @@
 import React, { useEffect } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { SiteDeltaPage } from './pages/site/SiteDeltaPage';
+import { PaginaNaoEncontradaPage } from './pages/erro/PaginaNaoEncontradaPage';
 import { InicioPage } from './pages/inicio/InicioPage';
 import { AtendimentoRapidoPage } from './pages/atendimento/AtendimentoRapidoPage';
 import { LoginPage } from './pages/login/LoginPage';
@@ -96,7 +97,7 @@ function obterTituloAbaPorRota(pathname: string): string {
     }
   }
 
-  return 'Delta';
+  return 'Página não encontrada (404)';
 }
 
 const TituloNavegador: React.FC = () => {
@@ -303,7 +304,7 @@ export const App: React.FC = () => {
           }
         />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<PaginaNaoEncontradaPage />} />
     </Routes>
     </>
   );

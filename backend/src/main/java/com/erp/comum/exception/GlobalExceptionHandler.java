@@ -14,6 +14,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -36,14 +38,32 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(ResourceNotFoundException.class)
   public ResponseEntity<ApiErrorResponse> handleResourceNotFoundException(ResourceNotFoundException ex, HttpServletRequest request) {
+    return construirResposta(HttpStatus.NOT_FOUND, "Recurso Não Encontrado", ex.getMessage(), request);
+  }
+
+  @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+  public ResponseEntity<ApiErrorResponse> handleRotaNaoEncontrada(Exception ex, HttpServletRequest request) {
+    return construirResposta(
+        HttpStatus.NOT_FOUND,
+        "Rota Não Encontrada",
+        "A página ou rota solicitada não existe: " + request.getRequestURI(),
+        request
+    );
+  }
+
+  private ResponseEntity<ApiErrorResponse> construirResposta(
+      HttpStatus status,
+      String erro,
+      String mensagem,
+      HttpServletRequest request) {
     ApiErrorResponse error = ApiErrorResponse.builder()
         .timestamp(LocalDateTime.now())
-        .status(HttpStatus.NOT_FOUND.value())
-        .erro("Recurso Não Encontrado")
-        .mensagem(ex.getMessage())
+        .status(status.value())
+        .erro(erro)
+        .mensagem(mensagem)
         .path(request.getRequestURI())
         .build();
-    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    return ResponseEntity.status(status).body(error);
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
