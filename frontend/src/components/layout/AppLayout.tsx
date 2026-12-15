@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { Box, Toolbar, useMediaQuery, useTheme } from '@mui/material';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
+import { CarregandoCentralizado } from '../common/CarregandoCentralizado';
 import { registrarRotaAtual } from '../../hooks/useEstadoPesquisaTela';
 
 export const AppLayout: React.FC = () => {
@@ -50,7 +51,9 @@ export const AppLayout: React.FC = () => {
         }}
       >
         <Toolbar />
-        <Outlet />
+        <Suspense fallback={<CarregandoCentralizado />}>
+          <Outlet />
+        </Suspense>
       </Box>
     </Box>
   );

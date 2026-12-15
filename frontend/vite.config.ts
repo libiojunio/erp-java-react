@@ -23,6 +23,41 @@ export default defineConfig({
       },
     },
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-react',
+              test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: 'vendor-icons',
+              test: /[\\/]node_modules[\\/]@mui[\\/]icons-material[\\/]/,
+              priority: 35,
+            },
+            {
+              name: 'vendor-datagrid',
+              test: /[\\/]node_modules[\\/]@mui[\\/]x-data-grid[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'vendor-mui',
+              test: /[\\/]node_modules[\\/](@mui[\\/](material|system|utils|private-theming)|@emotion)[\\/]/,
+              priority: 25,
+            },
+            {
+              name: 'vendor-app',
+              test: /[\\/]node_modules[\\/](@tanstack|axios|react-hook-form|zod|@hookform)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     host: true,

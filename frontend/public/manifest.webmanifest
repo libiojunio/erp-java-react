@@ -1,0 +1,21 @@
+{
+  "name": "Delta Lubrificantes",
+  "short_name": "Delta",
+  "description": "Delta Lubrificantes - Super troca de óleo e sistema de gestão",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1B1D68",
+  "theme_color": "#292B8D",
+  "icons": [
+    {
+      "src": "/icon-delta.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-delta.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

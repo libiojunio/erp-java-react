@@ -7,12 +7,15 @@ import com.erp.comum.dto.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api/arquivos")
@@ -65,6 +68,8 @@ public class ArquivoController {
 
     return ResponseEntity.ok()
         .contentType(mediaType)
+        .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePublic().immutable())
+        .eTag("\"arquivo-" + arquivo.getId() + "\"")
         .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition)
         .body(arquivo.getDados());
   }

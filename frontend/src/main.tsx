@@ -6,6 +6,7 @@ import App from './App';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeModeProvider } from './context/ThemeContext';
 import { STORAGE_KEYS } from './constants/textos';
+import { EVENTO_CACHES_LOCAIS_LIMPOS } from './services/cacheLocalService';
 
 if (!window.name) {
   window.name = `erp_tab_${Date.now()}_${Math.random().toString(36).slice(2)}`;
@@ -49,9 +50,41 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       retry: 1,
+      gcTime: 30 * 60 * 1000,
     },
   },
 });
+
+const CHAVES_METADATA_CACHE: readonly (readonly string[])[] = [
+  ['clientes-dados-iniciais'],
+  ['fornecedores-dados-iniciais'],
+  ['produtos-dados-iniciais'],
+  ['vendas-dados-iniciais'],
+  ['usuarios', 'dadosIniciais'],
+  ['perfis', 'opcoes'],
+];
+
+for (const chave of CHAVES_METADATA_CACHE) {
+  queryClient.setQueryDefaults(chave, {
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+  });
+}
+
+window.addEventListener(EVENTO_CACHES_LOCAIS_LIMPOS, () => {
+  queryClient.clear();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.controller?.postMessage({ type: 'CLEAR_API_CACHE' });
+  }
+});
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // Falha silenciosa caso o navegador restrinja Service Worker
+    });
+  });
+}
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
