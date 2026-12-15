@@ -20,7 +20,6 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import heroCompassPrata from '../../imagens/site/delta_7_tratada.jpg';
 import heroCompassPreto from '../../imagens/site/delta_8_tratada.jpg';
 import heroCivicBranco from '../../imagens/site/delta_9_tratada.jpg';
-import logoDelta from '../../imagens/logo/logo_delta.png';
 import { CORES_SITE, DADOS_CONTATO_DELTA } from './siteData';
 
 const FOTOS_HERO = [
@@ -93,21 +92,9 @@ export const HeroSite: React.FC<HeroSiteProps> = ({ onVerServicos, onVerMapa }) 
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
         <Grid container spacing={{ xs: 4, md: 6 }} alignItems="center">
           <Grid size={{ xs: 12, md: 6 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-              <Box
-                component="img"
-                src={logoDelta}
-                alt="Logo Delta Lubrificantes"
-                sx={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 2,
-                  border: '2px solid rgba(255,255,255,0.35)',
-                  bgcolor: CORES_SITE.AZUL_DELTA,
-                }}
-              />
+            <Box sx={{ mb: 2.5 }}>
               <Chip
-                icon={<LocationOnIcon sx={{ color: '#ffffff !important' }} />}
+                icon={<LocationOnIcon fontSize="medium" sx={{ color: '#ffffff !important' }} />}
                 label={DADOS_CONTATO_DELTA.enderecoLinha}
                 clickable
                 onClick={onVerMapa}
@@ -115,16 +102,18 @@ export const HeroSite: React.FC<HeroSiteProps> = ({ onVerServicos, onVerMapa }) 
                   bgcolor: 'rgba(255,255,255,0.14)',
                   color: '#ffffff',
                   fontWeight: 600,
+                  fontSize: { xs: '0.94rem', sm: '1.02rem' },
                   border: '1px solid rgba(255,255,255,0.28)',
                   height: 'auto',
-                  py: 0.6,
+                  py: 0.85,
+                  px: 0.75,
                   cursor: 'pointer',
                   transition: 'background-color 180ms ease, border-color 180ms ease',
                   '&:hover': {
                     bgcolor: 'rgba(255,255,255,0.24)',
                     borderColor: '#ffffff',
                   },
-                  '& .MuiChip-label': { whiteSpace: 'normal' },
+                  '& .MuiChip-label': { whiteSpace: 'normal', lineHeight: 1.4 },
                 }}
               />
             </Box>

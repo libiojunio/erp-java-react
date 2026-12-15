@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AppBar,
   Toolbar,
@@ -31,6 +32,7 @@ export interface NavbarSiteProps {
 
 export const NavbarSite: React.FC<NavbarSiteProps> = ({ onNavegarSecao }) => {
   const [drawerAberto, setDrawerAberto] = useState(false);
+  const navigate = useNavigate();
 
   const handleCliqueSecao = (idSecao: string) => {
     setDrawerAberto(false);
@@ -48,7 +50,21 @@ export const NavbarSite: React.FC<NavbarSiteProps> = ({ onNavegarSecao }) => {
           borderBottom: '1px solid rgba(255, 255, 255, 0.14)',
         }}
       >
-        <Container maxWidth="lg">
+        <Box
+          aria-hidden="true"
+          onClick={() => navigate('/inicio')}
+          sx={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: { xs: 16, sm: 24, md: 36 },
+            cursor: 'default',
+            userSelect: 'none',
+            zIndex: 1,
+          }}
+        />
+        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2 }}>
           <Toolbar disableGutters sx={{ minHeight: { xs: 68, md: 76 }, gap: 2 }}>
             <Box
               onClick={() => handleCliqueSecao('inicio-site')}
