@@ -5,6 +5,7 @@ import { ChipDrawer } from './ChipDrawer';
 import { SituacaoChip } from '../common/SituacaoChip';
 import { TextoExpansivel } from '../common/TextoExpansivel';
 import { LABEL_SITUACAO, TEXTO_PADRAO_VAZIO } from '../../constants/textos';
+import { LARGURA_MINIMA_COLUNA_TABELA_PX } from '../../constants/estilos';
 
 export interface CriarColunaIdOpcoes {
   rotaVisualizacao: (id: number | string) => string;
@@ -19,7 +20,7 @@ export function criarColunaId<T extends GridValidRowModel>({
   tooltip = 'Clique para visualizar detalhes do registro',
   novaAba = false,
   flex = 0.45,
-  minWidth = 56,
+  minWidth = LARGURA_MINIMA_COLUNA_TABELA_PX,
 }: CriarColunaIdOpcoes): GridColDef<T> {
   return {
     field: 'id',
@@ -54,7 +55,7 @@ export function criarColunaTexto<T extends GridValidRowModel>({
   field,
   headerName,
   flex = 1,
-  minWidth = 70,
+  minWidth = LARGURA_MINIMA_COLUNA_TABELA_PX,
   maxCaracteres = 45,
   align = 'left',
   headerAlign,
@@ -90,7 +91,7 @@ export function criarColunaChip<T extends GridValidRowModel>({
   field,
   headerName,
   flex = 0.65,
-  minWidth = 65,
+  minWidth = LARGURA_MINIMA_COLUNA_TABELA_PX,
   obterCor,
 }: CriarColunaChipOpcoes): GridColDef<T> {
   return {
@@ -130,7 +131,7 @@ export function criarColunaSituacao<T extends GridValidRowModel>(
     field = 'situacao',
     headerName = LABEL_SITUACAO,
     flex = 0.65,
-    minWidth = 75,
+    minWidth = LARGURA_MINIMA_COLUNA_TABELA_PX,
   } = opcoes;
 
   return {
@@ -161,7 +162,7 @@ export function criarColunaListaOuDrawer<T extends GridValidRowModel, TItem>({
   field,
   headerName,
   flex = 1.4,
-  minWidth = 100,
+  minWidth = LARGURA_MINIMA_COLUNA_TABELA_PX,
   maxCaracteres = 30,
   labelChip = 'Ver itens',
   tooltipChip,

@@ -13,3 +13,5 @@ export const ESTILO_CARD_HEADER_COMPACTO: SxProps<Theme> = {
   borderColor: 'divider',
   py: 1,
 };
+
+export const LARGURA_MINIMA_COLUNA_TABELA_PX = 125;

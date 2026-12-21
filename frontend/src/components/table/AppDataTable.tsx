@@ -20,6 +20,7 @@ import { PaginationModel } from '../../types/comum';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import { api } from '../../services/api';
 import { LABEL_PESQUISAR, TEXTO_PADRAO_VAZIO } from '../../constants/textos';
+import { LARGURA_MINIMA_COLUNA_TABELA_PX } from '../../constants/estilos';
 import { valorOuPadrao } from '../../utils/formatadores';
 import { TextoExpansivel } from '../common/TextoExpansivel';
 
@@ -278,17 +279,18 @@ export const AppDataTable = <T extends GridValidRowModel>({
       const colNormalizada: GridColDef<T> = { ...col };
 
       if (colNormalizada.flex === undefined) {
-        let baseWidth = 100;
+        let baseWidth = LARGURA_MINIMA_COLUNA_TABELA_PX;
         if (typeof colNormalizada.width === 'number') {
-          baseWidth = colNormalizada.width;
+          baseWidth = Math.max(colNormalizada.width, LARGURA_MINIMA_COLUNA_TABELA_PX);
         }
         colNormalizada.flex = Math.max(Number((baseWidth / 100).toFixed(2)), 0.5);
         delete colNormalizada.width;
       }
 
-      if (colNormalizada.minWidth === undefined || colNormalizada.minWidth > 80) {
-        colNormalizada.minWidth = 50;
-      }
+      colNormalizada.minWidth = Math.max(
+        colNormalizada.minWidth ?? 0,
+        LARGURA_MINIMA_COLUNA_TABELA_PX,
+      );
 
       if (colNormalizada.renderCell) {
         return colNormalizada;
@@ -385,11 +387,9 @@ export const AppDataTable = <T extends GridValidRowModel>({
             justifyContent: 'flex-end',
           },
           '& .MuiDataGrid-virtualScroller': {
-            overflowX: 'hidden',
+            overflowX: 'auto',
             overflowY: 'hidden',
-          },
-          '& .MuiDataGrid-scrollbar--horizontal': {
-            display: 'none',
+            WebkitOverflowScrolling: 'touch',
           },
           '& .MuiTablePagination-toolbar': {
             paddingLeft: { xs: 1, sm: 2 },
