@@ -6,6 +6,8 @@ import com.erp.seguranca.dto.ConfirmarCadastroRequest;
 import com.erp.seguranca.dto.EmpresaResumoDto;
 import com.erp.seguranca.dto.LoginRequest;
 import com.erp.seguranca.dto.LoginResponse;
+import com.erp.seguranca.dto.ReenviarConfirmacaoLoginRequest;
+import com.erp.seguranca.dto.ReenvioConfirmacaoResponse;
 import com.erp.seguranca.dto.TrocaEmpresaRequest;
 import com.erp.seguranca.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -59,6 +61,19 @@ public class AuthController {
       @Valid @RequestBody ConfirmarCadastroRequest request) {
     ConfirmacaoCadastroResponse response = authService.confirmarCadastro(request.getToken());
     return ResponseEntity.ok(ApiResponse.sucesso("Cadastro confirmado com sucesso!", response));
+  }
+
+  @PostMapping("/reenviar-confirmacao")
+  @Operation(summary = "Reenvia o e-mail de confirmação de cadastro pela tela de login (máximo 3 vezes)")
+  public ResponseEntity<ApiResponse<ReenvioConfirmacaoResponse>> reenviarConfirmacaoLogin(
+      @Valid @RequestBody ReenviarConfirmacaoLoginRequest request) {
+    ReenvioConfirmacaoResponse response = authService.reenviarConfirmacaoCadastroPorEmail(request.getEmail());
+    String mensagem = String.format(
+        "E-mail de confirmação reenviado com sucesso (%d de %d). Verifique sua caixa de entrada.",
+        response.getReenviosRealizados(),
+        response.getLimiteReenvios()
+    );
+    return ResponseEntity.ok(ApiResponse.sucesso(mensagem, response));
   }
 
   @PostMapping("/confirmar-alteracao-senha")

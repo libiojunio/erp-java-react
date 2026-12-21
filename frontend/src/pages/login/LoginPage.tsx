@@ -7,6 +7,7 @@ import {
   Button,
   CircularProgress,
   Avatar,
+  Link,
 } from '@mui/material';
 import { useNavigate, useLocation, Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -16,7 +17,11 @@ import { CampoTexto } from '../../components/form';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 import { LABEL_EMAIL } from '../../constants/textos';
 import { LIMITES_CAMPOS, mascaraEmail } from '../../utils/mascaras';
+import { api } from '../../services/api';
+import { obterMensagemErroApi } from '../../utils/formatadores';
 import logoDelta from '../../imagens/logo/logo_delta.png';
+
+const PREFIXO_ERRO_CONFIRMACAO_PENDENTE = 'Cadastro pendente de confirmação de e-mail.';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -26,7 +31,13 @@ export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [loading, setLoading] = useState(false);
+  const [reenviandoConfirmacao, setReenviandoConfirmacao] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [podeReenviarConfirmacao, setPodeReenviarConfirmacao] = useState(false);
+  const [feedbackReenvio, setFeedbackReenvio] = useState<{
+    mensagem: string;
+    severidade: SeveridadeAlertaEnum;
+  } | null>(null);
 
   let rotaOrigem = '/inicio';
   const estadoRota = location.state as any;
@@ -37,6 +48,8 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro(null);
+    setPodeReenviarConfirmacao(false);
+    setFeedbackReenvio(null);
 
     if (!email || !senha) {
       setErro('Informe o e-mail e a senha.');
@@ -48,8 +61,13 @@ export const LoginPage: React.FC = () => {
       await login(email, senha);
       navigate(rotaOrigem, { replace: true });
     } catch (err: any) {
-      if (err.response?.data?.mensagem) {
-        setErro(err.response.data.mensagem);
+      const mensagemApi: string | undefined = err.response?.data?.mensagem;
+      if (mensagemApi) {
+        setErro(mensagemApi);
+        const pendenteComReenvio =
+          mensagemApi.startsWith(PREFIXO_ERRO_CONFIRMACAO_PENDENTE) &&
+          !mensagemApi.includes('Limite máximo');
+        setPodeReenviarConfirmacao(pendenteComReenvio);
       } else if (err.response?.status === 401) {
         setErro('E-mail ou senha inválidos.');
       } else if (err.code === 'ERR_NETWORK') {
@@ -59,6 +77,47 @@ export const LoginPage: React.FC = () => {
       }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReenviarConfirmacao = async () => {
+    if (!email || reenviandoConfirmacao) {
+      return;
+    }
+
+    setReenviandoConfirmacao(true);
+    setFeedbackReenvio(null);
+
+    try {
+      const res = await api.post('/auth/reenviar-confirmacao', { email });
+      const dados = res.data?.dados as
+        | { reenviosRealizados?: number; limiteReenvios?: number; reenviosRestantes?: number }
+        | undefined;
+      const restantes = dados?.reenviosRestantes ?? 0;
+
+      if (restantes > 0) {
+        setErro(null);
+        setFeedbackReenvio({
+          mensagem: `${res.data?.mensagem || 'E-mail de confirmação reenviado com sucesso.'} (Restam ${restantes} tentativa(s)).`,
+          severidade: SeveridadeAlertaEnum.SUCCESS,
+        });
+      } else {
+        setErro(null);
+        setPodeReenviarConfirmacao(false);
+        setFeedbackReenvio({
+          mensagem: `${res.data?.mensagem || 'E-mail de confirmação reenviado com sucesso.'} Limite máximo de 3 reenvios atingido. Caso não receba, procure suporte com o administrador.`,
+          severidade: SeveridadeAlertaEnum.WARNING,
+        });
+      }
+    } catch (err: any) {
+      const msgErro = obterMensagemErroApi(err, 'Não foi possível reenviar o e-mail de confirmação.');
+      setFeedbackReenvio(null);
+      setErro(msgErro);
+      if (msgErro.includes('Limite máximo') || msgErro.includes('administrador')) {
+        setPodeReenviarConfirmacao(false);
+      }
+    } finally {
+      setReenviandoConfirmacao(false);
     }
   };
 
@@ -96,7 +155,66 @@ export const LoginPage: React.FC = () => {
 
           <Render podeExibir={erro}>
             <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ width: '100%', mb: 2 }}>
-              {erro}
+              <Box>
+                <Typography variant="body2" component="span">
+                  {erro}
+                </Typography>
+                {podeReenviarConfirmacao && (
+                  <Box sx={{ mt: 0.75 }}>
+                    <Link
+                      component="button"
+                      type="button"
+                      underline="hover"
+                      disabled={reenviandoConfirmacao}
+                      onClick={handleReenviarConfirmacao}
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: '0.875rem',
+                        textAlign: 'left',
+                        cursor: reenviandoConfirmacao ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {reenviandoConfirmacao
+                        ? 'Enviando novo e-mail de confirmação...'
+                        : 'Não recebeu? Deseja enviar o e-mail novamente?'}
+                    </Link>
+                  </Box>
+                )}
+              </Box>
+            </Alerta>
+          </Render>
+
+          <Render podeExibir={feedbackReenvio}>
+            <Alerta
+              severity={feedbackReenvio?.severidade || SeveridadeAlertaEnum.SUCCESS}
+              sx={{ width: '100%', mb: 2 }}
+            >
+              <Box>
+                <Typography variant="body2" component="span">
+                  {feedbackReenvio?.mensagem}
+                </Typography>
+                {podeReenviarConfirmacao && (
+                  <Box sx={{ mt: 0.75 }}>
+                    <Link
+                      component="button"
+                      type="button"
+                      underline="hover"
+                      disabled={reenviandoConfirmacao}
+                      onClick={handleReenviarConfirmacao}
+                      sx={{
+                        fontWeight: 700,
+                        fontSize: '0.875rem',
+                        textAlign: 'left',
+                        cursor: reenviandoConfirmacao ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {reenviandoConfirmacao
+                        ? 'Enviando novo e-mail de confirmação...'
+                        : 'Não recebeu? Enviar o e-mail novamente'}
+                    </Link>
+                  </Box>
+                )}
+              </Box>
             </Alerta>
           </Render>
 
@@ -112,8 +230,12 @@ export const LoginPage: React.FC = () => {
               valor={email}
               formatador={mascaraEmail}
               maxLength={LIMITES_CAMPOS.EMAIL}
-              disabled={loading}
-              onChange={(val) => setEmail(val)}
+              disabled={loading || reenviandoConfirmacao}
+              onChange={(val) => {
+                setEmail(val);
+                setPodeReenviarConfirmacao(false);
+                setFeedbackReenvio(null);
+              }}
             />
             <CampoTexto
               margin="normal"
@@ -124,7 +246,7 @@ export const LoginPage: React.FC = () => {
               id="senha"
               autoComplete="current-password"
               valor={senha}
-              disabled={loading}
+              disabled={loading || reenviandoConfirmacao}
               onChange={(val) => setSenha(val)}
             />
             <Button
@@ -132,7 +254,7 @@ export const LoginPage: React.FC = () => {
               fullWidth
               variant="contained"
               size="large"
-              disabled={loading}
+              disabled={loading || reenviandoConfirmacao}
               sx={{ mt: 3, mb: 1.5, py: 1.2 }}
             >
               {conteudoBotaoEntrar}

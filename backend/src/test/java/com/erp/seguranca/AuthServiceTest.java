@@ -10,10 +10,12 @@ import com.erp.seguranca.domain.UsuarioEmpresa;
 import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import com.erp.seguranca.dto.LoginRequest;
 import com.erp.seguranca.dto.LoginResponse;
+import com.erp.seguranca.dto.ReenvioConfirmacaoResponse;
 import com.erp.seguranca.jwt.JwtService;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
 import com.erp.seguranca.service.AuthService;
+import com.erp.seguranca.service.UsuarioContaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,6 +47,9 @@ class AuthServiceTest {
 
   @Mock
   private EmpresaRepository empresaRepository;
+
+  @Mock
+  private UsuarioContaService usuarioContaService;
 
   @Mock
   private PasswordEncoder passwordEncoder;
@@ -187,5 +192,62 @@ class AuthServiceTest {
 
     assertEquals(0, usuario.getTentativasLoginFalhas());
     verify(usuarioRepository, times(1)).save(usuario);
+  }
+
+  @Test
+  @DisplayName("Deve permitir reenviar confirmação no máximo 3 vezes e orientar suporte após atingir limite")
+  void deveLimitarReenvioConfirmacaoEmTresVezes() {
+    usuario.setEmailConfirmado(false);
+    usuario.setReenviosConfirmacao(0);
+
+    LoginRequest loginRequest = LoginRequest.builder()
+        .email("admin@erp.com")
+        .senha("admin123")
+        .build();
+
+    when(usuarioRepository.findByEmail("admin@erp.com")).thenReturn(Optional.of(usuario));
+    when(usuarioRepository.findByEmailIgnoreCase("admin@erp.com")).thenReturn(Optional.of(usuario));
+    when(usuarioContaService.prepararEReenviarConfirmacao(usuario, false)).thenReturn(usuario);
+
+    BusinessException erroLogin = assertThrows(BusinessException.class, () -> authService.login(loginRequest));
+    assertTrue(erroLogin.getMessage().contains("Cadastro pendente de confirmação de e-mail."));
+    assertFalse(erroLogin.getMessage().contains("Limite máximo"));
+
+    for (int tentativa = 1; tentativa <= 3; tentativa++) {
+      ReenvioConfirmacaoResponse resp = authService.reenviarConfirmacaoCadastroPorEmail("admin@erp.com");
+      assertEquals(tentativa, resp.getReenviosRealizados());
+      assertEquals(3, resp.getLimiteReenvios());
+      assertEquals(3 - tentativa, resp.getReenviosRestantes());
+      assertEquals(tentativa, usuario.getReenviosConfirmacao());
+    }
+
+    BusinessException erroQuartoReenvio = assertThrows(
+        BusinessException.class,
+        () -> authService.reenviarConfirmacaoCadastroPorEmail("admin@erp.com")
+    );
+    assertTrue(erroQuartoReenvio.getMessage().contains("administrador"));
+
+    BusinessException erroLoginLimite = assertThrows(BusinessException.class, () -> authService.login(loginRequest));
+    assertTrue(erroLoginLimite.getMessage().contains("Limite máximo"));
+    assertTrue(erroLoginLimite.getMessage().contains("administrador"));
+
+    verify(usuarioContaService, times(3)).prepararEReenviarConfirmacao(usuario, false);
+  }
+
+  @Test
+  @DisplayName("Deve zerar contador de reenvios ao confirmar cadastro pelo token")
+  void deveZerarReenviosAoConfirmarCadastro() {
+    usuario.setEmailConfirmado(false);
+    usuario.setReenviosConfirmacao(3);
+    usuario.setTokenConfirmacao("token-valido");
+
+    when(usuarioRepository.findByTokenConfirmacao("token-valido")).thenReturn(Optional.of(usuario));
+
+    authService.confirmarCadastro("token-valido");
+
+    assertTrue(usuario.getEmailConfirmado());
+    assertEquals(0, usuario.getReenviosConfirmacao());
+    assertNull(usuario.getTokenConfirmacao());
+    verify(usuarioRepository).save(usuario);
   }
 }

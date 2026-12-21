@@ -59,6 +59,7 @@ public class SecurityConfig {
             .requestMatchers(
                 "/api/auth/login",
                 "/api/auth/confirmar-cadastro",
+                "/api/auth/reenviar-confirmacao",
                 "/api/auth/confirmar-alteracao-senha",
                 "/api/auth/confirmar-alteracao-email",
                 "/api/status",

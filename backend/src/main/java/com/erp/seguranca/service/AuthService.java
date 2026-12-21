@@ -31,10 +31,12 @@ import java.util.stream.Collectors;
 public class AuthService {
 
   private static final int LIMITE_TENTATIVAS_SENHA = 5;
+  public static final int LIMITE_REENVIOS_CONFIRMACAO = 3;
 
   private final UsuarioRepository usuarioRepository;
   private final UsuarioEmpresaRepository usuarioEmpresaRepository;
   private final EmpresaRepository empresaRepository;
+  private final UsuarioContaService usuarioContaService;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
 
@@ -54,7 +56,15 @@ public class AuthService {
     }
 
     if (!Boolean.TRUE.equals(usuario.getEmailConfirmado())) {
-      throw new BusinessException("Cadastro pendente de confirmação de e-mail. Verifique sua caixa de entrada ou solicite ao administrador o reenvio do link.");
+      int reenviosAtuais = obterReenviosConfirmacao(usuario);
+      if (reenviosAtuais >= LIMITE_REENVIOS_CONFIRMACAO) {
+        throw new BusinessException(
+            "Cadastro pendente de confirmação de e-mail. Limite máximo de "
+                + LIMITE_REENVIOS_CONFIRMACAO
+                + " reenvios atingido. Procure suporte com o administrador."
+        );
+      }
+      throw new BusinessException("Cadastro pendente de confirmação de e-mail. Verifique sua caixa de entrada.");
     }
 
     if (!passwordEncoder.matches(request.getSenha(), usuario.getSenha())) {
@@ -125,10 +135,50 @@ public class AuthService {
     usuario.setConfirmadoEm(agora);
     usuario.setTokenConfirmacao(null);
     usuario.setTokenConfirmacaoExpiraEm(null);
+    usuario.setReenviosConfirmacao(0);
     usuario.setSituacao(SituacaoUsuarioEnum.ATIVO);
     usuarioRepository.save(usuario);
 
     return construirRespostaConfirmacao(usuario, agora);
+  }
+
+  @Transactional
+  public ReenvioConfirmacaoResponse reenviarConfirmacaoCadastroPorEmail(String email) {
+    String emailNormalizado = UsuarioContaService.normalizarEmail(email);
+    Usuario usuario = usuarioRepository.findByEmailIgnoreCase(emailNormalizado)
+        .orElseThrow(() -> new BusinessException("Usuário não encontrado para o e-mail informado."));
+
+    if (SituacaoUsuarioEnum.BLOQUEADO.equals(usuario.getSituacao())) {
+      throw new BusinessException(
+          "Seu acesso foi bloqueado. Somente um administrador pode desbloquear o acesso."
+      );
+    }
+
+    if (!SituacaoUsuarioEnum.ATIVO.equals(usuario.getSituacao())) {
+      throw new BusinessException("Usuário inativo no sistema.");
+    }
+
+    if (Boolean.TRUE.equals(usuario.getEmailConfirmado())) {
+      throw new BusinessException("Este cadastro já teve o e-mail confirmado.");
+    }
+
+    int reenviosAtuais = obterReenviosConfirmacao(usuario);
+    if (reenviosAtuais >= LIMITE_REENVIOS_CONFIRMACAO) {
+      throw new BusinessException(
+          "Limite máximo de " + LIMITE_REENVIOS_CONFIRMACAO
+              + " reenvios atingido. Procure suporte com o administrador."
+      );
+    }
+
+    int novosReenvios = reenviosAtuais + 1;
+    usuario.setReenviosConfirmacao(novosReenvios);
+    usuarioContaService.prepararEReenviarConfirmacao(usuario, false);
+
+    return ReenvioConfirmacaoResponse.builder()
+        .reenviosRealizados(novosReenvios)
+        .limiteReenvios(LIMITE_REENVIOS_CONFIRMACAO)
+        .reenviosRestantes(Math.max(0, LIMITE_REENVIOS_CONFIRMACAO - novosReenvios))
+        .build();
   }
 
   @Transactional
@@ -312,6 +362,13 @@ public class AuthService {
         .email(usuario.getEmail())
         .confirmadoEm(confirmadoEm)
         .build();
+  }
+
+  private int obterReenviosConfirmacao(Usuario usuario) {
+    if (usuario.getReenviosConfirmacao() != null) {
+      return usuario.getReenviosConfirmacao();
+    }
+    return 0;
   }
 
   private Usuario getUsuarioLogado() {

@@ -180,9 +180,19 @@ public class UsuarioContaService {
       throw new BusinessException("Este usuário já realizou a confirmação de e-mail.");
     }
 
+    Usuario salvo = prepararEReenviarConfirmacao(usuario, true);
+    log.info("Reenvio de confirmação de cadastro solicitado pelo administrador para usuário ID={}", id);
+    return UsuarioResponse.fromEntity(salvo);
+  }
+
+  @Transactional
+  public Usuario prepararEReenviarConfirmacao(Usuario usuario, boolean resetarReenvios) {
     String novoToken = gerarToken();
     usuario.setTokenConfirmacao(novoToken);
     usuario.setTokenConfirmacaoExpiraEm(calcularExpiracaoConfirmacao());
+    if (resetarReenvios) {
+      usuario.setReenviosConfirmacao(0);
+    }
     Usuario salvo = usuarioRepository.save(usuario);
 
     Empresa empresaPadrao = salvo.getUsuarioEmpresas().stream()
@@ -195,8 +205,7 @@ public class UsuarioContaService {
             .orElse(null));
 
     dispararEmailConfirmacao(salvo, empresaPadrao, novoToken);
-    log.info("Reenvio de confirmação de cadastro solicitado para usuário ID={}", id);
-    return UsuarioResponse.fromEntity(salvo);
+    return salvo;
   }
 
   public void dispararEmailConfirmacao(Usuario usuario, Empresa empresaPadrao, String token) {

@@ -76,6 +76,10 @@ public class Usuario extends AuditableEntity implements UserDetails {
   @Column(name = "tentativas_login_falhas", nullable = false, columnDefinition = "NUMBER(3)")
   private Integer tentativasLoginFalhas = 0;
 
+  @Builder.Default
+  @Column(name = "reenvios_confirmacao", nullable = false, columnDefinition = "NUMBER(3)")
+  private Integer reenviosConfirmacao = 0;
+
   @Column(name = "bloqueado_em")
   private LocalDateTime bloqueadoEm;
 
