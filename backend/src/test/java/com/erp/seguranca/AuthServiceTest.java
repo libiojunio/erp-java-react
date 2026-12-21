@@ -25,6 +25,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -195,8 +196,30 @@ class AuthServiceTest {
   }
 
   @Test
+  @DisplayName("Deve permitir login sem confirmação de e-mail enquanto exigência provisória estiver desabilitada")
+  void devePermitirLoginSemConfirmarEmailQuandoExigenciaDesabilitada() {
+    usuario.setEmailConfirmado(false);
+
+    LoginRequest request = LoginRequest.builder()
+        .email("admin@erp.com")
+        .senha("admin123")
+        .build();
+
+    when(usuarioRepository.findByEmail("admin@erp.com")).thenReturn(Optional.of(usuario));
+    when(passwordEncoder.matches("admin123", "hash_senha")).thenReturn(true);
+    when(usuarioEmpresaRepository.findByUsuarioId(1L)).thenReturn(List.of(usuarioEmpresa));
+    when(jwtService.gerarToken(any(), anyString(), anyString(), any(), any())).thenReturn("mocked.jwt.token");
+
+    LoginResponse response = authService.login(request);
+
+    assertNotNull(response);
+    assertEquals("mocked.jwt.token", response.getToken());
+  }
+
+  @Test
   @DisplayName("Deve permitir reenviar confirmação no máximo 3 vezes e orientar suporte após atingir limite")
   void deveLimitarReenvioConfirmacaoEmTresVezes() {
+    ReflectionTestUtils.setField(authService, "exigirEmailConfirmado", true);
     usuario.setEmailConfirmado(false);
     usuario.setReenviosConfirmacao(0);
 

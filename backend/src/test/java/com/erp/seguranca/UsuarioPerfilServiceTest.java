@@ -35,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -235,6 +236,7 @@ class UsuarioPerfilServiceTest {
   @Test
   @DisplayName("Deve bloquear login antes da confirmação de e-mail e liberar após validar token")
   void deveBloquearLoginPendenteELiberarAposConfirmarToken() {
+    ReflectionTestUtils.setField(authService, "exigirEmailConfirmado", true);
     Usuario pendente = Usuario.builder()
         .id(15L)
         .nome("Carlos Silva")

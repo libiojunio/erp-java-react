@@ -14,6 +14,7 @@ import com.erp.seguranca.jwt.JwtService;
 import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,6 +41,9 @@ public class AuthService {
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
 
+  @Value("${app.auth.exigir-email-confirmado:false}")
+  private boolean exigirEmailConfirmado = false;
+
   @Transactional(noRollbackFor = {BadCredentialsException.class, BusinessException.class})
   public LoginResponse login(LoginRequest request) {
     Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
@@ -55,7 +59,7 @@ public class AuthService {
       throw new BusinessException("Usuário inativo no sistema");
     }
 
-    if (!Boolean.TRUE.equals(usuario.getEmailConfirmado())) {
+    if (exigirEmailConfirmado && !Boolean.TRUE.equals(usuario.getEmailConfirmado())) {
       int reenviosAtuais = obterReenviosConfirmacao(usuario);
       if (reenviosAtuais >= LIMITE_REENVIOS_CONFIRMACAO) {
         throw new BusinessException(

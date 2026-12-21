@@ -29,6 +29,9 @@ springdoc:
 # JWT, Frontend e E-mail Configuration
 app:
   frontend-url: ${APP_FRONTEND_URL:http://localhost:5173}
+  auth:
+    # Modificação provisória para testes (mudar para true quando voltar a exigir confirmação de e-mail)
+    exigir-email-confirmado: ${EXIGIR_EMAIL_CONFIRMADO:false}
   mail:
     from: ${MAIL_FROM:deltalubrificantesadm@gmail.com}
     from-name: ${MAIL_FROM_NAME:Delta Lubrificantes - ERP}
