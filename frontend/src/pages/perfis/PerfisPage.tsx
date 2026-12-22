@@ -18,6 +18,9 @@ import { BotaoAcao } from '../../components/common/BotaoAcao';
 import { CampoTexto } from '../../components/form';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { useEstadoPesquisaTela } from '../../hooks/useEstadoPesquisaTela';
+import { usePermissao } from '../../hooks/usePermissao';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { Render } from '../../components/common/Render';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 interface PerfisPageProps {
@@ -43,6 +46,7 @@ function montarParametrosPesquisa(filtros: PerfilFiltrosState): Record<string, a
 export const PerfisPage: React.FC<PerfisPageProps> = ({
   iniciarPesquisando = true,
 }) => {
+  const { podeEscrever } = usePermissao(PermissaoEnum.PERFIS_LEITURA, PermissaoEnum.PERFIS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -118,6 +122,12 @@ export const PerfisPage: React.FC<PerfisPageProps> = ({
       flex: 1.5,
       minWidth: 130,
     }),
+    criarColunaTexto<PerfilItem>({
+      field: 'permissoes',
+      headerName: 'Permissões',
+      flex: 1,
+      minWidth: 130,
+    }),
     criarColunaSituacao<PerfilItem>(),
   ];
 
@@ -136,11 +146,13 @@ export const PerfisPage: React.FC<PerfisPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Novo Perfil"
-              icone={<AddIcon />}
-              to="/sistema/perfis/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Novo Perfil"
+                icone={<AddIcon />}
+                to="/sistema/perfis/novo"
+              />
+            </Render>
           </>
         }
       />

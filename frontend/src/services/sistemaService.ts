@@ -1,6 +1,6 @@
 import { api } from './api';
 import { ApiResponse } from '../types/comum';
-import { ConfirmacaoCadastroResultado } from '../types/sistema';
+import { ConfirmacaoCadastroResultado, PerfilDadosIniciais } from '../types/sistema';
 import { OpcaoCampoSelect } from '../components/form/CampoSelect';
 
 export interface UsuarioDadosIniciais {
@@ -12,6 +12,17 @@ export interface UsuarioDadosIniciais {
 export async function listarPerfisOpcoes(): Promise<OpcaoCampoSelect[]> {
   const response = await api.get<ApiResponse<OpcaoCampoSelect[]>>('/perfis/opcoes');
   return response.data?.dados || [];
+}
+
+export async function obterPerfilDadosIniciais(): Promise<PerfilDadosIniciais> {
+  const response = await api.get<ApiResponse<PerfilDadosIniciais>>('/perfis/dadosIniciais');
+  return (
+    response.data?.dados || {
+      situacoes: [],
+      permissoesCatalogo: [],
+      usuarios: [],
+    }
+  );
 }
 
 export async function obterUsuarioDadosIniciais(): Promise<UsuarioDadosIniciais> {

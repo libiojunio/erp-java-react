@@ -5,7 +5,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../services/api';
-import { excluirPerfil } from '../../services/sistemaService';
+import { excluirPerfil, obterPerfilDadosIniciais } from '../../services/sistemaService';
 import { Alerta } from '../../components/common/Alerta';
 import { Render } from '../../components/common/Render';
 import { DialogoConfirmacao } from '../../components/common/DialogoConfirmacao';
@@ -13,20 +13,29 @@ import { NotificacaoSnackbar } from '../../components/common/NotificacaoSnackbar
 import { BotoesFormularioDetalhes } from '../../components/common/BotoesFormularioDetalhes';
 import { DetalhesHeader } from '../../components/layout/DetalhesHeader';
 import { CampoTexto } from '../../components/form';
+import { CardPermissoesPerfil } from './CardPermissoesPerfil';
+import { CardUsuariosPerfil } from './CardUsuariosPerfil';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PerfilEnum } from '../../enums/PerfilEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import { obterMensagemErroApi, clonarObjeto } from '../../utils/formatadores';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 interface PerfilFormState {
   nome: string;
   descricao: string;
+  permissoes: string[];
+  usuariosIds: string[];
   versao?: number;
 }
 
 const formVazio: PerfilFormState = {
   nome: '',
   descricao: '',
+  permissoes: [],
+  usuariosIds: [],
 };
 
 export const PerfilDetalhesPage: React.FC = () => {
@@ -34,6 +43,7 @@ export const PerfilDetalhesPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { podeEscrever } = usePermissao(PermissaoEnum.PERFIS_LEITURA, PermissaoEnum.PERFIS_ESCRITA);
 
   const isNovo = location.pathname.includes('/sistema/perfis/novo');
   const isEdicao = location.pathname.includes('/sistema/perfis/editar/');
@@ -57,6 +67,11 @@ export const PerfilDetalhesPage: React.FC = () => {
     severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
+  const { data: dadosIniciais, isLoading: carregandoDadosIniciais } = useQuery({
+    queryKey: ['perfis', 'dadosIniciais'],
+    queryFn: obterPerfilDadosIniciais,
+  });
+
   const { data: perfilCarregado, isLoading: carregandoQuery } = useQuery({
     queryKey: ['perfil', id],
     queryFn: async () => {
@@ -78,9 +93,18 @@ export const PerfilDetalhesPage: React.FC = () => {
     }
 
     if (perfilCarregado) {
+      const permissoes = Array.isArray(perfilCarregado.permissoes)
+        ? [...perfilCarregado.permissoes].sort()
+        : [];
+      const usuariosIds = Array.isArray(perfilCarregado.usuariosIds)
+        ? perfilCarregado.usuariosIds.map((uId: number) => String(uId)).sort()
+        : [];
+
       const carregado: PerfilFormState = {
         nome: perfilCarregado.nome || '',
         descricao: perfilCarregado.descricao || '',
+        permissoes,
+        usuariosIds,
         versao: perfilCarregado.versao,
       };
       setFormData(carregado);
@@ -90,8 +114,8 @@ export const PerfilDetalhesPage: React.FC = () => {
   }, [isNovo, perfilCarregado]);
 
   useEffect(() => {
-    setCarregando(carregandoQuery);
-  }, [carregandoQuery]);
+    setCarregando(carregandoQuery || carregandoDadosIniciais);
+  }, [carregandoQuery, carregandoDadosIniciais]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {
@@ -101,13 +125,15 @@ export const PerfilDetalhesPage: React.FC = () => {
   }, [formData, initialFormData]);
 
   const formularioValido = Boolean(formData.nome.trim().length > 0 && formData.descricao.trim().length > 0);
-  const ehPerfilAdmin = formData.nome.trim().toUpperCase() === 'ROLE_ADMIN';
+  const ehPerfilAdmin = formData.nome.trim().toUpperCase() === PerfilEnum.ADMIN;
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
       const payload = {
         nome: formData.nome.trim(),
         descricao: formData.descricao.trim(),
+        permissoes: formData.permissoes,
+        usuariosIds: formData.usuariosIds.map((val) => Number(val)),
         versao: formData.versao,
       };
 
@@ -121,6 +147,9 @@ export const PerfilDetalhesPage: React.FC = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['perfil'] });
       queryClient.invalidateQueries({ queryKey: ['/perfis'] });
+      queryClient.invalidateQueries({ queryKey: ['perfis'] });
+      queryClient.invalidateQueries({ queryKey: ['usuario'] });
+      queryClient.invalidateQueries({ queryKey: ['/usuarios'] });
       const salvoId = data.dados?.id || id;
 
       let mensagemPadrao = 'Perfil atualizado com sucesso!';
@@ -149,6 +178,7 @@ export const PerfilDetalhesPage: React.FC = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['perfil'] });
       queryClient.invalidateQueries({ queryKey: ['/perfis'] });
+      queryClient.invalidateQueries({ queryKey: ['perfis'] });
       setConfirmInativarOpen(false);
 
       let novoStatus = SituacaoEnum.ATIVO;
@@ -183,6 +213,7 @@ export const PerfilDetalhesPage: React.FC = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['perfil'] });
       queryClient.invalidateQueries({ queryKey: ['/perfis'] });
+      queryClient.invalidateQueries({ queryKey: ['perfis'] });
       setConfirmExcluirOpen(false);
       navigate('/sistema/perfis', { replace: true });
     },
@@ -211,7 +242,7 @@ export const PerfilDetalhesPage: React.FC = () => {
     subtituloPagina = 'Ficha cadastral do perfil de acesso';
   } else if (isEdicao) {
     tituloPagina = `Alterando: ${formData.descricao || formData.nome || `Perfil #${id}`}`;
-    subtituloPagina = 'Atualização dos dados do perfil de acesso';
+    subtituloPagina = 'Atualização dos dados, permissões e usuários do perfil de acesso';
   }
 
   let desabilitarSalvar = salvarMutation.isPending || !formularioValido;
@@ -251,37 +282,40 @@ export const PerfilDetalhesPage: React.FC = () => {
         voltarPara="/sistema/perfis"
         onVoltar={() => navigate('/sistema/perfis')}
         acoes={
-          <>
-            <Render podeExibir={isVisualizacao && !ehPerfilAdmin}>
-              <Button
-                variant="outlined"
-                color="error"
-                startIcon={<DeleteOutlineIcon />}
-                onClick={() => setConfirmExcluirOpen(true)}
-              >
-                Excluir
-              </Button>
-            </Render>
-            <BotoesFormularioDetalhes
-              isVisualizacao={isVisualizacao}
-              isEdicao={isEdicao}
-              isNovo={isNovo}
-              situacao={situacaoAtual}
-              textoInativar="Inativar"
-              textoReativar="Reativar"
-              textoSalvar="Salvar Perfil"
-              salvando={salvarMutation.isPending}
-              desabilitarSalvar={desabilitarSalvar}
-              onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
-              toIrParaEdicao={`/sistema/perfis/editar/${id}`}
-              onIrParaEdicao={() => navigate(`/sistema/perfis/editar/${id}`, { replace: true })}
-              onCancelar={handleCancelar}
-              onSalvar={() => {
-                setFormErro(null);
-                salvarMutation.mutate();
-              }}
-            />
-          </>
+          <Render podeExibir={podeEscrever}>
+            <>
+              <Render podeExibir={isVisualizacao && !ehPerfilAdmin}>
+                <Button
+                  variant="outlined"
+                  color="error"
+                  startIcon={<DeleteOutlineIcon />}
+                  onClick={() => setConfirmExcluirOpen(true)}
+                >
+                  Excluir
+                </Button>
+              </Render>
+              <BotoesFormularioDetalhes
+                isVisualizacao={isVisualizacao}
+                isEdicao={isEdicao}
+                isNovo={isNovo}
+                situacao={situacaoAtual}
+                exibirBotaoSituacao={!ehPerfilAdmin}
+                textoInativar="Inativar"
+                textoReativar="Reativar"
+                textoSalvar="Salvar Perfil"
+                salvando={salvarMutation.isPending}
+                desabilitarSalvar={desabilitarSalvar}
+                onAbrirDialogoSituacao={() => setConfirmInativarOpen(true)}
+                toIrParaEdicao={`/sistema/perfis/editar/${id}`}
+                onIrParaEdicao={() => navigate(`/sistema/perfis/editar/${id}`, { replace: true })}
+                onCancelar={handleCancelar}
+                onSalvar={() => {
+                  setFormErro(null);
+                  salvarMutation.mutate();
+                }}
+              />
+            </>
+          </Render>
         }
       />
 
@@ -323,6 +357,28 @@ export const PerfilDetalhesPage: React.FC = () => {
           </Grid>
         </Grid>
       </Paper>
+
+      <CardPermissoesPerfil
+        catalogo={dadosIniciais?.permissoesCatalogo || []}
+        permissoesSelecionadas={formData.permissoes}
+        isVisualizacao={isVisualizacao}
+        ehPerfilAdmin={ehPerfilAdmin}
+        onChange={(novasPermissoes) =>
+          setFormData((prev) => ({ ...prev, permissoes: novasPermissoes }))
+        }
+      />
+
+      <CardUsuariosPerfil
+        usuariosIds={formData.usuariosIds}
+        opcoesUsuarios={dadosIniciais?.usuarios || []}
+        isVisualizacao={isVisualizacao}
+        onChange={(novosUsuariosIds) =>
+          setFormData((prev) => ({
+            ...prev,
+            usuariosIds: [...novosUsuariosIds].sort(),
+          }))
+        }
+      />
 
       <DialogoConfirmacao
         open={confirmInativarOpen}

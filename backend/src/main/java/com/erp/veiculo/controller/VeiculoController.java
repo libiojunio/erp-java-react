@@ -1,6 +1,7 @@
 package com.erp.veiculo.controller;
 
 import com.erp.comum.dto.ApiResponse;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.veiculo.domain.enums.SituacaoVeiculoEnum;
 import com.erp.veiculo.dto.AlterarSituacaoVeiculoRequest;
 import com.erp.veiculo.dto.VeiculoDadosIniciaisResponse;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +35,7 @@ public class VeiculoController {
   private final VeiculoService veiculoService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_LEITURA)
   @Operation(summary = "Lista veículos da empresa ativa com filtros de pesquisa e paginação")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarVeiculos(
       @ParameterObject VeiculoFiltroForm filtroForm,
@@ -43,6 +46,7 @@ public class VeiculoController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_LEITURA)
   @Operation(summary = "Obtém dados iniciais e opções de selects da tela de veículos")
   public ResponseEntity<ApiResponse<VeiculoDadosIniciaisResponse>> obterDadosIniciais() {
     VeiculoDadosIniciaisResponse dados = veiculoService.obterDadosIniciais();
@@ -50,6 +54,7 @@ public class VeiculoController {
   }
 
   @GetMapping("/buscar")
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_CONSULTA)
   @Operation(summary = "Busca veículos ativos por placa com seus clientes vinculados")
   public ResponseEntity<ApiResponse<List<Map<String, Object>>>> buscarPorPlaca(
       @RequestParam(required = false) String termo,
@@ -59,6 +64,7 @@ public class VeiculoController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_LEITURA)
   @Operation(summary = "Busca os detalhes completos de um veículo da empresa ativa")
   public ResponseEntity<ApiResponse<VeiculoResponse>> buscarPorId(@PathVariable Long id) {
     VeiculoResponse veiculo = veiculoService.buscarPorId(id);
@@ -66,6 +72,7 @@ public class VeiculoController {
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_EDICAO)
   @Operation(summary = "Cadastra um novo veículo para a empresa ativa")
   public ResponseEntity<ApiResponse<VeiculoResponse>> criar(@Valid @RequestBody VeiculoRequest request) {
     VeiculoResponse criado = veiculoService.criar(request);
@@ -74,6 +81,7 @@ public class VeiculoController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_EDICAO)
   @Operation(summary = "Atualiza os dados de um veículo existente")
   public ResponseEntity<ApiResponse<VeiculoResponse>> atualizar(
       @PathVariable Long id,
@@ -83,6 +91,7 @@ public class VeiculoController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_ESCRITA)
   @Operation(summary = "Inativa ou reativa um veículo (exclusão lógica)")
   public ResponseEntity<ApiResponse<VeiculoResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -98,6 +107,7 @@ public class VeiculoController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_VEICULOS_ESCRITA)
   @Operation(summary = "Exclui permanentemente um veículo")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     veiculoService.deletar(id);

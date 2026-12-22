@@ -15,7 +15,10 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { CardFiltros } from '../../components/layout/CardFiltros';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import { CampoTexto } from '../../components/form';
+import { usePermissao } from '../../hooks/usePermissao';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import {
   LABEL_CNPJ,
   STORAGE_KEYS,
@@ -58,6 +61,7 @@ function montarParametrosPesquisa(filtros: EmpresaFiltrosState): Record<string, 
 export const EmpresasPage: React.FC<EmpresasPageProps> = ({
   iniciarPesquisando = true,
 }) => {
+  const { podeEscrever } = usePermissao(PermissaoEnum.EMPRESAS_LEITURA, PermissaoEnum.EMPRESAS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -154,11 +158,13 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Nova Empresa"
-              icone={<AddIcon />}
-              to="/empresas/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Nova Empresa"
+                icone={<AddIcon />}
+                to="/empresas/novo"
+              />
+            </Render>
           </>
         }
       />

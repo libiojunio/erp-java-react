@@ -1,6 +1,7 @@
 package com.erp.venda.controller;
 
 import com.erp.comum.dto.ApiResponse;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.venda.dto.VendaDadosIniciaisResponse;
 import com.erp.venda.dto.VendaFiltroForm;
 import com.erp.venda.dto.VendaRequest;
@@ -17,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -30,6 +32,7 @@ public class VendaController {
   private final VendaService vendaService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_LEITURA)
   @Operation(summary = "Lista vendas da empresa ativa com filtros e paginação")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject VendaFiltroForm filtroForm,
@@ -38,18 +41,21 @@ public class VendaController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_DADOS_INICIAIS)
   @Operation(summary = "Obtém dados iniciais e opções de selects da tela de vendas")
   public ResponseEntity<ApiResponse<VendaDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(vendaService.obterDadosIniciais()));
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_LEITURA)
   @Operation(summary = "Busca os detalhes completos de uma venda com seus itens")
   public ResponseEntity<ApiResponse<VendaResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(vendaService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_ESCRITA)
   @Operation(summary = "Cadastra uma nova venda (orçamento ou já finalizada)")
   public ResponseEntity<ApiResponse<VendaResponse>> criar(@Valid @RequestBody VendaRequest request) {
     VendaResponse criada = vendaService.criar(request);
@@ -62,6 +68,7 @@ public class VendaController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_ESCRITA)
   @Operation(summary = "Atualiza uma venda em orçamento")
   public ResponseEntity<ApiResponse<VendaResponse>> atualizar(
       @PathVariable Long id,
@@ -75,18 +82,21 @@ public class VendaController {
   }
 
   @PostMapping("/{id}/finalizar")
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_ESCRITA)
   @Operation(summary = "Finaliza uma venda em orçamento realizando a baixa automática do estoque")
   public ResponseEntity<ApiResponse<VendaResponse>> finalizar(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso("Venda finalizada com sucesso!", vendaService.finalizar(id)));
   }
 
   @PostMapping("/{id}/cancelar")
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_ESCRITA)
   @Operation(summary = "Cancela uma venda (se finalizada, estorna automaticamente o estoque)")
   public ResponseEntity<ApiResponse<VendaResponse>> cancelar(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso("Venda cancelada com sucesso!", vendaService.cancelar(id)));
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_VENDAS_ESCRITA)
   @Operation(summary = "Exclui uma venda que não esteja finalizada")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     vendaService.deletar(id);

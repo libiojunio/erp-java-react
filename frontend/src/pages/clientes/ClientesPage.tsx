@@ -20,12 +20,15 @@ import { CardFiltros } from '../../components/layout/CardFiltros';
 import { Alerta } from '../../components/common/Alerta';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import {
   CampoTexto,
   CampoSelectMultiplo,
 } from '../../components/form';
 import { TipoPessoaEnum } from '../../enums/TipoPessoaEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import {
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
@@ -81,6 +84,7 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
   iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
+  const { podeEscrever } = usePermissao(PermissaoEnum.CLIENTES_LEITURA, PermissaoEnum.CLIENTES_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -211,11 +215,13 @@ export const ClientesPage: React.FC<ClientesPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Novo Cliente"
-              icone={<AddIcon />}
-              to="/clientes/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Novo Cliente"
+                icone={<AddIcon />}
+                to="/clientes/novo"
+              />
+            </Render>
           </>
         }
       />

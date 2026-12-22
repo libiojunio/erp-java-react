@@ -34,7 +34,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { alpha, useTheme } from '@mui/material/styles';
 import { useAuth } from '../../context/AuthContext';
-import { PerfilEnum } from '../../enums/PerfilEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 
 const drawerWidth = 240;
 
@@ -48,6 +48,7 @@ interface SubmenuItem {
   text: string;
   icon: React.ReactNode;
   path: string;
+  requiredPermission: PermissaoEnum;
 }
 
 interface MenuItemConfig {
@@ -57,7 +58,7 @@ interface MenuItemConfig {
   corEscuro: string;
   corSelecionado: string;
   path?: string;
-  requiredRole?: PerfilEnum;
+  requiredPermission?: PermissaoEnum;
   submenus?: SubmenuItem[];
 }
 
@@ -65,7 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const location = useLocation();
-  const { usuario } = useAuth();
+  const { temPermissao } = useAuth();
 
   const rotaCorresponde = (prefixo: string): boolean => {
     if (prefixo === '/inicio') {
@@ -149,6 +150,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       text: 'Início',
       icon: <HomeIcon />,
       path: '/inicio',
+      requiredPermission: PermissaoEnum.INICIO_LEITURA,
       corClaro: '#3949ab',
       corEscuro: '#8c9eff',
       corSelecionado: '#283593',
@@ -157,6 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       text: 'Atendimento Rápido',
       icon: <BoltIcon />,
       path: '/atendimento',
+      requiredPermission: PermissaoEnum.ATENDIMENTO_RAPIDO_LEITURA,
       corClaro: '#0f766e',
       corEscuro: '#2dd4bf',
       corSelecionado: '#115e59',
@@ -164,14 +167,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
     {
       text: 'Sistema',
       icon: <SettingsIcon />,
-      requiredRole: PerfilEnum.ADMIN,
       corClaro: '#546e7a',
       corEscuro: '#b0bec5',
       corSelecionado: '#455a64',
       submenus: [
-        { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas' },
-        { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis' },
-        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios' },
+        { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas', requiredPermission: PermissaoEnum.EMPRESAS_LEITURA },
+        { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis', requiredPermission: PermissaoEnum.PERFIS_LEITURA },
+        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios', requiredPermission: PermissaoEnum.USUARIOS_LEITURA },
       ],
     },
     {
@@ -181,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corEscuro: '#38bdf8',
       corSelecionado: '#0369a1',
       submenus: [
-        { text: 'Cadastro de clientes', icon: <PeopleIcon fontSize="small" />, path: '/clientes' },
+        { text: 'Cadastro de clientes', icon: <PeopleIcon fontSize="small" />, path: '/clientes', requiredPermission: PermissaoEnum.CLIENTES_LEITURA },
       ],
     },
     {
@@ -191,10 +193,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corEscuro: '#fbbf24',
       corSelecionado: '#b45309',
       submenus: [
-        { text: 'Cadastro de marcas', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas' },
-        { text: 'Cadastro de modelos', icon: <CategoryIcon fontSize="small" />, path: '/modelos' },
-        { text: 'Cadastro de cores', icon: <PaletteIcon fontSize="small" />, path: '/cores' },
-        { text: 'Cadastro de veículos', icon: <DirectionsCarIcon fontSize="small" />, path: '/veiculos' },
+        { text: 'Cadastro de marcas', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas', requiredPermission: PermissaoEnum.MARCAS_LEITURA },
+        { text: 'Cadastro de modelos', icon: <CategoryIcon fontSize="small" />, path: '/modelos', requiredPermission: PermissaoEnum.MODELOS_LEITURA },
+        { text: 'Cadastro de cores', icon: <PaletteIcon fontSize="small" />, path: '/cores', requiredPermission: PermissaoEnum.CORES_LEITURA },
+        { text: 'Cadastro de veículos', icon: <DirectionsCarIcon fontSize="small" />, path: '/veiculos', requiredPermission: PermissaoEnum.VEICULOS_LEITURA },
       ],
     },
     {
@@ -204,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corEscuro: '#fb923c',
       corSelecionado: '#c2410c',
       submenus: [
-        { text: 'Cadastro de fornecedores', icon: <LocalShippingIcon fontSize="small" />, path: '/fornecedores' },
+        { text: 'Cadastro de fornecedores', icon: <LocalShippingIcon fontSize="small" />, path: '/fornecedores', requiredPermission: PermissaoEnum.FORNECEDORES_LEITURA },
       ],
     },
     {
@@ -214,11 +216,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corEscuro: '#2dd4bf',
       corSelecionado: '#0f766e',
       submenus: [
-        { text: 'Cadastro de tipos de produtos', icon: <CategoryIcon fontSize="small" />, path: '/tipos-produto' },
-        { text: 'Cadastro de marcas de produtos', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas-produto' },
-        { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida' },
-        { text: 'Cadastro de motivos de baixa', icon: <RemoveShoppingCartIcon fontSize="small" />, path: '/motivos-baixa-estoque' },
-        { text: 'Cadastro de produtos', icon: <BuildIcon fontSize="small" />, path: '/produtos' },
+        { text: 'Cadastro de tipos de produtos', icon: <CategoryIcon fontSize="small" />, path: '/tipos-produto', requiredPermission: PermissaoEnum.TIPOS_PRODUTO_LEITURA },
+        { text: 'Cadastro de marcas de produtos', icon: <LocalOfferIcon fontSize="small" />, path: '/marcas-produto', requiredPermission: PermissaoEnum.MARCAS_PRODUTO_LEITURA },
+        { text: 'Cadastro de unidades de medida', icon: <StraightenIcon fontSize="small" />, path: '/unidades-medida', requiredPermission: PermissaoEnum.UNIDADES_MEDIDA_LEITURA },
+        { text: 'Cadastro de motivos de baixa', icon: <RemoveShoppingCartIcon fontSize="small" />, path: '/motivos-baixa-estoque', requiredPermission: PermissaoEnum.MOTIVOS_BAIXA_ESTOQUE_LEITURA },
+        { text: 'Cadastro de produtos', icon: <BuildIcon fontSize="small" />, path: '/produtos', requiredPermission: PermissaoEnum.PRODUTOS_LEITURA },
       ],
     },
     {
@@ -228,18 +230,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corEscuro: '#4ade80',
       corSelecionado: '#15803d',
       submenus: [
-        { text: 'Cadastro de formas de pagamento', icon: <PaymentsIcon fontSize="small" />, path: '/formas-pagamento' },
-        { text: 'Cadastro de vendas', icon: <ReceiptLongIcon fontSize="small" />, path: '/vendas' },
+        { text: 'Cadastro de formas de pagamento', icon: <PaymentsIcon fontSize="small" />, path: '/formas-pagamento', requiredPermission: PermissaoEnum.FORMAS_PAGAMENTO_LEITURA },
+        { text: 'Cadastro de vendas', icon: <ReceiptLongIcon fontSize="small" />, path: '/vendas', requiredPermission: PermissaoEnum.VENDAS_LEITURA },
       ],
     },
   ];
 
-  const menuVisivel = menuItems.filter((item) => {
-    if (!item.requiredRole) {
-      return true;
-    }
-    return Boolean(usuario?.perfis?.includes(item.requiredRole));
-  });
+  const menuVisivel = menuItems
+    .map((item) => {
+      if (item.submenus && item.submenus.length > 0) {
+        const submenusVisiveis = item.submenus.filter((sub) => temPermissao(sub.requiredPermission));
+        if (submenusVisiveis.length === 0) {
+          return null;
+        }
+        return {
+          ...item,
+          submenus: submenusVisiveis,
+        };
+      }
+      if (item.requiredPermission && !temPermissao(item.requiredPermission)) {
+        return null;
+      }
+      return item;
+    })
+    .filter((item): item is MenuItemConfig => item !== null);
 
   let larguraDrawer = 0;
   if (open && !isMobile) {

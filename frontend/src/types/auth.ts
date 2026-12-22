@@ -10,6 +10,7 @@ export interface Usuario {
   nome: string;
   email: string;
   perfis: string[];
+  permissoes?: string[];
 }
 
 export interface LoginResponseData {
@@ -26,7 +27,9 @@ export interface AuthContextType {
   empresas: Empresa[];
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, senha: string) => Promise<void>;
+  ehAdmin: boolean;
+  temPermissao: (permissao?: string) => boolean;
+  login: (email: string, senha: string) => Promise<LoginResponseData>;
   logout: () => void;
   selecionarEmpresa: (empresaId: number) => Promise<void>;
 }

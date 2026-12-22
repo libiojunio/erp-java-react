@@ -30,6 +30,7 @@ function paraClienteItem(cli: ClienteVinculadoVeiculo): ClienteItem {
 
 export interface AbaClienteAtendimentoProps {
   atendimentoChave: number;
+  podeEscrever?: boolean;
   placaVeiculo?: string;
   clientesDaPlaca: ClienteVinculadoVeiculo[];
   clienteSelecionado: ClienteVinculadoVeiculo | null;
@@ -45,6 +46,7 @@ export interface AbaClienteAtendimentoProps {
 
 export const AbaClienteAtendimento: React.FC<AbaClienteAtendimentoProps> = ({
   atendimentoChave,
+  podeEscrever = true,
   placaVeiculo,
   clientesDaPlaca,
   clienteSelecionado,
@@ -119,9 +121,11 @@ export const AbaClienteAtendimento: React.FC<AbaClienteAtendimentoProps> = ({
           <ToggleButton value="selecionar">
             <SearchIcon sx={{ mr: 0.75, fontSize: 18 }} /> Selecionar Cliente Existente
           </ToggleButton>
-          <ToggleButton value="novo">
-            <PersonAddAlt1Icon sx={{ mr: 0.75, fontSize: 18 }} /> Cadastrar Novo Cliente
-          </ToggleButton>
+          {podeEscrever && (
+            <ToggleButton value="novo">
+              <PersonAddAlt1Icon sx={{ mr: 0.75, fontSize: 18 }} /> Cadastrar Novo Cliente
+            </ToggleButton>
+          )}
         </ToggleButtonGroup>
 
         <Render podeExibir={Boolean(clienteSelecionado && modoTab === 'selecionar')}>

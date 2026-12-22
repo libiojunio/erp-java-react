@@ -22,6 +22,8 @@ import { ClienteForm, ClienteDadosIniciais } from '../../types/cliente';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { TipoPessoaEnum } from '../../enums/TipoPessoaEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { useAuth } from '../../context/AuthContext';
 import {
   formatarCpf,
   formatarCnpj,
@@ -63,9 +65,13 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { temPermissao } = useAuth();
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
 
   const ehEmbutido = Boolean(embutido);
+  const podeEscrever = temPermissao(
+    ehEmbutido ? PermissaoEnum.ATENDIMENTO_RAPIDO_ESCRITA : PermissaoEnum.CLIENTES_ESCRITA,
+  );
   const id = ehEmbutido ? (embutido?.clienteId ? String(embutido.clienteId) : undefined) : routeId;
   const isNovo = ehEmbutido ? embutido?.modo === 'novo' : location.pathname.includes('/clientes/novo');
   const isEdicao = ehEmbutido ? embutido?.modo === 'editar' : location.pathname.includes('/clientes/editar/');
@@ -302,6 +308,7 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}
@@ -395,6 +402,7 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
             <TabEnderecosCliente
               clienteId={id!}
               tiposEndereco={dadosIniciais?.tiposEndereco || []}
+              podeEscrever={podeEscrever}
               onTotalChange={setTotalEnderecos}
               onEditandoChange={setEditandoEnderecos}
               onNotificar={(message, severity) => mostrarSnackbar(message, severity)}
@@ -404,6 +412,7 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
           <Render podeExibir={abaAtiva === 2 && !isNovo && Boolean(id)}>
             <TabContatosCliente
               clienteId={id!}
+              podeEscrever={podeEscrever}
               dadosGeraisContato={{
                 nome: formData.nomeRazaoSocial,
                 email: formData.email,

@@ -4,7 +4,6 @@ import Grid from '@mui/material/Grid2';
 import PeopleAltIcon from '@mui/icons-material/PeopleAlt';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import PointOfSaleIcon from '@mui/icons-material/PointOfSale';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
@@ -78,18 +77,7 @@ export const InicioPage: React.FC = () => {
       {alertaStatusApi}
 
       <Grid container spacing={3}>
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-          <CardIndicadorInicio
-            titulo="Status da API"
-            valor={backendStatus}
-            subtitulo="Proxy /api configurado"
-            icone={<CheckCircleIcon fontSize="large" />}
-            corClaro={backendStatus === 'UP' ? 'success.light' : 'warning.light'}
-            corEscuro={backendStatus === 'UP' ? 'success.dark' : 'warning.dark'}
-          />
-        </Grid>
-
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <CardIndicadorInicio
             titulo="Clientes Cadastrados Hoje"
             valor={resumo?.clientesCadastradosHoje ?? 0}
@@ -100,7 +88,7 @@ export const InicioPage: React.FC = () => {
           />
         </Grid>
 
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <CardIndicadorInicio
             titulo="Veículos Cadastrados Hoje"
             valor={resumo?.veiculosCadastradosHoje ?? 0}
@@ -111,7 +99,7 @@ export const InicioPage: React.FC = () => {
           />
         </Grid>
 
-        <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <CardIndicadorInicio
             titulo="Vendas Realizadas Hoje"
             valor={resumo?.vendasRealizadasHoje ?? 0}

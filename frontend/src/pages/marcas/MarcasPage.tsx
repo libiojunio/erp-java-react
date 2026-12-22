@@ -1,6 +1,7 @@
 import React from 'react';
 import { CadastroSimplesPage } from '../../components/common/CadastroSimplesPage';
 import { STORAGE_KEYS } from '../../constants/textos';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 export const MarcasPage: React.FC = () => {
@@ -16,6 +17,7 @@ export const MarcasPage: React.FC = () => {
       endpointBase="/marcas"
       storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_MARCAS}
       storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_MARCAS}
+      permissaoEscrita={PermissaoEnum.MARCAS_ESCRITA}
     />
   );
 };

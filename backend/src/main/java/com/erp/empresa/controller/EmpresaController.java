@@ -8,6 +8,7 @@ import com.erp.empresa.dto.EmpresaFiltroForm;
 import com.erp.empresa.dto.EmpresaRequest;
 import com.erp.empresa.dto.EmpresaResponse;
 import com.erp.empresa.service.EmpresaService;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -27,13 +28,13 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/empresas")
 @RequiredArgsConstructor
-@Tag(name = "Empresas", description = "Endpoints para gerenciamento do cadastro de empresas (Restrito ao perfil ADMIN)")
-@PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Empresas", description = "Endpoints para gerenciamento do cadastro de empresas")
 public class EmpresaController {
 
   private final EmpresaService empresaService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_LEITURA)
   @Operation(summary = "Lista todas as empresas cadastradas com suporte a formulário de busca e paginação")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listar(@ParameterObject EmpresaFiltroForm filtroForm) {
     Page<Map<String, Object>> pageResult = empresaService.listar(filtroForm);
@@ -41,6 +42,7 @@ public class EmpresaController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_LEITURA)
   @Operation(summary = "Obtém os dados iniciais e opções para campos select da tela de empresas")
   public ResponseEntity<ApiResponse<EmpresaDadosIniciaisResponse>> obterDadosIniciais() {
     EmpresaDadosIniciaisResponse dadosIniciais = empresaService.obterDadosIniciais();
@@ -48,6 +50,7 @@ public class EmpresaController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_LEITURA)
   @Operation(summary = "Busca detalhes de uma empresa específica por ID")
   public ResponseEntity<ApiResponse<EmpresaResponse>> buscarPorId(@PathVariable Long id) {
     EmpresaResponse response = empresaService.buscarPorId(id);
@@ -55,6 +58,7 @@ public class EmpresaController {
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_ESCRITA)
   @Operation(summary = "Cadastra uma nova empresa no sistema")
   public ResponseEntity<ApiResponse<EmpresaResponse>> criar(@Valid @RequestBody EmpresaRequest request) {
     EmpresaResponse response = empresaService.criar(request);
@@ -63,6 +67,7 @@ public class EmpresaController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_ESCRITA)
   @Operation(summary = "Atualiza os dados de uma empresa existente")
   public ResponseEntity<ApiResponse<EmpresaResponse>> atualizar(
       @PathVariable Long id,
@@ -73,6 +78,7 @@ public class EmpresaController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_ESCRITA)
   @Operation(summary = "Inativa ou ativa uma empresa (exclusão lógica sem deleção física)")
   public ResponseEntity<ApiResponse<EmpresaResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -89,6 +95,7 @@ public class EmpresaController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_EMPRESAS_ESCRITA)
   @Operation(summary = "Exclui uma empresa e seu arquivo vinculado")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     empresaService.deletar(id);

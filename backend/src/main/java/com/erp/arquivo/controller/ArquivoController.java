@@ -4,6 +4,7 @@ import com.erp.arquivo.domain.Arquivo;
 import com.erp.arquivo.dto.ArquivoDto;
 import com.erp.arquivo.service.ArquivoService;
 import com.erp.comum.dto.ApiResponse;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -26,6 +28,7 @@ public class ArquivoController {
   private final ArquivoService arquivoService;
 
   @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @PreAuthorize(PermissoesConstantes.AUTH_ARQUIVOS_ESCRITA)
   @Operation(summary = "Realiza o upload de um arquivo e armazena no banco de dados")
   public ResponseEntity<ApiResponse<ArquivoDto>> upload(@RequestParam("file") MultipartFile file) {
     ArquivoDto salvo = arquivoService.salvarArquivo(file);
@@ -75,6 +78,7 @@ public class ArquivoController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_ARQUIVOS_ESCRITA)
   @Operation(summary = "Exclui um arquivo pelo ID")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     arquivoService.deletar(id);

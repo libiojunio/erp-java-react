@@ -2,6 +2,9 @@ package com.erp.seguranca.domain;
 
 import com.erp.comum.audit.AuditableEntity;
 import com.erp.comum.domain.converter.BooleanNumericConverter;
+import com.erp.comum.domain.enums.SituacaoRegistroEnum;
+import com.erp.seguranca.constants.PermissoesConstantes;
+import com.erp.seguranca.domain.enums.PermissaoSistemaEnum;
 import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import jakarta.persistence.*;
 import lombok.*;
@@ -101,11 +104,52 @@ public class Usuario extends AuditableEntity implements UserDetails {
   @Builder.Default
   private Set<UsuarioEmpresa> usuarioEmpresas = new HashSet<>();
 
+  public Set<String> obterPermissoesEfetivas() {
+    Set<String> permissoes = new LinkedHashSet<>();
+    if (this.perfis == null) {
+      return permissoes;
+    }
+
+    boolean possuiAdmin = this.perfis.stream()
+        .filter(Objects::nonNull)
+        .filter(p -> p.getSituacao() == null || SituacaoRegistroEnum.ATIVO.equals(p.getSituacao()))
+        .anyMatch(p -> PermissoesConstantes.ROLE_ADMIN.equalsIgnoreCase(p.getNome()));
+
+    if (possuiAdmin) {
+      return PermissaoSistemaEnum.todosCodigos();
+    }
+
+    for (Perfil perfil : this.perfis) {
+      if (perfil == null) {
+        continue;
+      }
+      if (perfil.getSituacao() != null && !SituacaoRegistroEnum.ATIVO.equals(perfil.getSituacao())) {
+        continue;
+      }
+      if (perfil.getPermissoes() != null) {
+        permissoes.addAll(PermissaoSistemaEnum.expandirComLeiturasImplicitas(perfil.getPermissoes()));
+      }
+    }
+
+    return permissoes;
+  }
+
   @Override
   public Collection<? extends GrantedAuthority> getAuthorities() {
-    return perfis.stream()
-        .map(perfil -> new SimpleGrantedAuthority(perfil.getNome()))
-        .collect(Collectors.toSet());
+    Set<GrantedAuthority> authorities = new LinkedHashSet<>();
+    if (this.perfis != null) {
+      this.perfis.stream()
+          .filter(Objects::nonNull)
+          .filter(p -> p.getSituacao() == null || SituacaoRegistroEnum.ATIVO.equals(p.getSituacao()))
+          .map(perfil -> new SimpleGrantedAuthority(perfil.getNome()))
+          .forEach(authorities::add);
+    }
+
+    obterPermissoesEfetivas().stream()
+        .map(SimpleGrantedAuthority::new)
+        .forEach(authorities::add);
+
+    return authorities;
   }
 
   @Override

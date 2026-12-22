@@ -13,6 +13,8 @@ import { DetalhesHeader } from '../layout/DetalhesHeader';
 import { CampoTexto } from '../form';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { useAuth } from '../../context/AuthContext';
 import { obterMensagemErroApi, clonarObjeto } from '../../utils/formatadores';
 
 export interface CadastroSimplesDetalhesProps {
@@ -23,6 +25,7 @@ export interface CadastroSimplesDetalhesProps {
   queryKeyBase: string;
   labelCampoNome?: string;
   maxLengthNome?: number;
+  permissaoEscrita?: PermissaoEnum;
   onCacheInvalidar?: () => void;
 }
 
@@ -43,8 +46,11 @@ export const CadastroSimplesDetalhesPage: React.FC<CadastroSimplesDetalhesProps>
   queryKeyBase,
   labelCampoNome = 'Nome',
   maxLengthNome = 100,
+  permissaoEscrita,
   onCacheInvalidar,
 }) => {
+  const { temPermissao } = useAuth();
+  const podeEscrever = permissaoEscrita ? temPermissao(permissaoEscrita) : true;
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -260,6 +266,7 @@ export const CadastroSimplesDetalhesPage: React.FC<CadastroSimplesDetalhesProps>
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}

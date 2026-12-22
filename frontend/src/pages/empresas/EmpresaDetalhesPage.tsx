@@ -16,6 +16,8 @@ import { useSnackbar } from '../../hooks/useSnackbar';
 import { EmpresaForm } from '../../types/empresa';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import { formatarCep, formatarCnpj, limparDigitos, validarCnpj } from '../../utils/documentos';
 import { limparCnpjAlfanumerico } from '../../utils/mascaras';
 import { clonarObjeto, obterMensagemErroApi } from '../../utils/formatadores';
@@ -41,6 +43,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { podeEscrever } = usePermissao(PermissaoEnum.EMPRESAS_LEITURA, PermissaoEnum.EMPRESAS_ESCRITA);
 
   const isNovo = location.pathname.includes('/empresas/novo');
   const isEdicao = location.pathname.includes('/empresas/editar/');
@@ -223,6 +226,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}

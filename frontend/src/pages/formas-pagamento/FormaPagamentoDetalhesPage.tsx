@@ -21,6 +21,8 @@ import { DetalhesHeader } from '../../components/layout/DetalhesHeader';
 import { CampoTexto, CampoSelect } from '../../components/form';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import { obterMensagemErroApi, clonarObjeto } from '../../utils/formatadores';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
@@ -47,6 +49,10 @@ export const FormaPagamentoDetalhesPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { podeEscrever } = usePermissao(
+    PermissaoEnum.FORMAS_PAGAMENTO_LEITURA,
+    PermissaoEnum.FORMAS_PAGAMENTO_ESCRITA,
+  );
 
   const isNovo = location.pathname.includes('/formas-pagamento/novo');
   const isEdicao = location.pathname.includes('/formas-pagamento/editar/');
@@ -217,6 +223,7 @@ export const FormaPagamentoDetalhesPage: React.FC = () => {
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}

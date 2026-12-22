@@ -18,6 +18,7 @@ import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 import { LABEL_EMAIL } from '../../constants/textos';
 import { LIMITES_CAMPOS, mascaraEmail } from '../../utils/mascaras';
 import { api } from '../../services/api';
+import { obterPrimeiraRotaPermitida } from '../../enums/PermissaoEnum';
 import { obterMensagemErroApi } from '../../utils/formatadores';
 import logoDelta from '../../imagens/logo/logo_delta.png';
 
@@ -58,8 +59,11 @@ export const LoginPage: React.FC = () => {
 
     setLoading(true);
     try {
-      await login(email, senha);
-      navigate(rotaOrigem, { replace: true });
+      const dadosLogin = await login(email, senha);
+      const destino = estadoRota?.from?.pathname
+        ? rotaOrigem
+        : obterPrimeiraRotaPermitida(dadosLogin?.usuario);
+      navigate(destino, { replace: true });
     } catch (err: any) {
       const mensagemApi: string | undefined = err.response?.data?.mensagem;
       if (mensagemApi) {

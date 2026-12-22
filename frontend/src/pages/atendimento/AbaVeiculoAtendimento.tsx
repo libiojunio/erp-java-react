@@ -22,6 +22,7 @@ import { VeiculoBuscaItem } from '../../types/venda';
 
 export interface AbaVeiculoAtendimentoProps {
   atendimentoChave: number;
+  podeEscrever?: boolean;
   placaPendenteCadastro: string;
   clienteSelecionado: ClienteVinculadoVeiculo | null;
   veiculosDoCliente: VeiculoItem[];
@@ -42,6 +43,7 @@ export interface AbaVeiculoAtendimentoProps {
 
 export const AbaVeiculoAtendimento: React.FC<AbaVeiculoAtendimentoProps> = ({
   atendimentoChave,
+  podeEscrever = true,
   placaPendenteCadastro,
   clienteSelecionado,
   veiculosDoCliente,
@@ -114,16 +116,18 @@ export const AbaVeiculoAtendimento: React.FC<AbaVeiculoAtendimentoProps> = ({
           <Alerta
             severity={SeveridadeAlertaEnum.WARNING}
             action={
-              <Button
-                size="small"
-                color="inherit"
-                variant="outlined"
-                startIcon={<LinkIcon />}
-                disabled={vinculandoCliente}
-                onClick={onVincularClienteAoVeiculo}
-              >
-                {vinculandoCliente ? 'Vinculando...' : 'Vincular Cliente Agora'}
-              </Button>
+              <Render podeExibir={podeEscrever}>
+                <Button
+                  size="small"
+                  color="inherit"
+                  variant="outlined"
+                  startIcon={<LinkIcon />}
+                  disabled={vinculandoCliente}
+                  onClick={onVincularClienteAoVeiculo}
+                >
+                  {vinculandoCliente ? 'Vinculando...' : 'Vincular Cliente Agora'}
+                </Button>
+              </Render>
             }
           >
             O cliente <strong>{clienteSelecionado?.nomeRazaoSocial}</strong> ainda não está vinculado à placa{' '}
@@ -156,9 +160,11 @@ export const AbaVeiculoAtendimento: React.FC<AbaVeiculoAtendimentoProps> = ({
           <ToggleButton value="selecionar">
             <SearchIcon sx={{ mr: 0.75, fontSize: 18 }} /> Selecionar Veículo Existente
           </ToggleButton>
-          <ToggleButton value="novo">
-            <AddCircleOutlineIcon sx={{ mr: 0.75, fontSize: 18 }} /> Cadastrar Novo Veículo
-          </ToggleButton>
+          {podeEscrever && (
+            <ToggleButton value="novo">
+              <AddCircleOutlineIcon sx={{ mr: 0.75, fontSize: 18 }} /> Cadastrar Novo Veículo
+            </ToggleButton>
+          )}
         </ToggleButtonGroup>
 
         <Render podeExibir={Boolean(veiculoSelecionado && modoTab === 'selecionar')}>

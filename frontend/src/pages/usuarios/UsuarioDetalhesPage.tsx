@@ -31,6 +31,8 @@ import { UsuarioFormState } from '../../types/sistema';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SituacaoUsuarioEnum } from '../../enums/SituacaoUsuarioEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import { obterMensagemErroApi, clonarObjeto } from '../../utils/formatadores';
 import { validarSenhaForte } from '../../utils/validacoes';
 
@@ -51,6 +53,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
   const location = useLocation();
   const queryClient = useQueryClient();
   const { usuario: usuarioLogado } = useAuth();
+  const { podeEscrever } = usePermissao(PermissaoEnum.USUARIOS_LEITURA, PermissaoEnum.USUARIOS_ESCRITA);
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
 
   const isNovo = location.pathname.includes('/sistema/usuarios/novo');
@@ -377,6 +380,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
         onVoltar={() => navigate('/sistema/usuarios')}
         acoes={
           <AcoesDetalhesUsuario
+            podeEscrever={podeEscrever}
             id={id}
             isNovo={isNovo}
             isEdicao={isEdicao}

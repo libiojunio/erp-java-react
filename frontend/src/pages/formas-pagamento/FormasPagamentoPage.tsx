@@ -15,8 +15,11 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { CardFiltros } from '../../components/layout/CardFiltros';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import { CampoTexto, CampoSituacao } from '../../components/form';
 import { useEstadoPesquisaTela } from '../../hooks/useEstadoPesquisaTela';
+import { usePermissao } from '../../hooks/usePermissao';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
@@ -42,6 +45,7 @@ function montarParametrosPesquisa(filtros: FormaPagamentoFiltrosState): Record<s
 }
 
 export const FormasPagamentoPage: React.FC = () => {
+  const { podeEscrever } = usePermissao(PermissaoEnum.FORMAS_PAGAMENTO_LEITURA, PermissaoEnum.FORMAS_PAGAMENTO_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState(0);
 
   const {
@@ -105,11 +109,13 @@ export const FormasPagamentoPage: React.FC = () => {
               onClick={() => setRecarregarChave((prev) => prev + 1)}
               color="primary"
             />
-            <BotaoAcao
-              texto="Nova Forma de Pagamento"
-              icone={<AddIcon />}
-              to="/formas-pagamento/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Nova Forma de Pagamento"
+                icone={<AddIcon />}
+                to="/formas-pagamento/novo"
+              />
+            </Render>
           </>
         }
       />

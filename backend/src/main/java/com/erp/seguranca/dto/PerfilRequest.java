@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -24,6 +26,12 @@ public class PerfilRequest {
   @Size(max = 255, message = "A descrição do perfil deve ter no máximo 255 caracteres")
   @Schema(description = "Descrição amigável do perfil", example = "Gerente Administrativo")
   private String descricao;
+
+  @Schema(description = "Lista de códigos de permissões vinculadas ao perfil (ex: CLIENTES_LEITURA, CLIENTES_ESCRITA)")
+  private List<String> permissoes;
+
+  @Schema(description = "Lista de IDs de usuários vinculados ao perfil")
+  private List<Long> usuariosIds;
 
   @Schema(description = "Versão para controle de concorrência otimista")
   private Long versao;

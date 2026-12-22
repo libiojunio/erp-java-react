@@ -10,6 +10,7 @@ import { AppDataTable } from '../../components/table/AppDataTable';
 import { IdChip } from '../../components/table/IdChip';
 import { criarColunaTexto } from '../../components/table/colunasTabela';
 import { TipoMovimentacaoProdutoEnum } from '../../enums/TipoMovimentacaoProdutoEnum';
+import { Render } from '../../components/common/Render';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { ProdutoMovimentacaoItem } from '../../types/produto';
 import {
@@ -24,6 +25,7 @@ export interface TabHistoricoMovimentacoesProdutoProps {
   ultimoCusto: number;
   unidadeNomeAtual: string;
   recarregarChave: number;
+  podeEscrever?: boolean;
   onAbrirAdicionarEstoque: () => void;
   onAbrirSubtrairEstoque: () => void;
 }
@@ -34,6 +36,7 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
   ultimoCusto,
   unidadeNomeAtual,
   recarregarChave,
+  podeEscrever = true,
   onAbrirAdicionarEstoque,
   onAbrirSubtrairEstoque,
 }) => {
@@ -175,25 +178,27 @@ export const TabHistoricoMovimentacoesProduto: React.FC<TabHistoricoMovimentacoe
             valor={formatarMoeda(ultimoCusto)}
           />
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
-          <Button
-            variant="contained"
-            color="error"
-            startIcon={<RemoveShoppingCartIcon />}
-            disabled={estoqueAtual <= 0}
-            onClick={onAbrirSubtrairEstoque}
-          >
-            Subtrair Estoque
-          </Button>
-          <Button
-            variant="contained"
-            color="success"
-            startIcon={<AddShoppingCartIcon />}
-            onClick={onAbrirAdicionarEstoque}
-          >
-            Adicionar Estoque
-          </Button>
-        </Box>
+        <Render podeExibir={podeEscrever}>
+          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+            <Button
+              variant="contained"
+              color="error"
+              startIcon={<RemoveShoppingCartIcon />}
+              disabled={estoqueAtual <= 0}
+              onClick={onAbrirSubtrairEstoque}
+            >
+              Subtrair Estoque
+            </Button>
+            <Button
+              variant="contained"
+              color="success"
+              startIcon={<AddShoppingCartIcon />}
+              onClick={onAbrirAdicionarEstoque}
+            >
+              Adicionar Estoque
+            </Button>
+          </Box>
+        </Render>
       </Box>
 
       <AppDataTable

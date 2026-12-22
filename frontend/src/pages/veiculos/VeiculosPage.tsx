@@ -18,6 +18,7 @@ import { CardFiltros } from '../../components/layout/CardFiltros';
 import { Alerta } from '../../components/common/Alerta';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import { DrawerClientes } from '../../components/common/DrawerClientes';
 import {
   CampoTexto,
@@ -25,6 +26,8 @@ import {
 } from '../../components/form';
 import { TipoPlacaEnum } from '../../enums/TipoPlacaEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import {
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
@@ -65,6 +68,7 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
   iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
+  const { podeEscrever } = usePermissao(PermissaoEnum.VEICULOS_LEITURA, PermissaoEnum.VEICULOS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
   const [veiculoDrawer, setVeiculoDrawer] = useState<VeiculoItem | null>(null);
 
@@ -225,11 +229,13 @@ export const VeiculosPage: React.FC<VeiculosPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Novo Veículo"
-              icone={<AddIcon />}
-              to="/veiculos/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Novo Veículo"
+                icone={<AddIcon />}
+                to="/veiculos/novo"
+              />
+            </Render>
           </>
         }
       />

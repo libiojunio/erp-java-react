@@ -5,8 +5,10 @@ import com.erp.comum.exception.BusinessException;
 import com.erp.comum.service.EmailService;
 import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.repository.EmpresaRepository;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.seguranca.domain.Perfil;
 import com.erp.seguranca.domain.Usuario;
+import com.erp.seguranca.domain.enums.PermissaoSistemaEnum;
 import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import com.erp.seguranca.dto.AlterarEmailUsuarioRequest;
 import com.erp.seguranca.dto.AlterarSenhaUsuarioRequest;
@@ -133,10 +135,10 @@ class UsuarioPerfilServiceTest {
   @Test
   @DisplayName("Deve cadastrar usuário, enviar e-mail de confirmação e exigir confirmação por e-mail ao alterar senha")
   void deveCadastrarUsuarioEnviarEmailEAlterarSenha() {
-    Perfil perfilOperador = Perfil.builder()
+    Perfil perfilAtendente = Perfil.builder()
         .id(2L)
-        .nome("ROLE_OPERADOR")
-        .descricao("Operador do Sistema")
+        .nome("ROLE_ATENDENTE")
+        .descricao("Atendente de Balcão")
         .situacao(SituacaoRegistroEnum.ATIVO)
         .build();
     Empresa empresaMatriz = Empresa.builder()
@@ -156,7 +158,7 @@ class UsuarioPerfilServiceTest {
         .build();
 
     when(usuarioRepository.existsByEmailIgnoreCase("carlos.silva@empresa.com.br")).thenReturn(false);
-    when(perfilRepository.findAllById(any())).thenReturn(List.of(perfilOperador));
+    when(perfilRepository.findAllById(any())).thenReturn(List.of(perfilAtendente));
     when(empresaRepository.findAllById(any())).thenReturn(List.of(empresaMatriz));
     when(passwordEncoder.encode("Senha123!")).thenReturn("hash_inicial");
     when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> {
@@ -173,7 +175,7 @@ class UsuarioPerfilServiceTest {
     verify(emailService, times(1)).enviarEmailConfirmacaoCadastro(
         eq("carlos.silva@empresa.com.br"),
         eq("Carlos Silva"),
-        eq("Operador do Sistema"),
+        eq("Atendente de Balcão"),
         eq("Matriz ERP"),
         contains("/confirmar-cadastro?token=")
     );
@@ -183,7 +185,7 @@ class UsuarioPerfilServiceTest {
         .nome("Carlos Silva")
         .email("carlos.silva@empresa.com.br")
         .senha("hash_inicial")
-        .perfis(Set.of(perfilOperador))
+        .perfis(Set.of(perfilAtendente))
         .build();
     when(usuarioRepository.findDetalhesById(15L)).thenReturn(Optional.of(salvo));
     when(passwordEncoder.encode("NovaSenha123!")).thenReturn("hash_nova");
@@ -460,5 +462,79 @@ class UsuarioPerfilServiceTest {
     assertThrows(BusinessException.class, () -> usuarioService.alterarSituacao(51L, "INATIVO"));
     assertThrows(BusinessException.class, () -> usuarioService.deletar(51L));
     verify(usuarioRepository, never()).delete(any(Usuario.class));
+  }
+
+  @Test
+  @DisplayName("Deve expandir permissões de escrita para incluir leitura implícita e vincular usuários ao perfil")
+  void deveGerenciarPermissoesEUsuariosNoPerfil() {
+    Usuario usuarioCarlos = Usuario.builder()
+        .id(15L)
+        .nome("Carlos Silva")
+        .email("carlos@empresa.com.br")
+        .situacao(SituacaoUsuarioEnum.ATIVO)
+        .perfis(new java.util.LinkedHashSet<>())
+        .build();
+
+    PerfilRequest request = PerfilRequest.builder()
+        .nome("Vendedor")
+        .descricao("Vendedor de Balcão")
+        .permissoes(List.of("VENDAS_ESCRITA", "CLIENTES_LEITURA"))
+        .usuariosIds(List.of(15L))
+        .build();
+
+    when(perfilRepository.existsByNomeIgnoreCase("ROLE_VENDEDOR")).thenReturn(false);
+    when(perfilRepository.save(any(Perfil.class))).thenAnswer(inv -> {
+      Perfil p = inv.getArgument(0);
+      p.setId(9L);
+      return p;
+    });
+    when(usuarioRepository.findAllById(any())).thenReturn(List.of(usuarioCarlos));
+    when(usuarioRepository.findByPerfilId(9L)).thenReturn(List.of());
+    when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+    PerfilResponse resp = perfilService.criar(request);
+
+    assertEquals("ROLE_VENDEDOR", resp.getNome());
+    assertTrue(resp.getPermissoes().contains("VENDAS_ESCRITA"));
+    assertTrue(resp.getPermissoes().contains("VENDAS_LEITURA"));
+    assertTrue(resp.getPermissoes().contains("CLIENTES_LEITURA"));
+    assertFalse(resp.getPermissoes().contains("CLIENTES_ESCRITA"));
+    assertEquals(List.of(15L), resp.getUsuariosIds());
+
+    Set<String> efetivas = usuarioCarlos.obterPermissoesEfetivas();
+    assertTrue(efetivas.contains("VENDAS_LEITURA"));
+    assertTrue(efetivas.contains("VENDAS_ESCRITA"));
+    assertTrue(efetivas.contains("CLIENTES_LEITURA"));
+    assertFalse(efetivas.contains("CLIENTES_ESCRITA"));
+  }
+
+  @Test
+  @DisplayName("Deve conceder todas as permissões do sistema ao usuário com ROLE_ADMIN")
+  void deveConcederTodasPermissoesParaAdmin() {
+    Perfil adminPerfil = Perfil.builder()
+        .id(1L)
+        .nome("ROLE_ADMIN")
+        .situacao(SituacaoRegistroEnum.ATIVO)
+        .build();
+
+    Usuario admin = Usuario.builder()
+        .id(1L)
+        .nome("Admin")
+        .email("admin@empresa.com.br")
+        .situacao(SituacaoUsuarioEnum.ATIVO)
+        .perfis(Set.of(adminPerfil))
+        .build();
+
+    Set<String> permissoes = admin.obterPermissoesEfetivas();
+    assertEquals(PermissaoSistemaEnum.todosCodigos(), permissoes);
+  }
+
+  @Test
+  @DisplayName("Deve manter constantes de permissões sincronizadas com o enum de permissões do sistema")
+  void deveManterPermissoesConstantesSincronizadasComEnum() throws Exception {
+    for (PermissaoSistemaEnum item : PermissaoSistemaEnum.values()) {
+      String valorConstante = (String) PermissoesConstantes.class.getField(item.name()).get(null);
+      assertEquals(item.name(), valorConstante);
+    }
   }
 }

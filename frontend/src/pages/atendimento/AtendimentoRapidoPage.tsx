@@ -25,6 +25,8 @@ import { AbaClienteAtendimento } from './AbaClienteAtendimento';
 import { AbaVeiculoAtendimento } from './AbaVeiculoAtendimento';
 import { VendaDetalhesPage } from '../vendas/VendaDetalhesPage';
 import { useSnackbar } from '../../hooks/useSnackbar';
+import { usePermissao } from '../../hooks/usePermissao';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import { ClienteVinculadoVeiculo, VeiculoItem } from '../../types/veiculo';
 import { VeiculoBuscaItem } from '../../types/venda';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
@@ -59,6 +61,10 @@ function paraVeiculoBusca(veic: any): VeiculoBuscaItem {
 export const AtendimentoRapidoPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
+  const { podeEscrever } = usePermissao(
+    PermissaoEnum.ATENDIMENTO_RAPIDO_LEITURA,
+    PermissaoEnum.ATENDIMENTO_RAPIDO_ESCRITA,
+  );
 
   const [atendimentoChave, setAtendimentoChave] = useState<number>(1);
   const [abaAtiva, setAbaAtiva] = useState<number>(0);
@@ -235,14 +241,19 @@ export const AtendimentoRapidoPage: React.FC = () => {
       setVeiculoSelecionado(null);
       setVendaSalvaId(null);
       setModoFormVenda('novo');
-      setPlacaPendenteCadastro(limpa);
+      setPlacaPendenteCadastro(podeEscrever ? limpa : '');
       setModoClienteTab('selecionar');
-      setModoVeiculoTab('novo');
+      setModoVeiculoTab('selecionar');
       setAbaAtiva(0);
       setAvisoConsulta({
         severidade: SeveridadeAlertaEnum.WARNING,
-        texto: `Nenhum veículo encontrado com a placa ${limpa}. Identifique ou cadastre o cliente na Aba 1 e em seguida finalize o veículo na Aba 2 (a placa já será pré-preenchida).`,
+        texto: podeEscrever
+          ? `Nenhum veículo encontrado com a placa ${limpa}. Identifique ou cadastre o cliente na Aba 1 e em seguida finalize o veículo na Aba 2 (a placa já será pré-preenchida).`
+          : `Nenhum veículo encontrado com a placa ${limpa}.`,
       });
+      if (podeEscrever) {
+        setModoVeiculoTab('novo');
+      }
     } catch (err: any) {
       setAvisoConsulta({
         severidade: SeveridadeAlertaEnum.ERROR,
@@ -386,6 +397,7 @@ export const AtendimentoRapidoPage: React.FC = () => {
           <Render podeExibir={abaAtiva === 0}>
             <AbaClienteAtendimento
               atendimentoChave={atendimentoChave}
+              podeEscrever={podeEscrever}
               placaVeiculo={veiculoSelecionado?.placa}
               clientesDaPlaca={clientesDaPlaca}
               clienteSelecionado={clienteSelecionado}
@@ -424,6 +436,7 @@ export const AtendimentoRapidoPage: React.FC = () => {
           <Render podeExibir={abaAtiva === 1}>
             <AbaVeiculoAtendimento
               atendimentoChave={atendimentoChave}
+              podeEscrever={podeEscrever}
               placaPendenteCadastro={placaPendenteCadastro}
               clienteSelecionado={clienteSelecionado}
               veiculosDoCliente={veiculosDoCliente}
@@ -477,28 +490,34 @@ export const AtendimentoRapidoPage: React.FC = () => {
                 </Box>
               </Render>
 
-              <VendaDetalhesPage
-                key={`venda-${atendimentoChave}-${vendaSalvaId || 'nova'}`}
-                embutido={{
-                  modo: modoFormVenda,
-                  vendaId: vendaSalvaId,
-                  veiculoInicial: veiculoSelecionado,
-                  clienteInicialId: clienteSelecionado?.id || null,
-                  onAlterarModo: setModoFormVenda,
-                  onCancelarNovo: () => setAbaAtiva(1),
-                  onSalvo: (vendaSalva) => {
-                    if (vendaSalva?.id) {
-                      setVendaSalvaId(Number(vendaSalva.id));
-                      setModoFormVenda('visualizar');
-                    }
-                    mostrarSnackbar(
-                      vendaSalva?.status === 'FINALIZADA'
-                        ? `Venda #${vendaSalva.id} finalizada com sucesso!`
-                        : `Venda #${vendaSalva?.id || ''} registrada com sucesso!`,
-                    );
-                  },
-                }}
-              />
+              {podeEscrever || vendaSalvaId ? (
+                <VendaDetalhesPage
+                  key={`venda-${atendimentoChave}-${vendaSalvaId || 'nova'}`}
+                  embutido={{
+                    modo: modoFormVenda,
+                    vendaId: vendaSalvaId,
+                    veiculoInicial: veiculoSelecionado,
+                    clienteInicialId: clienteSelecionado?.id || null,
+                    onAlterarModo: setModoFormVenda,
+                    onCancelarNovo: () => setAbaAtiva(1),
+                    onSalvo: (vendaSalva) => {
+                      if (vendaSalva?.id) {
+                        setVendaSalvaId(Number(vendaSalva.id));
+                        setModoFormVenda('visualizar');
+                      }
+                      mostrarSnackbar(
+                        vendaSalva?.status === 'FINALIZADA'
+                          ? `Venda #${vendaSalva.id} finalizada com sucesso!`
+                          : `Venda #${vendaSalva?.id || ''} registrada com sucesso!`,
+                      );
+                    },
+                  }}
+                />
+              ) : (
+                <Alerta severity={SeveridadeAlertaEnum.INFO}>
+                  Modo somente leitura: você pode consultar clientes e veículos, mas não possui permissão de escrita para registrar novas vendas no atendimento rápido.
+                </Alerta>
+              )}
             </Box>
           </Render>
         </Box>

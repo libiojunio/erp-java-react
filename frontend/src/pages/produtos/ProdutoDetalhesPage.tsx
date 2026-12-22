@@ -27,6 +27,8 @@ import { DialogSubtrairEstoque } from './DialogSubtrairEstoque';
 import { useSnackbar } from '../../hooks/useSnackbar';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import { ProdutoDadosIniciais, ProdutoForm } from '../../types/produto';
 import { clonarObjeto, obterMensagemErroApi } from '../../utils/formatadores';
 
@@ -51,6 +53,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { podeEscrever } = usePermissao(PermissaoEnum.PRODUTOS_LEITURA, PermissaoEnum.PRODUTOS_ESCRITA);
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
 
   const isNovo = location.pathname.includes('/produtos/novo');
@@ -270,6 +273,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}
@@ -299,7 +303,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
         onVoltar={() => navigate(-1)}
         acoes={
           <>
-            <Render podeExibir={!isNovo}>
+            <Render podeExibir={!isNovo && podeEscrever}>
               <Button
                 variant="contained"
                 color="error"
@@ -375,6 +379,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
               ultimoCusto={ultimoCusto}
               unidadeNomeAtual={unidadeNomeAtual}
               recarregarChave={recarregarMovChave}
+              podeEscrever={podeEscrever}
               onAbrirAdicionarEstoque={() => setModalEstoqueOpen(true)}
               onAbrirSubtrairEstoque={() => setModalSubtrairOpen(true)}
             />

@@ -5,6 +5,7 @@ import com.erp.comum.dto.AlterarSituacaoRegistroRequest;
 import com.erp.comum.dto.ApiResponse;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.veiculo.dto.MarcaFiltroForm;
 import com.erp.veiculo.dto.MarcaRequest;
 import com.erp.veiculo.dto.MarcaResponse;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,6 +36,7 @@ public class MarcaController {
   private final MarcaService marcaService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_LEITURA)
   @Operation(summary = "Lista marcas paginadas com filtros")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject MarcaFiltroForm filtroForm,
@@ -43,6 +46,7 @@ public class MarcaController {
   }
 
   @GetMapping("/opcoes")
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_OPCOES)
   @Operation(summary = "Lista todas as marcas ativas para campos de seleção")
   public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listarOpcoes() {
     List<OpcaoSelectDto> marcas = marcaService.listarMarcas();
@@ -50,18 +54,21 @@ public class MarcaController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_LEITURA)
   @Operation(summary = "Obtém os dados iniciais da tela de marcas")
   public ResponseEntity<ApiResponse<CadastroSituacaoDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(marcaService.obterDadosIniciais()));
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_LEITURA)
   @Operation(summary = "Busca os detalhes de uma marca")
   public ResponseEntity<ApiResponse<MarcaResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(marcaService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_ESCRITA)
   @Operation(summary = "Cadastra uma nova marca")
   public ResponseEntity<ApiResponse<MarcaResponse>> criar(@Valid @RequestBody MarcaRequest request) {
     MarcaResponse criada = marcaService.criar(request);
@@ -70,6 +77,7 @@ public class MarcaController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_ESCRITA)
   @Operation(summary = "Atualiza uma marca existente")
   public ResponseEntity<ApiResponse<MarcaResponse>> atualizar(
       @PathVariable Long id,
@@ -79,6 +87,7 @@ public class MarcaController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_ESCRITA)
   @Operation(summary = "Inativa ou reativa uma marca")
   public ResponseEntity<ApiResponse<MarcaResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -94,6 +103,7 @@ public class MarcaController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MARCAS_ESCRITA)
   @Operation(summary = "Exclui uma marca")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     marcaService.deletar(id);

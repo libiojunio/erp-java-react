@@ -19,12 +19,15 @@ import { CardFiltros } from '../../components/layout/CardFiltros';
 import { Alerta } from '../../components/common/Alerta';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import {
   CampoTexto,
   CampoSelect,
   CampoSituacao,
 } from '../../components/form';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import {
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
@@ -88,6 +91,7 @@ export const ProdutosPage: React.FC<ProdutosPageProps> = ({
   iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
+  const { podeEscrever } = usePermissao(PermissaoEnum.PRODUTOS_LEITURA, PermissaoEnum.PRODUTOS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -252,11 +256,13 @@ export const ProdutosPage: React.FC<ProdutosPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Novo Produto"
-              icone={<AddIcon />}
-              to="/produtos/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Novo Produto"
+                icone={<AddIcon />}
+                to="/produtos/novo"
+              />
+            </Render>
           </>
         }
       />

@@ -18,12 +18,15 @@ import { CardFiltros } from '../../components/layout/CardFiltros';
 import { Alerta } from '../../components/common/Alerta';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import { StatusVendaChip } from '../../components/common/StatusVendaChip';
 import {
   CampoTexto,
   CampoSelectMultiplo,
 } from '../../components/form';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import {
   ROTULO_EMPRESA_ATIVA,
   STORAGE_KEYS,
@@ -76,6 +79,7 @@ export const VendasPage: React.FC<VendasPageProps> = ({
   iniciarPesquisando = true,
 }) => {
   const { empresaAtiva } = useAuth();
+  const { podeEscrever } = usePermissao(PermissaoEnum.VENDAS_LEITURA, PermissaoEnum.VENDAS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -233,11 +237,13 @@ export const VendasPage: React.FC<VendasPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Nova Venda"
-              icone={<AddIcon />}
-              to="/vendas/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Nova Venda"
+                icone={<AddIcon />}
+                to="/vendas/novo"
+              />
+            </Render>
           </>
         }
       />

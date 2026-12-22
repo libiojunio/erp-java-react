@@ -22,6 +22,8 @@ import { FormDadosVenda } from './FormDadosVenda';
 import { useSnackbar } from '../../hooks/useSnackbar';
 import { StatusVendaEnum } from '../../enums/StatusVendaEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { useAuth } from '../../context/AuthContext';
 import { LABEL_CANCELAR } from '../../constants/textos';
 import { ClienteVinculadoVeiculo } from '../../types/veiculo';
 import { VendaDadosIniciais, VendaDetalhe, VendaForm, VeiculoBuscaItem } from '../../types/venda';
@@ -68,9 +70,13 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
   const [searchParams] = useSearchParams();
   const veiculoIdQuery = searchParams.get('veiculoId');
   const queryClient = useQueryClient();
+  const { temPermissao } = useAuth();
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
 
   const ehEmbutido = Boolean(embutido);
+  const podeEscrever = temPermissao(
+    ehEmbutido ? PermissaoEnum.ATENDIMENTO_RAPIDO_ESCRITA : PermissaoEnum.VENDAS_ESCRITA,
+  );
   const id = ehEmbutido ? (embutido?.vendaId ? String(embutido.vendaId) : undefined) : routeId;
   const isNovo = ehEmbutido ? embutido?.modo === 'novo' : location.pathname.includes('/vendas/novo');
   const isEdicao = ehEmbutido ? embutido?.modo === 'editar' : location.pathname.includes('/vendas/editar/');
@@ -442,7 +448,9 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
   };
 
   let acoesHeader: React.ReactNode = null;
-  if (isVisualizacao) {
+  if (!podeEscrever) {
+    acoesHeader = null;
+  } else if (isVisualizacao) {
     acoesHeader = (
       <>
         <Render podeExibir={ehOrcamento}>
@@ -588,7 +596,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
         opcoesClientes={opcoesClientes}
         opcoesParcelas={opcoesParcelas}
         permiteParcelamento={permiteParcelamento}
-        somenteLeitura={isVisualizacao || !ehOrcamento}
+        somenteLeitura={isVisualizacao || !ehOrcamento || !podeEscrever}
         carregandoOperacao={carregandoOperacao}
         helperCliente={helperCliente}
         helperClienteErro={helperClienteErro}
@@ -598,7 +606,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
       />
 
       <CardItensVenda
-        visualizando={isVisualizacao || !ehOrcamento}
+        visualizando={isVisualizacao || !ehOrcamento || !podeEscrever}
         itens={formData.itens}
         valorDesconto={formData.valorDesconto}
         disabled={carregandoOperacao}

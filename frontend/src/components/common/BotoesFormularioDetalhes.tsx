@@ -8,6 +8,7 @@ import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { LABEL_ALTERAR, LABEL_CANCELAR } from '../../constants/textos';
 
 export interface BotoesFormularioDetalhesProps {
+  podeEscrever?: boolean;
   isVisualizacao: boolean;
   isEdicao: boolean;
   isNovo: boolean;
@@ -27,6 +28,7 @@ export interface BotoesFormularioDetalhesProps {
 }
 
 export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> = ({
+  podeEscrever = true,
   isVisualizacao,
   isEdicao,
   isNovo,
@@ -44,6 +46,10 @@ export const BotoesFormularioDetalhes: React.FC<BotoesFormularioDetalhesProps> =
   onCancelar,
   onSalvar,
 }) => {
+  if (!podeEscrever) {
+    return null;
+  }
+
   if (isVisualizacao) {
     let corBotaoSituacao: ButtonProps['color'] = 'success';
     let iconeSituacao: React.ReactNode = <CheckCircleOutlineIcon />;

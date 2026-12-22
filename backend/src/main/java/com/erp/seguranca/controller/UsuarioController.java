@@ -2,6 +2,7 @@ package com.erp.seguranca.controller;
 
 import com.erp.comum.dto.AlterarSituacaoRegistroRequest;
 import com.erp.comum.dto.ApiResponse;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.seguranca.domain.enums.SituacaoUsuarioEnum;
 import com.erp.seguranca.dto.AlterarEmailUsuarioRequest;
 import com.erp.seguranca.dto.AlterarSenhaUsuarioRequest;
@@ -30,14 +31,14 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/usuarios")
 @RequiredArgsConstructor
-@Tag(name = "Usuários", description = "Endpoints para gerenciamento de usuários, senhas e perfis (Restrito ao perfil ADMIN)")
-@PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Usuários", description = "Endpoints para gerenciamento de usuários, senhas e perfis")
 public class UsuarioController {
 
   private final UsuarioService usuarioService;
   private final UsuarioContaService usuarioContaService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_LEITURA)
   @Operation(summary = "Lista usuários paginados com filtros")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject UsuarioFiltroForm filtroForm,
@@ -47,18 +48,21 @@ public class UsuarioController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_LEITURA)
   @Operation(summary = "Obtém os dados iniciais da tela de usuários (situações, perfis e empresas)")
   public ResponseEntity<ApiResponse<UsuarioDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(usuarioService.obterDadosIniciais()));
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_LEITURA)
   @Operation(summary = "Busca os detalhes completos de um usuário por ID")
   public ResponseEntity<ApiResponse<UsuarioResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(usuarioService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Cadastra um novo usuário e envia e-mail de confirmação")
   public ResponseEntity<ApiResponse<UsuarioResponse>> criar(@Valid @RequestBody UsuarioRequest request) {
     UsuarioResponse criado = usuarioService.criar(request);
@@ -67,6 +71,7 @@ public class UsuarioController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Atualiza dados, perfis e empresas vinculadas de um usuário")
   public ResponseEntity<ApiResponse<UsuarioResponse>> atualizar(
       @PathVariable Long id,
@@ -76,6 +81,7 @@ public class UsuarioController {
   }
 
   @PatchMapping("/{id}/senha")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Solicita alteração de senha e envia e-mail de confirmação ao usuário")
   public ResponseEntity<ApiResponse<UsuarioResponse>> alterarSenha(
       @PathVariable Long id,
@@ -89,6 +95,7 @@ public class UsuarioController {
   }
 
   @PostMapping("/{id}/reenviar-alteracao-senha")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Reenvia o e-mail de confirmação para alteração de senha pendente")
   public ResponseEntity<ApiResponse<UsuarioResponse>> reenviarConfirmacaoAlteracaoSenha(@PathVariable Long id) {
     UsuarioResponse atualizado = usuarioContaService.reenviarConfirmacaoAlteracaoSenha(id);
@@ -100,6 +107,7 @@ public class UsuarioController {
   }
 
   @PostMapping("/{id}/cancelar-alteracao-senha")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Cancela a solicitação pendente de alteração de senha")
   public ResponseEntity<ApiResponse<UsuarioResponse>> cancelarAlteracaoSenha(@PathVariable Long id) {
     UsuarioResponse atualizado = usuarioContaService.cancelarAlteracaoSenha(id);
@@ -107,6 +115,7 @@ public class UsuarioController {
   }
 
   @PatchMapping("/{id}/email")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Solicita alteração de e-mail e envia confirmação para o e-mail antigo")
   public ResponseEntity<ApiResponse<UsuarioResponse>> alterarEmail(
       @PathVariable Long id,
@@ -121,6 +130,7 @@ public class UsuarioController {
   }
 
   @PostMapping("/{id}/reenviar-alteracao-email")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Reenvia o e-mail de confirmação de troca de e-mail para o endereço antigo")
   public ResponseEntity<ApiResponse<UsuarioResponse>> reenviarConfirmacaoAlteracaoEmail(@PathVariable Long id) {
     UsuarioResponse atualizado = usuarioContaService.reenviarConfirmacaoAlteracaoEmail(id);
@@ -133,6 +143,7 @@ public class UsuarioController {
   }
 
   @PostMapping("/{id}/cancelar-alteracao-email")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Cancela a solicitação pendente de alteração de e-mail")
   public ResponseEntity<ApiResponse<UsuarioResponse>> cancelarAlteracaoEmail(@PathVariable Long id) {
     UsuarioResponse atualizado = usuarioContaService.cancelarAlteracaoEmail(id);
@@ -140,6 +151,7 @@ public class UsuarioController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Altera a situação cadastral do usuário (ATIVO, INATIVO ou BLOQUEADO)")
   public ResponseEntity<ApiResponse<UsuarioResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -155,6 +167,7 @@ public class UsuarioController {
   }
 
   @PostMapping("/{id}/desbloquear")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Desbloqueia o acesso de um usuário bloqueado por tentativas inválidas de senha")
   public ResponseEntity<ApiResponse<UsuarioResponse>> desbloquearAcesso(@PathVariable Long id) {
     UsuarioResponse atualizado = usuarioContaService.desbloquearAcesso(id);
@@ -162,6 +175,7 @@ public class UsuarioController {
   }
 
   @PostMapping("/{id}/reenviar-confirmacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Reenvia o e-mail de confirmação de cadastro ao usuário")
   public ResponseEntity<ApiResponse<UsuarioResponse>> reenviarConfirmacao(@PathVariable Long id) {
     UsuarioResponse atualizado = usuarioContaService.reenviarConfirmacao(id);
@@ -169,6 +183,7 @@ public class UsuarioController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_USUARIOS_ESCRITA)
   @Operation(summary = "Exclui permanentemente um usuário")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     usuarioService.deletar(id);

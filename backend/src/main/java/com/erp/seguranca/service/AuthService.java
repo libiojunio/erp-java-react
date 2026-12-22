@@ -1,5 +1,6 @@
 package com.erp.seguranca.service;
 
+import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.exception.BusinessException;
 import com.erp.comum.multitenancy.TenantContext;
 import com.erp.empresa.domain.Empresa;
@@ -94,6 +95,7 @@ public class AuthService {
     Empresa empresaAtiva = vinculoAtivo.getEmpresa();
 
     List<String> perfisNomes = usuario.getPerfis().stream()
+        .filter(p -> p.getSituacao() == null || SituacaoRegistroEnum.ATIVO.equals(p.getSituacao()))
         .map(Perfil::getNome)
         .collect(Collectors.toList());
 
@@ -257,6 +259,7 @@ public class AuthService {
     }
 
     List<String> perfisNomes = usuario.getPerfis().stream()
+        .filter(p -> p.getSituacao() == null || SituacaoRegistroEnum.ATIVO.equals(p.getSituacao()))
         .map(Perfil::getNome)
         .collect(Collectors.toList());
 

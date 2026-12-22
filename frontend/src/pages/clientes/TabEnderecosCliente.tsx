@@ -30,6 +30,7 @@ import { clonarObjeto, obterMensagemErroApi } from '../../utils/formatadores';
 interface TabEnderecosClienteProps {
   clienteId: number | string;
   tiposEndereco: OpcaoSelect[];
+  podeEscrever?: boolean;
   onNotificar?: (message: string, severity: SeveridadeAlertaEnum) => void;
   onTotalChange?: (total: number) => void;
   onEditandoChange?: (editando: boolean) => void;
@@ -52,6 +53,7 @@ function normalizarListaEnderecos(lista: EnderecoForm[]): EnderecoForm[] {
 export const TabEnderecosCliente: React.FC<TabEnderecosClienteProps> = ({
   clienteId,
   tiposEndereco,
+  podeEscrever = true,
   onNotificar,
   onTotalChange,
   onEditandoChange,
@@ -217,6 +219,7 @@ export const TabEnderecosCliente: React.FC<TabEnderecosClienteProps> = ({
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={!editando}
       isEdicao={editando}
       isNovo={false}

@@ -57,14 +57,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
           UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
 
-          List<SimpleGrantedAuthority> authorities;
-          if (perfis != null && !perfis.isEmpty()) {
+          List<SimpleGrantedAuthority> authorities = userDetails.getAuthorities().stream()
+              .map(a -> new SimpleGrantedAuthority(a.getAuthority()))
+              .collect(Collectors.toList());
+
+          if (authorities.isEmpty() && perfis != null && !perfis.isEmpty()) {
             authorities = perfis.stream()
                 .map(SimpleGrantedAuthority::new)
-                .collect(Collectors.toList());
-          } else {
-            authorities = userDetails.getAuthorities().stream()
-                .map(a -> new SimpleGrantedAuthority(a.getAuthority()))
                 .collect(Collectors.toList());
           }
 

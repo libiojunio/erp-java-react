@@ -4,6 +4,7 @@ import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.empresa.domain.Empresa;
 import com.erp.empresa.domain.enums.SituacaoEmpresaEnum;
 import com.erp.empresa.repository.EmpresaRepository;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.seguranca.domain.Perfil;
 import com.erp.seguranca.domain.Usuario;
 import com.erp.seguranca.domain.UsuarioEmpresa;
@@ -43,17 +44,10 @@ public class DataInitializer implements CommandLineRunner {
   public void run(String... args) {
     log.info("Verificando carga inicial de segurança da Delta Lubrificantes...");
 
-    Perfil adminPerfil = perfilRepository.findByNome("ROLE_ADMIN")
+    Perfil adminPerfil = perfilRepository.findByNome(PermissoesConstantes.ROLE_ADMIN)
         .orElseGet(() -> perfilRepository.save(Perfil.builder()
-            .nome("ROLE_ADMIN")
+            .nome(PermissoesConstantes.ROLE_ADMIN)
             .descricao("Administrador do Sistema")
-            .situacao(SituacaoRegistroEnum.ATIVO)
-            .build()));
-
-    perfilRepository.findByNome("ROLE_OPERADOR")
-        .orElseGet(() -> perfilRepository.save(Perfil.builder()
-            .nome("ROLE_OPERADOR")
-            .descricao("Operador do Sistema")
             .situacao(SituacaoRegistroEnum.ATIVO)
             .build()));
 

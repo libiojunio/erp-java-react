@@ -8,6 +8,7 @@ import com.erp.fornecedor.dto.FornecedorFiltroForm;
 import com.erp.fornecedor.dto.FornecedorRequest;
 import com.erp.fornecedor.dto.FornecedorResponse;
 import com.erp.fornecedor.service.FornecedorService;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -19,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -33,6 +35,7 @@ public class FornecedorController {
   private final FornecedorService fornecedorService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_LEITURA)
   @Operation(summary = "Lista fornecedores paginados com filtros")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject FornecedorFiltroForm filtroForm,
@@ -41,12 +44,14 @@ public class FornecedorController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_LEITURA)
   @Operation(summary = "Obtém dados iniciais e opções da tela de fornecedores")
   public ResponseEntity<ApiResponse<FornecedorDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(fornecedorService.obterDadosIniciais()));
   }
 
   @GetMapping("/buscar")
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_CONSULTA)
   @Operation(summary = "Busca fornecedores ativos por nome, fantasia ou documento")
   public ResponseEntity<ApiResponse<List<Map<String, Object>>>> buscarPorTermo(
       @RequestParam(required = false) String termo,
@@ -55,12 +60,14 @@ public class FornecedorController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_LEITURA)
   @Operation(summary = "Busca detalhes de um fornecedor")
   public ResponseEntity<ApiResponse<FornecedorResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(fornecedorService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_ESCRITA)
   @Operation(summary = "Cadastra um novo fornecedor")
   public ResponseEntity<ApiResponse<FornecedorResponse>> criar(@Valid @RequestBody FornecedorRequest request) {
     FornecedorResponse criado = fornecedorService.criar(request);
@@ -69,6 +76,7 @@ public class FornecedorController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_ESCRITA)
   @Operation(summary = "Atualiza um fornecedor existente")
   public ResponseEntity<ApiResponse<FornecedorResponse>> atualizar(
       @PathVariable Long id,
@@ -78,6 +86,7 @@ public class FornecedorController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_ESCRITA)
   @Operation(summary = "Inativa ou reativa um fornecedor")
   public ResponseEntity<ApiResponse<FornecedorResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -90,6 +99,7 @@ public class FornecedorController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_FORNECEDORES_ESCRITA)
   @Operation(summary = "Exclui um fornecedor")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     fornecedorService.deletar(id);

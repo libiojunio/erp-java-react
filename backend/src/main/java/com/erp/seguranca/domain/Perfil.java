@@ -5,6 +5,9 @@ import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "perfil")
 @Getter
@@ -28,6 +31,12 @@ public class Perfil extends AuditableEntity {
   @Column(nullable = false, columnDefinition = "NUMBER(3)")
   @Builder.Default
   private SituacaoRegistroEnum situacao = SituacaoRegistroEnum.ATIVO;
+
+  @ElementCollection(fetch = FetchType.EAGER)
+  @CollectionTable(name = "perfil_permissao", joinColumns = @JoinColumn(name = "perfil_id"))
+  @Column(name = "permissao", nullable = false, length = 80)
+  @Builder.Default
+  private Set<String> permissoes = new LinkedHashSet<>();
 
   @Version
   @Builder.Default

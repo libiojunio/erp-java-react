@@ -9,6 +9,7 @@ import {
 import { ApiResponse } from '../types/comum';
 import { STORAGE_KEYS } from '../constants/textos';
 import { limparTodosCachesLocais } from '../services/cacheLocalService';
+import { temPermissaoUsuario, usuarioEhAdmin } from '../enums/PermissaoEnum';
 
 export type { Empresa, Usuario, AuthContextType };
 
@@ -74,7 +75,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
   }, []);
 
-  const login = async (email: string, senha: string) => {
+  const login = async (email: string, senha: string): Promise<LoginResponseData> => {
     setIsLoading(true);
     try {
       const res = await api.post<ApiResponse<LoginResponseData>>('/auth/login', { email, senha });
@@ -87,6 +88,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUsuario(data.usuario);
       setEmpresaAtiva(data.empresaAtiva);
       setEmpresas(data.empresas || []);
+      return data;
     } finally {
       setIsLoading(false);
     }
@@ -118,6 +120,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const ehAdmin = usuarioEhAdmin(usuario);
+
+  const temPermissao = (permissao?: string) => temPermissaoUsuario(usuario, permissao);
+
   return (
     <AuthContext.Provider
       value={{
@@ -126,6 +132,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         empresas,
         isAuthenticated: !!usuario,
         isLoading,
+        ehAdmin,
+        temPermissao,
         login,
         logout,
         selecionarEmpresa,

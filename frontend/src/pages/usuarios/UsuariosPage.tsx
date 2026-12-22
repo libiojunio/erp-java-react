@@ -16,9 +16,12 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { CardFiltros } from '../../components/layout/CardFiltros';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import { CampoSelect, CampoTexto } from '../../components/form';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { useEstadoPesquisaTela } from '../../hooks/useEstadoPesquisaTela';
+import { usePermissao } from '../../hooks/usePermissao';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import { listarPerfisOpcoes } from '../../services/sistemaService';
 import { LIMITES_CAMPOS, mascaraEmail } from '../../utils/mascaras';
 
@@ -57,6 +60,7 @@ function montarParametrosPesquisa(filtros: UsuarioFiltrosState): Record<string, 
 export const UsuariosPage: React.FC<UsuariosPageProps> = ({
   iniciarPesquisando = true,
 }) => {
+  const { podeEscrever } = usePermissao(PermissaoEnum.USUARIOS_LEITURA, PermissaoEnum.USUARIOS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const { data: opcoesPerfis = [] } = useQuery({
@@ -180,11 +184,13 @@ export const UsuariosPage: React.FC<UsuariosPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Novo Usuário"
-              icone={<AddIcon />}
-              to="/sistema/usuarios/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Novo Usuário"
+                icone={<AddIcon />}
+                to="/sistema/usuarios/novo"
+              />
+            </Render>
           </>
         }
       />

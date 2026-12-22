@@ -42,6 +42,7 @@ function normalizarListaContatos(lista: ContatoForm[]): ContatoForm[] {
 
 export const TabContatosCliente: React.FC<TabContatosClienteProps> = ({
   clienteId,
+  podeEscrever = true,
   dadosGeraisContato,
   onNotificar,
   onTotalChange,
@@ -167,6 +168,7 @@ export const TabContatosCliente: React.FC<TabContatosClienteProps> = ({
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={!editando}
       isEdicao={editando}
       isNovo={false}

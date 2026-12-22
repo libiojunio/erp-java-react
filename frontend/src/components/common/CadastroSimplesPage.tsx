@@ -17,6 +17,9 @@ import { BotaoTooltip } from '../common/BotaoTooltip';
 import { BotaoAcao } from '../common/BotaoAcao';
 import { CampoTexto } from '../form';
 import { useEstadoPesquisaTela } from '../../hooks/useEstadoPesquisaTela';
+import { useAuth } from '../../context/AuthContext';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { Render } from './Render';
 
 export interface CadastroSimplesPageProps {
   titulo: string;
@@ -29,6 +32,7 @@ export interface CadastroSimplesPageProps {
   endpointBase: string;
   storageKeyEstado: string;
   storageKeyPaginacao: string;
+  permissaoEscrita?: PermissaoEnum;
   iniciarPesquisando?: boolean;
 }
 
@@ -59,8 +63,11 @@ export const CadastroSimplesPage: React.FC<CadastroSimplesPageProps> = ({
   endpointBase,
   storageKeyEstado,
   storageKeyPaginacao,
+  permissaoEscrita,
   iniciarPesquisando = true,
 }) => {
+  const { temPermissao } = useAuth();
+  const podeEscrever = permissaoEscrita ? temPermissao(permissaoEscrita) : true;
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -147,11 +154,13 @@ export const CadastroSimplesPage: React.FC<CadastroSimplesPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto={textoBotaoNovo}
-              icone={<AddIcon />}
-              to={`${rotaBase}/novo`}
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto={textoBotaoNovo}
+                icone={<AddIcon />}
+                to={`${rotaBase}/novo`}
+              />
+            </Render>
           </>
         }
       />

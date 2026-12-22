@@ -5,6 +5,7 @@ import com.erp.comum.dto.AlterarSituacaoRegistroRequest;
 import com.erp.comum.dto.ApiResponse;
 import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import com.erp.veiculo.dto.ModeloFiltroForm;
 import com.erp.veiculo.dto.ModeloRequest;
 import com.erp.veiculo.dto.ModeloResponse;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,6 +36,7 @@ public class ModeloController {
   private final ModeloService modeloService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_LEITURA)
   @Operation(summary = "Lista modelos paginados com filtros")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject ModeloFiltroForm filtroForm,
@@ -43,6 +46,7 @@ public class ModeloController {
   }
 
   @GetMapping("/opcoes")
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_OPCOES)
   @Operation(summary = "Lista os modelos pertencentes à(s) marca(s) informada(s) ou todos quando nenhuma marca for informada")
   public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listarOpcoes(
       @RequestParam(required = false) Long marcaId,
@@ -52,18 +56,21 @@ public class ModeloController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_LEITURA)
   @Operation(summary = "Obtém os dados iniciais da tela de modelos")
   public ResponseEntity<ApiResponse<CadastroSituacaoDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(modeloService.obterDadosIniciais()));
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_LEITURA)
   @Operation(summary = "Busca os detalhes de um modelo")
   public ResponseEntity<ApiResponse<ModeloResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(modeloService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_ESCRITA)
   @Operation(summary = "Cadastra um novo modelo")
   public ResponseEntity<ApiResponse<ModeloResponse>> criar(@Valid @RequestBody ModeloRequest request) {
     ModeloResponse criado = modeloService.criar(request);
@@ -72,6 +79,7 @@ public class ModeloController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_ESCRITA)
   @Operation(summary = "Atualiza um modelo existente")
   public ResponseEntity<ApiResponse<ModeloResponse>> atualizar(
       @PathVariable Long id,
@@ -81,6 +89,7 @@ public class ModeloController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_ESCRITA)
   @Operation(summary = "Inativa ou reativa um modelo")
   public ResponseEntity<ApiResponse<ModeloResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -96,6 +105,7 @@ public class ModeloController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MODELOS_ESCRITA)
   @Operation(summary = "Exclui um modelo")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     modeloService.deletar(id);

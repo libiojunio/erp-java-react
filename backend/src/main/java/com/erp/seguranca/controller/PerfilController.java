@@ -3,8 +3,9 @@ package com.erp.seguranca.controller;
 import com.erp.comum.domain.enums.SituacaoRegistroEnum;
 import com.erp.comum.dto.AlterarSituacaoRegistroRequest;
 import com.erp.comum.dto.ApiResponse;
-import com.erp.comum.dto.CadastroSituacaoDadosIniciaisResponse;
 import com.erp.comum.dto.OpcaoSelectDto;
+import com.erp.seguranca.constants.PermissoesConstantes;
+import com.erp.seguranca.dto.PerfilDadosIniciaisResponse;
 import com.erp.seguranca.dto.PerfilFiltroForm;
 import com.erp.seguranca.dto.PerfilRequest;
 import com.erp.seguranca.dto.PerfilResponse;
@@ -29,13 +30,13 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/perfis")
 @RequiredArgsConstructor
-@Tag(name = "Perfis", description = "Endpoints para gerenciamento de perfis de acesso (Restrito ao perfil ADMIN)")
-@PreAuthorize("hasRole('ADMIN')")
+@Tag(name = "Perfis", description = "Endpoints para gerenciamento de perfis de acesso e permissões")
 public class PerfilController {
 
   private final PerfilService perfilService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_LEITURA)
   @Operation(summary = "Lista perfis paginados com filtros")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject PerfilFiltroForm filtroForm,
@@ -45,24 +46,28 @@ public class PerfilController {
   }
 
   @GetMapping("/opcoes")
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_OPCOES)
   @Operation(summary = "Lista perfis ativos para campos de seleção")
   public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listarOpcoes() {
     return ResponseEntity.ok(ApiResponse.sucesso(perfilService.listarOpcoes()));
   }
 
   @GetMapping("/dadosIniciais")
-  @Operation(summary = "Obtém os dados iniciais da tela de perfis")
-  public ResponseEntity<ApiResponse<CadastroSituacaoDadosIniciaisResponse>> obterDadosIniciais() {
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_LEITURA)
+  @Operation(summary = "Obtém os dados iniciais da tela de perfis (situações, catálogo de permissões e usuários)")
+  public ResponseEntity<ApiResponse<PerfilDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(perfilService.obterDadosIniciais()));
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_LEITURA)
   @Operation(summary = "Busca os detalhes de um perfil por ID")
   public ResponseEntity<ApiResponse<PerfilResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(perfilService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_ESCRITA)
   @Operation(summary = "Cadastra um novo perfil de acesso")
   public ResponseEntity<ApiResponse<PerfilResponse>> criar(@Valid @RequestBody PerfilRequest request) {
     PerfilResponse criado = perfilService.criar(request);
@@ -71,6 +76,7 @@ public class PerfilController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_ESCRITA)
   @Operation(summary = "Atualiza um perfil de acesso existente")
   public ResponseEntity<ApiResponse<PerfilResponse>> atualizar(
       @PathVariable Long id,
@@ -80,6 +86,7 @@ public class PerfilController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_ESCRITA)
   @Operation(summary = "Inativa ou reativa um perfil")
   public ResponseEntity<ApiResponse<PerfilResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -95,6 +102,7 @@ public class PerfilController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_PERFIS_ESCRITA)
   @Operation(summary = "Exclui permanentemente um perfil sem usuários vinculados")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     perfilService.deletar(id);

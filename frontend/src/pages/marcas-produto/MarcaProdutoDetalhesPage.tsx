@@ -1,5 +1,6 @@
 import React from 'react';
 import { CadastroSimplesDetalhesPage } from '../../components/common/CadastroSimplesDetalhesPage';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 export const MarcaProdutoDetalhesPage: React.FC = () => {
@@ -12,6 +13,7 @@ export const MarcaProdutoDetalhesPage: React.FC = () => {
       queryKeyBase="marca-produto"
       labelCampoNome="Nome da Marca de Produto"
       maxLengthNome={LIMITES_CAMPOS.MARCA_PRODUTO}
+      permissaoEscrita={PermissaoEnum.MARCAS_PRODUTO_ESCRITA}
     />
   );
 };

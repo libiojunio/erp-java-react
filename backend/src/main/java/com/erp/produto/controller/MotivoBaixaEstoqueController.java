@@ -9,6 +9,7 @@ import com.erp.produto.dto.MotivoBaixaEstoqueFiltroForm;
 import com.erp.produto.dto.MotivoBaixaEstoqueRequest;
 import com.erp.produto.dto.MotivoBaixaEstoqueResponse;
 import com.erp.produto.service.MotivoBaixaEstoqueService;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -20,6 +21,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -34,6 +36,7 @@ public class MotivoBaixaEstoqueController {
   private final MotivoBaixaEstoqueService motivoService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_LEITURA)
   @Operation(summary = "Lista motivos de baixa paginados com filtros")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarPaginado(
       @ParameterObject MotivoBaixaEstoqueFiltroForm filtroForm,
@@ -42,12 +45,14 @@ public class MotivoBaixaEstoqueController {
   }
 
   @GetMapping("/opcoes")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_OPCOES)
   @Operation(summary = "Lista motivos de baixa ativos para campos select")
   public ResponseEntity<ApiResponse<List<OpcaoSelectDto>>> listarOpcoes() {
     return ResponseEntity.ok(ApiResponse.sucesso(motivoService.listarOpcoes()));
   }
 
   @GetMapping("/buscar")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_OPCOES)
   @Operation(summary = "Pesquisa motivos de baixa ativos por nome")
   public ResponseEntity<ApiResponse<List<Map<String, Object>>>> buscarPorTermo(
       @RequestParam(required = false, defaultValue = "") String termo,
@@ -56,18 +61,21 @@ public class MotivoBaixaEstoqueController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_LEITURA)
   @Operation(summary = "Obtém dados iniciais da tela de motivos de baixa")
   public ResponseEntity<ApiResponse<CadastroSituacaoDadosIniciaisResponse>> obterDadosIniciais() {
     return ResponseEntity.ok(ApiResponse.sucesso(motivoService.obterDadosIniciais()));
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_LEITURA)
   @Operation(summary = "Busca os detalhes de um motivo de baixa")
   public ResponseEntity<ApiResponse<MotivoBaixaEstoqueResponse>> buscarPorId(@PathVariable Long id) {
     return ResponseEntity.ok(ApiResponse.sucesso(motivoService.buscarPorId(id)));
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_ESCRITA)
   @Operation(summary = "Cadastra um novo motivo de baixa")
   public ResponseEntity<ApiResponse<MotivoBaixaEstoqueResponse>> criar(@Valid @RequestBody MotivoBaixaEstoqueRequest request) {
     MotivoBaixaEstoqueResponse criado = motivoService.criar(request);
@@ -76,6 +84,7 @@ public class MotivoBaixaEstoqueController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_ESCRITA)
   @Operation(summary = "Atualiza um motivo de baixa existente")
   public ResponseEntity<ApiResponse<MotivoBaixaEstoqueResponse>> atualizar(
       @PathVariable Long id,
@@ -85,6 +94,7 @@ public class MotivoBaixaEstoqueController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_ESCRITA)
   @Operation(summary = "Inativa ou reativa um motivo de baixa")
   public ResponseEntity<ApiResponse<MotivoBaixaEstoqueResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -97,6 +107,7 @@ public class MotivoBaixaEstoqueController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_MOTIVOS_BAIXA_ESTOQUE_ESCRITA)
   @Operation(summary = "Exclui um motivo de baixa")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     motivoService.deletar(id);

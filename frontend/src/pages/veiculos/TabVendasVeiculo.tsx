@@ -8,6 +8,9 @@ import { IdChip } from '../../components/table/IdChip';
 import { StatusVendaChip } from '../../components/common/StatusVendaChip';
 import { criarColunaTexto } from '../../components/table/colunasTabela';
 import { STORAGE_KEYS } from '../../constants/textos';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { useAuth } from '../../context/AuthContext';
+import { Render } from '../../components/common/Render';
 import { VendaListagemItem } from '../../types/venda';
 import { formatarDataHoraBr, formatarMoeda } from '../../utils/formatadores';
 
@@ -23,6 +26,8 @@ export const TabVendasVeiculo: React.FC<TabVendasVeiculoProps> = ({
   onTotalChange,
 }) => {
   const navigate = useNavigate();
+  const { temPermissao } = useAuth();
+  const podeCriarVenda = temPermissao(PermissaoEnum.VENDAS_ESCRITA);
   const [totalVendas, setTotalVendas] = useState<number>(0);
 
   const columns: GridColDef<VendaListagemItem>[] = [
@@ -113,14 +118,16 @@ export const TabVendasVeiculo: React.FC<TabVendasVeiculoProps> = ({
           </Typography>
         </Box>
 
-        <Button
-          variant="contained"
-          size="small"
-          startIcon={<AddIcon />}
-          onClick={() => navigate(`/vendas/novo?veiculoId=${veiculoId}`)}
-        >
-          Nova Venda para este Veículo
-        </Button>
+        <Render podeExibir={podeCriarVenda}>
+          <Button
+            variant="contained"
+            size="small"
+            startIcon={<AddIcon />}
+            onClick={() => navigate(`/vendas/novo?veiculoId=${veiculoId}`)}
+          >
+            Nova Venda para este Veículo
+          </Button>
+        </Render>
       </Paper>
 
       <AppDataTable<VendaListagemItem>

@@ -14,6 +14,8 @@ import { DetalhesHeader } from '../../components/layout/DetalhesHeader';
 import { CampoMarca, CampoTexto } from '../../components/form';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import { obterMensagemErroApi, clonarObjeto } from '../../utils/formatadores';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
@@ -33,6 +35,7 @@ export const ModeloDetalhesPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { podeEscrever } = usePermissao(PermissaoEnum.MODELOS_LEITURA, PermissaoEnum.MODELOS_ESCRITA);
 
   const isNovo = location.pathname.includes('/modelos/novo');
   const isEdicao = location.pathname.includes('/modelos/editar/');
@@ -238,6 +241,7 @@ export const ModeloDetalhesPage: React.FC = () => {
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}

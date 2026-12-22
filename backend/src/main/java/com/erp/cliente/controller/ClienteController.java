@@ -4,6 +4,7 @@ import com.erp.cliente.domain.enums.SituacaoClienteEnum;
 import com.erp.cliente.dto.*;
 import com.erp.cliente.service.ClienteService;
 import com.erp.comum.dto.ApiResponse;
+import com.erp.seguranca.constants.PermissoesConstantes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +30,7 @@ public class ClienteController {
   private final ClienteService clienteService;
 
   @GetMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_LEITURA)
   @Operation(summary = "Lista clientes da empresa ativa com suporte a formulário de busca, filtro por situação e paginação")
   public ResponseEntity<ApiResponse<Page<Map<String, Object>>>> listarClientes(
       @ParameterObject ClienteFiltroForm filtroForm,
@@ -38,6 +41,7 @@ public class ClienteController {
   }
 
   @GetMapping("/dadosIniciais")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_LEITURA)
   @Operation(summary = "Obtém os dados iniciais e opções para campos select da tela de clientes")
   public ResponseEntity<ApiResponse<ClienteDadosIniciaisResponse>> obterDadosIniciais() {
     ClienteDadosIniciaisResponse dadosIniciais = clienteService.obterDadosIniciais();
@@ -45,6 +49,7 @@ public class ClienteController {
   }
 
   @GetMapping("/buscar")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_CONSULTA)
   @Operation(summary = "Busca clientes ativos por nome (mínimo 3 caracteres, máximo 50 registros)")
   public ResponseEntity<ApiResponse<List<Map<String, Object>>>> buscarPorNome(
       @RequestParam(required = false) String termo,
@@ -54,6 +59,7 @@ public class ClienteController {
   }
 
   @GetMapping("/todos")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_CONSULTA)
   @Operation(summary = "Lista todos os clientes da empresa ativa sem paginação")
   public ResponseEntity<ApiResponse<List<ClienteResponse>>> listarTodos() {
     List<ClienteResponse> clientes = clienteService.listarTodos();
@@ -61,6 +67,7 @@ public class ClienteController {
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_LEITURA)
   @Operation(summary = "Busca detalhes de um cliente da empresa ativa")
   public ResponseEntity<ApiResponse<ClienteResponse>> buscarPorId(@PathVariable Long id) {
     ClienteResponse cliente = clienteService.buscarPorId(id);
@@ -68,6 +75,7 @@ public class ClienteController {
   }
 
   @PostMapping
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_EDICAO)
   @Operation(summary = "Cadastra um novo cliente para a empresa ativa")
   public ResponseEntity<ApiResponse<ClienteResponse>> criar(@Valid @RequestBody ClienteRequest request) {
     ClienteResponse criado = clienteService.criar(request);
@@ -76,6 +84,7 @@ public class ClienteController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_EDICAO)
   @Operation(summary = "Atualiza os dados de um cliente existente")
   public ResponseEntity<ApiResponse<ClienteResponse>> atualizar(
       @PathVariable Long id,
@@ -85,6 +94,7 @@ public class ClienteController {
   }
 
   @PatchMapping("/{id}/situacao")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_ESCRITA)
   @Operation(summary = "Inativa ou reativa um cliente (exclusão lógica)")
   public ResponseEntity<ApiResponse<ClienteResponse>> alterarSituacao(
       @PathVariable Long id,
@@ -100,6 +110,7 @@ public class ClienteController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize(PermissoesConstantes.AUTH_CLIENTES_ESCRITA)
   @Operation(summary = "Exclui um cliente e seu arquivo vinculado")
   public ResponseEntity<ApiResponse<Void>> deletar(@PathVariable Long id) {
     clienteService.deletar(id);

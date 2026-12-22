@@ -15,9 +15,12 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { CardFiltros } from '../../components/layout/CardFiltros';
 import { BotaoTooltip } from '../../components/common/BotaoTooltip';
 import { BotaoAcao } from '../../components/common/BotaoAcao';
+import { Render } from '../../components/common/Render';
 import { CampoMarca, CampoTexto } from '../../components/form';
 import { STORAGE_KEYS } from '../../constants/textos';
 import { useEstadoPesquisaTela } from '../../hooks/useEstadoPesquisaTela';
+import { usePermissao } from '../../hooks/usePermissao';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 import { LIMITES_CAMPOS } from '../../utils/mascaras';
 
 interface ModelosPageProps {
@@ -50,6 +53,7 @@ function montarParametrosPesquisa(filtros: ModeloFiltrosState): Record<string, a
 export const ModelosPage: React.FC<ModelosPageProps> = ({
   iniciarPesquisando = true,
 }) => {
+  const { podeEscrever } = usePermissao(PermissaoEnum.MODELOS_LEITURA, PermissaoEnum.MODELOS_ESCRITA);
   const [recarregarChave, setRecarregarChave] = useState<number>(0);
 
   const {
@@ -143,11 +147,13 @@ export const ModelosPage: React.FC<ModelosPageProps> = ({
               }}
               color="primary"
             />
-            <BotaoAcao
-              texto="Novo Modelo"
-              icone={<AddIcon />}
-              to="/modelos/novo"
-            />
+            <Render podeExibir={podeEscrever}>
+              <BotaoAcao
+                texto="Novo Modelo"
+                icone={<AddIcon />}
+                to="/modelos/novo"
+              />
+            </Render>
           </>
         }
       />

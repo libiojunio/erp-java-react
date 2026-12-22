@@ -12,6 +12,7 @@ import { BotoesFormularioDetalhes } from '../../components/common/BotoesFormular
 import { SituacaoUsuarioEnum } from '../../enums/SituacaoUsuarioEnum';
 
 export interface AcoesDetalhesUsuarioProps {
+  podeEscrever?: boolean;
   id?: string;
   isNovo: boolean;
   isEdicao: boolean;
@@ -44,6 +45,7 @@ export interface AcoesDetalhesUsuarioProps {
 }
 
 export const AcoesDetalhesUsuario: React.FC<AcoesDetalhesUsuarioProps> = ({
+  podeEscrever = true,
   id,
   isNovo,
   isEdicao,
@@ -74,6 +76,10 @@ export const AcoesDetalhesUsuario: React.FC<AcoesDetalhesUsuarioProps> = ({
   onCancelar,
   onSalvar,
 }) => {
+  if (!podeEscrever) {
+    return null;
+  }
+
   return (
     <>
       <Render podeExibir={!isNovo && !emailConfirmado}>

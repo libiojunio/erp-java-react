@@ -1,13 +1,44 @@
 import { Empresa } from './auth';
+import { OpcaoCampoSelect } from '../components/form';
+
+export interface PermissaoCatalogoItem {
+  codigo: string;
+  modulo: string;
+  tela: string;
+  tipo: 'LEITURA' | 'ESCRITA';
+  descricao: string;
+  permissaoLeituraRelacionada?: string | null;
+}
+
+export interface UsuarioPerfilResumo {
+  id: number;
+  nome: string;
+  email: string;
+  situacao: string;
+}
+
+export interface PerfilDadosIniciais {
+  situacoes: OpcaoCampoSelect[];
+  permissoesCatalogo: PermissaoCatalogoItem[];
+  usuarios: OpcaoCampoSelect[];
+}
 
 export interface PerfilItem {
   id: number;
   nome: string;
   descricao: string;
+  permissoes?: string;
   situacao: string;
 }
 
-export interface PerfilDetalhes extends PerfilItem {
+export interface PerfilDetalhes {
+  id: number;
+  nome: string;
+  descricao: string;
+  situacao: string;
+  permissoes?: string[];
+  usuariosIds?: number[];
+  usuarios?: UsuarioPerfilResumo[];
   versao?: number;
   criadoEm?: string;
   criadoPor?: string;

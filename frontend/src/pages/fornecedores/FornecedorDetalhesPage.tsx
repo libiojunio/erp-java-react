@@ -16,6 +16,8 @@ import { FornecedorForm } from '../../types/fornecedor';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { TipoPessoaEnum } from '../../enums/TipoPessoaEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { usePermissao } from '../../hooks/usePermissao';
 import {
   formatarCpf,
   formatarCnpj,
@@ -45,6 +47,7 @@ export const FornecedorDetalhesPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { podeEscrever } = usePermissao(PermissaoEnum.FORNECEDORES_LEITURA, PermissaoEnum.FORNECEDORES_ESCRITA);
 
   const isNovo = location.pathname.includes('/fornecedores/novo');
   const isEdicao = location.pathname.includes('/fornecedores/editar/');
@@ -266,6 +269,7 @@ export const FornecedorDetalhesPage: React.FC = () => {
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}

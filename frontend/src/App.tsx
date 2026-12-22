@@ -4,7 +4,7 @@ import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { CarregandoCentralizado } from './components/common/CarregandoCentralizado';
 import { SiteDeltaPage } from './pages/site/SiteDeltaPage';
-import { PerfilEnum } from './enums/PerfilEnum';
+import { PermissaoEnum } from './enums/PermissaoEnum';
 
 function lazyNamed<T extends React.ComponentType<any>>(
   loader: () => Promise<Record<string, unknown>>,
@@ -218,87 +218,465 @@ export const App: React.FC = () => {
               </ProtectedRoute>
             }
           >
-            <Route path="inicio" element={<InicioPage />} />
-            <Route path="atendimento" element={<AtendimentoRapidoPage />} />
+            <Route
+              path="inicio"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.INICIO_LEITURA}>
+                  <InicioPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="atendimento"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.ATENDIMENTO_RAPIDO_LEITURA}>
+                  <AtendimentoRapidoPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Clientes */}
-            <Route path="clientes" element={<ClientesPage />} />
-            <Route path="clientes/novo" element={<ClienteDetalhesPage />} />
-            <Route path="clientes/visualizar/:id" element={<ClienteDetalhesPage />} />
-            <Route path="clientes/editar/:id" element={<ClienteDetalhesPage />} />
+            <Route
+              path="clientes"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CLIENTES_LEITURA}>
+                  <ClientesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="clientes/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CLIENTES_ESCRITA}>
+                  <ClienteDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="clientes/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CLIENTES_LEITURA}>
+                  <ClienteDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="clientes/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CLIENTES_ESCRITA}>
+                  <ClienteDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Veículos */}
-            <Route path="veiculos" element={<VeiculosPage />} />
-            <Route path="veiculos/novo" element={<VeiculoDetalhesPage />} />
-            <Route path="veiculos/visualizar/:id" element={<VeiculoDetalhesPage />} />
-            <Route path="veiculos/editar/:id" element={<VeiculoDetalhesPage />} />
+            <Route
+              path="veiculos"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VEICULOS_LEITURA}>
+                  <VeiculosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="veiculos/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VEICULOS_ESCRITA}>
+                  <VeiculoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="veiculos/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VEICULOS_LEITURA}>
+                  <VeiculoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="veiculos/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VEICULOS_ESCRITA}>
+                  <VeiculoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Marcas */}
-            <Route path="marcas" element={<MarcasPage />} />
-            <Route path="marcas/novo" element={<MarcaDetalhesPage />} />
-            <Route path="marcas/visualizar/:id" element={<MarcaDetalhesPage />} />
-            <Route path="marcas/editar/:id" element={<MarcaDetalhesPage />} />
+            <Route
+              path="marcas"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_LEITURA}>
+                  <MarcasPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marcas/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_ESCRITA}>
+                  <MarcaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marcas/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_LEITURA}>
+                  <MarcaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marcas/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_ESCRITA}>
+                  <MarcaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Modelos */}
-            <Route path="modelos" element={<ModelosPage />} />
-            <Route path="modelos/novo" element={<ModeloDetalhesPage />} />
-            <Route path="modelos/visualizar/:id" element={<ModeloDetalhesPage />} />
-            <Route path="modelos/editar/:id" element={<ModeloDetalhesPage />} />
+            <Route
+              path="modelos"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MODELOS_LEITURA}>
+                  <ModelosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="modelos/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MODELOS_ESCRITA}>
+                  <ModeloDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="modelos/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MODELOS_LEITURA}>
+                  <ModeloDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="modelos/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MODELOS_ESCRITA}>
+                  <ModeloDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Cores */}
-            <Route path="cores" element={<CoresPage />} />
-            <Route path="cores/novo" element={<CorDetalhesPage />} />
-            <Route path="cores/visualizar/:id" element={<CorDetalhesPage />} />
-            <Route path="cores/editar/:id" element={<CorDetalhesPage />} />
+            <Route
+              path="cores"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CORES_LEITURA}>
+                  <CoresPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="cores/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CORES_ESCRITA}>
+                  <CorDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="cores/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CORES_LEITURA}>
+                  <CorDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="cores/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.CORES_ESCRITA}>
+                  <CorDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Fornecedores */}
-            <Route path="fornecedores" element={<FornecedoresPage />} />
-            <Route path="fornecedores/novo" element={<FornecedorDetalhesPage />} />
-            <Route path="fornecedores/visualizar/:id" element={<FornecedorDetalhesPage />} />
-            <Route path="fornecedores/editar/:id" element={<FornecedorDetalhesPage />} />
+            <Route
+              path="fornecedores"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORNECEDORES_LEITURA}>
+                  <FornecedoresPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="fornecedores/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORNECEDORES_ESCRITA}>
+                  <FornecedorDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="fornecedores/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORNECEDORES_LEITURA}>
+                  <FornecedorDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="fornecedores/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORNECEDORES_ESCRITA}>
+                  <FornecedorDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Produtos e Tipos de Produto */}
-            <Route path="produtos" element={<ProdutosPage />} />
-            <Route path="produtos/novo" element={<ProdutoDetalhesPage />} />
-            <Route path="produtos/visualizar/:id" element={<ProdutoDetalhesPage />} />
-            <Route path="produtos/editar/:id" element={<ProdutoDetalhesPage />} />
+            <Route
+              path="produtos"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.PRODUTOS_LEITURA}>
+                  <ProdutosPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="produtos/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.PRODUTOS_ESCRITA}>
+                  <ProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="produtos/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.PRODUTOS_LEITURA}>
+                  <ProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="produtos/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.PRODUTOS_ESCRITA}>
+                  <ProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
-            <Route path="tipos-produto" element={<TiposProdutoPage />} />
-            <Route path="tipos-produto/novo" element={<TipoProdutoDetalhesPage />} />
-            <Route path="tipos-produto/visualizar/:id" element={<TipoProdutoDetalhesPage />} />
-            <Route path="tipos-produto/editar/:id" element={<TipoProdutoDetalhesPage />} />
+            <Route
+              path="tipos-produto"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.TIPOS_PRODUTO_LEITURA}>
+                  <TiposProdutoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="tipos-produto/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.TIPOS_PRODUTO_ESCRITA}>
+                  <TipoProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="tipos-produto/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.TIPOS_PRODUTO_LEITURA}>
+                  <TipoProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="tipos-produto/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.TIPOS_PRODUTO_ESCRITA}>
+                  <TipoProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
-            <Route path="marcas-produto" element={<MarcasProdutoPage />} />
-            <Route path="marcas-produto/novo" element={<MarcaProdutoDetalhesPage />} />
-            <Route path="marcas-produto/visualizar/:id" element={<MarcaProdutoDetalhesPage />} />
-            <Route path="marcas-produto/editar/:id" element={<MarcaProdutoDetalhesPage />} />
+            <Route
+              path="marcas-produto"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_PRODUTO_LEITURA}>
+                  <MarcasProdutoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marcas-produto/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_PRODUTO_ESCRITA}>
+                  <MarcaProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marcas-produto/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_PRODUTO_LEITURA}>
+                  <MarcaProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="marcas-produto/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MARCAS_PRODUTO_ESCRITA}>
+                  <MarcaProdutoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
-            <Route path="unidades-medida" element={<UnidadesMedidaPage />} />
-            <Route path="unidades-medida/novo" element={<UnidadeMedidaDetalhesPage />} />
-            <Route path="unidades-medida/visualizar/:id" element={<UnidadeMedidaDetalhesPage />} />
-            <Route path="unidades-medida/editar/:id" element={<UnidadeMedidaDetalhesPage />} />
+            <Route
+              path="unidades-medida"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.UNIDADES_MEDIDA_LEITURA}>
+                  <UnidadesMedidaPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="unidades-medida/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.UNIDADES_MEDIDA_ESCRITA}>
+                  <UnidadeMedidaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="unidades-medida/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.UNIDADES_MEDIDA_LEITURA}>
+                  <UnidadeMedidaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="unidades-medida/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.UNIDADES_MEDIDA_ESCRITA}>
+                  <UnidadeMedidaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
-            <Route path="motivos-baixa-estoque" element={<MotivosBaixaEstoquePage />} />
-            <Route path="motivos-baixa-estoque/novo" element={<MotivoBaixaEstoqueDetalhesPage />} />
-            <Route path="motivos-baixa-estoque/visualizar/:id" element={<MotivoBaixaEstoqueDetalhesPage />} />
-            <Route path="motivos-baixa-estoque/editar/:id" element={<MotivoBaixaEstoqueDetalhesPage />} />
+            <Route
+              path="motivos-baixa-estoque"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MOTIVOS_BAIXA_ESTOQUE_LEITURA}>
+                  <MotivosBaixaEstoquePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="motivos-baixa-estoque/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MOTIVOS_BAIXA_ESTOQUE_ESCRITA}>
+                  <MotivoBaixaEstoqueDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="motivos-baixa-estoque/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MOTIVOS_BAIXA_ESTOQUE_LEITURA}>
+                  <MotivoBaixaEstoqueDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="motivos-baixa-estoque/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.MOTIVOS_BAIXA_ESTOQUE_ESCRITA}>
+                  <MotivoBaixaEstoqueDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Rotas de Vendas e Formas de Pagamento */}
-            <Route path="vendas" element={<VendasPage />} />
-            <Route path="vendas/novo" element={<VendaDetalhesPage />} />
-            <Route path="vendas/visualizar/:id" element={<VendaDetalhesPage />} />
-            <Route path="vendas/editar/:id" element={<VendaDetalhesPage />} />
+            <Route
+              path="vendas"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VENDAS_LEITURA}>
+                  <VendasPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="vendas/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VENDAS_ESCRITA}>
+                  <VendaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="vendas/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VENDAS_LEITURA}>
+                  <VendaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="vendas/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.VENDAS_ESCRITA}>
+                  <VendaDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
-            <Route path="formas-pagamento" element={<FormasPagamentoPage />} />
-            <Route path="formas-pagamento/novo" element={<FormaPagamentoDetalhesPage />} />
-            <Route path="formas-pagamento/visualizar/:id" element={<FormaPagamentoDetalhesPage />} />
-            <Route path="formas-pagamento/editar/:id" element={<FormaPagamentoDetalhesPage />} />
+            <Route
+              path="formas-pagamento"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORMAS_PAGAMENTO_LEITURA}>
+                  <FormasPagamentoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="formas-pagamento/novo"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORMAS_PAGAMENTO_ESCRITA}>
+                  <FormaPagamentoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="formas-pagamento/visualizar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORMAS_PAGAMENTO_LEITURA}>
+                  <FormaPagamentoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="formas-pagamento/editar/:id"
+              element={
+                <ProtectedRoute requiredPermission={PermissaoEnum.FORMAS_PAGAMENTO_ESCRITA}>
+                  <FormaPagamentoDetalhesPage />
+                </ProtectedRoute>
+              }
+            />
 
-            {/* Rotas de Empresas (Restritas a Administradores) */}
+            {/* Rotas de Empresas */}
             <Route
               path="empresas"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.EMPRESAS_LEITURA}>
                   <EmpresasPage />
                 </ProtectedRoute>
               }
@@ -306,7 +684,7 @@ export const App: React.FC = () => {
             <Route
               path="empresas/novo"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.EMPRESAS_ESCRITA}>
                   <EmpresaDetalhesPage />
                 </ProtectedRoute>
               }
@@ -314,7 +692,7 @@ export const App: React.FC = () => {
             <Route
               path="empresas/visualizar/:id"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.EMPRESAS_LEITURA}>
                   <EmpresaDetalhesPage />
                 </ProtectedRoute>
               }
@@ -322,17 +700,17 @@ export const App: React.FC = () => {
             <Route
               path="empresas/editar/:id"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.EMPRESAS_ESCRITA}>
                   <EmpresaDetalhesPage />
                 </ProtectedRoute>
               }
             />
 
-            {/* Rotas do Módulo Sistema (Restritas a Administradores) */}
+            {/* Rotas do Módulo Sistema */}
             <Route
               path="sistema/usuarios"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.USUARIOS_LEITURA}>
                   <UsuariosPage />
                 </ProtectedRoute>
               }
@@ -340,7 +718,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/usuarios/novo"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.USUARIOS_ESCRITA}>
                   <UsuarioDetalhesPage />
                 </ProtectedRoute>
               }
@@ -348,7 +726,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/usuarios/visualizar/:id"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.USUARIOS_LEITURA}>
                   <UsuarioDetalhesPage />
                 </ProtectedRoute>
               }
@@ -356,7 +734,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/usuarios/editar/:id"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.USUARIOS_ESCRITA}>
                   <UsuarioDetalhesPage />
                 </ProtectedRoute>
               }
@@ -365,7 +743,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/perfis"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.PERFIS_LEITURA}>
                   <PerfisPage />
                 </ProtectedRoute>
               }
@@ -373,7 +751,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/perfis/novo"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.PERFIS_ESCRITA}>
                   <PerfilDetalhesPage />
                 </ProtectedRoute>
               }
@@ -381,7 +759,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/perfis/visualizar/:id"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.PERFIS_LEITURA}>
                   <PerfilDetalhesPage />
                 </ProtectedRoute>
               }
@@ -389,7 +767,7 @@ export const App: React.FC = () => {
             <Route
               path="sistema/perfis/editar/:id"
               element={
-                <ProtectedRoute requiredRole={PerfilEnum.ADMIN}>
+                <ProtectedRoute requiredPermission={PermissaoEnum.PERFIS_ESCRITA}>
                   <PerfilDetalhesPage />
                 </ProtectedRoute>
               }

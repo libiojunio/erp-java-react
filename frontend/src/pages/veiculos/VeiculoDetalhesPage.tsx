@@ -21,6 +21,8 @@ import { VeiculoForm, ClienteVinculadoVeiculo } from '../../types/veiculo';
 import { SituacaoEnum } from '../../enums/SituacaoEnum';
 import { TipoPlacaEnum } from '../../enums/TipoPlacaEnum';
 import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
+import { useAuth } from '../../context/AuthContext';
 import { obterMensagemErroApi, clonarObjeto } from '../../utils/formatadores';
 import { identificarTipoPlaca, mascaraPlaca, placaValida } from '../../utils/mascaras';
 
@@ -54,9 +56,13 @@ export const VeiculoDetalhesPage: React.FC<VeiculoDetalhesPageProps> = ({ embuti
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
+  const { temPermissao } = useAuth();
   const { snackbar, mostrarSnackbar, fecharSnackbar } = useSnackbar();
 
   const ehEmbutido = Boolean(embutido);
+  const podeEscrever = temPermissao(
+    ehEmbutido ? PermissaoEnum.ATENDIMENTO_RAPIDO_ESCRITA : PermissaoEnum.VEICULOS_ESCRITA,
+  );
   const id = ehEmbutido ? (embutido?.veiculoId ? String(embutido.veiculoId) : undefined) : routeId;
   const isNovo = ehEmbutido ? embutido?.modo === 'novo' : location.pathname.includes('/veiculos/novo');
   const isEdicao = ehEmbutido ? embutido?.modo === 'editar' : location.pathname.includes('/veiculos/editar/');
@@ -291,6 +297,7 @@ export const VeiculoDetalhesPage: React.FC<VeiculoDetalhesPageProps> = ({ embuti
 
   const botoesAcao = (
     <BotoesFormularioDetalhes
+      podeEscrever={podeEscrever}
       isVisualizacao={isVisualizacao}
       isEdicao={isEdicao}
       isNovo={isNovo}

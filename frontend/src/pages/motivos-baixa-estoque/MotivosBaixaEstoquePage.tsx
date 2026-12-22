@@ -1,6 +1,7 @@
 import React from 'react';
 import { CadastroSimplesPage } from '../../components/common/CadastroSimplesPage';
 import { STORAGE_KEYS } from '../../constants/textos';
+import { PermissaoEnum } from '../../enums/PermissaoEnum';
 
 export const MotivosBaixaEstoquePage: React.FC = () => {
   return (
@@ -15,6 +16,7 @@ export const MotivosBaixaEstoquePage: React.FC = () => {
       endpointBase="/motivos-baixa-estoque"
       storageKeyEstado={STORAGE_KEYS.ESTADO_TELA_MOTIVOS_BAIXA_ESTOQUE}
       storageKeyPaginacao={STORAGE_KEYS.PAGINACAO_MOTIVOS_BAIXA_ESTOQUE}
+      permissaoEscrita={PermissaoEnum.MOTIVOS_BAIXA_ESTOQUE_ESCRITA}
     />
   );
 };
