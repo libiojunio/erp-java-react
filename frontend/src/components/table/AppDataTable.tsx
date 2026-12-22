@@ -15,13 +15,15 @@ import { DataGrid, GridColDef, GridValidRowModel } from '@mui/x-data-grid';
 import { useQuery } from '@tanstack/react-query';
 import { dataGridPtBR } from '../../utils/dataGridPtBR';
 import { CustomPaginationActions } from '../common/CustomPaginationActions';
+import { Alerta } from '../common/Alerta';
 import { Render } from '../common/Render';
+import { SeveridadeAlertaEnum } from '../../enums/SeveridadeAlertaEnum';
 import { PaginationModel } from '../../types/comum';
 import { useTablePagination } from '../../hooks/useTablePagination';
 import { api } from '../../services/api';
 import { LABEL_PESQUISAR, TEXTO_PADRAO_VAZIO } from '../../constants/textos';
 import { LARGURA_MINIMA_COLUNA_TABELA_PX } from '../../constants/estilos';
-import { valorOuPadrao } from '../../utils/formatadores';
+import { obterMensagemErroApi, valorOuPadrao } from '../../utils/formatadores';
 import { TextoExpansivel } from '../common/TextoExpansivel';
 
 export interface AppDataTableProps<T extends GridValidRowModel = any> {
@@ -156,6 +158,8 @@ export const AppDataTable = <T extends GridValidRowModel>({
     data: queryResponse,
     isLoading: queryLoading,
     isFetching: queryFetching,
+    isError: queryIsError,
+    error: queryError,
   } = useQuery({
     queryKey: [
       fetchUrl,
@@ -485,6 +489,12 @@ export const AppDataTable = <T extends GridValidRowModel>({
           </Grid>
         </Box>
       </Render>
+
+      {fetchUrl && queryIsError && (
+        <Alerta severity={SeveridadeAlertaEnum.ERROR} sx={{ m: 2 }}>
+          {obterMensagemErroApi(queryError, 'Erro ao carregar os registros da tabela.')}
+        </Alerta>
+      )}
 
       {conteudoTabela}
     </Paper>

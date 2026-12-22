@@ -77,7 +77,7 @@ export const CadastroSimplesDetalhesPage: React.FC<CadastroSimplesDetalhesProps>
     severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  const { data: registroCarregado, isLoading: carregandoQuery } = useQuery({
+  const { data: registroCarregado, isLoading: carregandoQuery, error: erroQuery } = useQuery({
     queryKey: [queryKeyBase, id],
     queryFn: async () => {
       if (!id || isNovo) {
@@ -107,6 +107,12 @@ export const CadastroSimplesDetalhesPage: React.FC<CadastroSimplesDetalhesProps>
       setSituacaoAtual(registroCarregado.situacao || SituacaoEnum.ATIVO);
     }
   }, [isNovo, registroCarregado]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do registro.'));
+    }
+  }, [erroQuery]);
 
   useEffect(() => {
     setCarregando(carregandoQuery);

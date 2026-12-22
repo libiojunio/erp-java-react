@@ -19,16 +19,16 @@ import java.util.Optional;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long>, JpaSpecificationExecutor<Usuario> {
 
-  @EntityGraph(attributePaths = {"perfis"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes"})
   Optional<Usuario> findByEmail(String email);
 
-  @EntityGraph(attributePaths = {"perfis"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes"})
   Optional<Usuario> findByEmailIgnoreCase(String email);
 
-  @EntityGraph(attributePaths = {"perfis", "usuarioEmpresas", "usuarioEmpresas.empresa"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes", "usuarioEmpresas", "usuarioEmpresas.empresa"})
   Optional<Usuario> findDetalhesById(Long id);
 
-  @EntityGraph(attributePaths = {"perfis"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes"})
   @Override
   Page<Usuario> findAll(Specification<Usuario> spec, Pageable pageable);
 
@@ -38,13 +38,13 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long>, JpaSpec
 
   boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-  @EntityGraph(attributePaths = {"perfis"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes"})
   Optional<Usuario> findByTokenConfirmacao(String tokenConfirmacao);
 
-  @EntityGraph(attributePaths = {"perfis"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes"})
   Optional<Usuario> findByTokenAlteracaoSenha(String tokenAlteracaoSenha);
 
-  @EntityGraph(attributePaths = {"perfis"})
+  @EntityGraph(attributePaths = {"perfis", "perfis.permissoes"})
   Optional<Usuario> findByTokenAlteracaoEmail(String tokenAlteracaoEmail);
 
   @Query("SELECT COUNT(DISTINCT u.id) FROM Usuario u JOIN u.perfis p WHERE UPPER(p.nome) = '" + PermissoesConstantes.ROLE_ADMIN + "' AND u.situacao = :situacao")

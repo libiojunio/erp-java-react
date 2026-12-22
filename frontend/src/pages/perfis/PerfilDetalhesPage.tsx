@@ -67,12 +67,12 @@ export const PerfilDetalhesPage: React.FC = () => {
     severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  const { data: dadosIniciais, isLoading: carregandoDadosIniciais } = useQuery({
+  const { data: dadosIniciais, isLoading: carregandoDadosIniciais, error: erroDadosIniciais } = useQuery({
     queryKey: ['perfis', 'dadosIniciais'],
     queryFn: obterPerfilDadosIniciais,
   });
 
-  const { data: perfilCarregado, isLoading: carregandoQuery } = useQuery({
+  const { data: perfilCarregado, isLoading: carregandoQuery, error: erroQuery } = useQuery({
     queryKey: ['perfil', id],
     queryFn: async () => {
       if (!id || isNovo) {
@@ -116,6 +116,13 @@ export const PerfilDetalhesPage: React.FC = () => {
   useEffect(() => {
     setCarregando(carregandoQuery || carregandoDadosIniciais);
   }, [carregandoQuery, carregandoDadosIniciais]);
+
+  useEffect(() => {
+    const erro = erroQuery || erroDadosIniciais;
+    if (erro) {
+      setFormErro(obterMensagemErroApi(erro, 'Erro ao carregar os dados do perfil.'));
+    }
+  }, [erroQuery, erroDadosIniciais]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {

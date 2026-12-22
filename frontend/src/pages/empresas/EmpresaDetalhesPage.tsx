@@ -60,6 +60,7 @@ export const EmpresaDetalhesPage: React.FC = () => {
   const {
     data: empresaCarregada,
     isLoading: carregandoQuery,
+    error: erroQuery,
     refetch: refetchEmpresa,
   } = useQuery({
     queryKey: ['empresa', id],
@@ -116,6 +117,12 @@ export const EmpresaDetalhesPage: React.FC = () => {
   useEffect(() => {
     setCarregando(carregandoQuery);
   }, [carregandoQuery]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados da empresa.'));
+    }
+  }, [erroQuery]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {

@@ -4,7 +4,8 @@
 # =====================================================================
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+cd "$PROJECT_DIR"
 
 echo "====================================================================="
 echo "          INICIALIZADOR DELTA LUBRIFICANTES (WSL Ubuntu)"
@@ -22,7 +23,7 @@ fi
 
 # 2. Iniciar o Backend
 echo "[*] Iniciando o Backend Spring Boot (porta 8080)..."
-cd "$SCRIPT_DIR/backend"
+cd "$PROJECT_DIR/backend"
 if command -v mvn &> /dev/null; then
     mvn spring-boot:run &
 elif [ -f "./mvnw" ]; then
@@ -44,7 +45,7 @@ echo ""
 
 # 4. Iniciar o Frontend
 echo "[*] Iniciando o Frontend Vite React (porta 5173)..."
-cd "$SCRIPT_DIR/frontend"
+cd "$PROJECT_DIR/frontend"
 npm run dev &
 FRONTEND_PID=$!
 

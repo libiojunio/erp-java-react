@@ -84,6 +84,7 @@ export const ProdutoDetalhesPage: React.FC = () => {
   const {
     data: produtoCarregado,
     isLoading: carregandoQuery,
+    error: erroQuery,
     refetch: refetchProduto,
   } = useQuery({
     queryKey: ['produto', id],
@@ -146,6 +147,12 @@ export const ProdutoDetalhesPage: React.FC = () => {
       setFormErro(null);
     }
   }, [isNovo, produtoCarregado]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do produto.'));
+    }
+  }, [erroQuery]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {

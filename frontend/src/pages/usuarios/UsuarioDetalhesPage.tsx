@@ -82,7 +82,7 @@ export const UsuarioDetalhesPage: React.FC = () => {
     queryFn: obterUsuarioDadosIniciais,
   });
 
-  const { data: usuarioCarregado, isLoading: carregandoQuery } = useQuery({
+  const { data: usuarioCarregado, isLoading: carregandoQuery, error: erroQuery } = useQuery({
     queryKey: ['usuario', id],
     queryFn: async () => {
       if (!id || isNovo) {
@@ -135,6 +135,12 @@ export const UsuarioDetalhesPage: React.FC = () => {
       setEmailPendente(usuarioCarregado.emailPendente || '');
     }
   }, [isNovo, usuarioCarregado]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do usuário.'));
+    }
+  }, [erroQuery]);
 
   const opcoesPerfis = dadosIniciais?.perfis || [];
   const opcoesTodasEmpresas = dadosIniciais?.empresas || [];

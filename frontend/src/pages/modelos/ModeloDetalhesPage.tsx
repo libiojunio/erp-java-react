@@ -59,7 +59,7 @@ export const ModeloDetalhesPage: React.FC = () => {
     severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  const { data: modeloCarregado, isLoading: carregandoQuery } = useQuery({
+  const { data: modeloCarregado, isLoading: carregandoQuery, error: erroQuery } = useQuery({
     queryKey: ['modelo', id],
     queryFn: async () => {
       if (!id || isNovo) {
@@ -96,6 +96,12 @@ export const ModeloDetalhesPage: React.FC = () => {
   useEffect(() => {
     setCarregando(carregandoQuery);
   }, [carregandoQuery]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do modelo.'));
+    }
+  }, [erroQuery]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {

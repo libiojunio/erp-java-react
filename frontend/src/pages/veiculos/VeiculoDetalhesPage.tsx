@@ -79,7 +79,7 @@ export const VeiculoDetalhesPage: React.FC<VeiculoDetalhesPageProps> = ({ embuti
   const [formErro, setFormErro] = useState<string | null>(null);
   const [confirmInativarOpen, setConfirmInativarOpen] = useState(false);
 
-  const { data: veiculoCarregado, isLoading: carregandoQuery } = useQuery({
+  const { data: veiculoCarregado, isLoading: carregandoQuery, error: erroQuery } = useQuery({
     queryKey: ['veiculo', id],
     queryFn: async () => {
       if (!id || isNovo) {
@@ -259,6 +259,12 @@ export const VeiculoDetalhesPage: React.FC<VeiculoDetalhesPageProps> = ({ embuti
       mostrarSnackbar(obterMensagemErroApi(err, 'Erro ao alterar situação do veículo.'), SeveridadeAlertaEnum.ERROR);
     },
   });
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do veículo.'));
+    }
+  }, [erroQuery]);
 
   if (carregandoQuery) {
     return <CarregandoCentralizado />;

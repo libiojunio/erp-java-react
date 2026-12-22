@@ -100,6 +100,7 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
   const {
     data: clienteCarregado,
     isLoading: carregandoQuery,
+    error: erroQuery,
     refetch: refetchCliente,
   } = useQuery({
     queryKey: ['cliente', id],
@@ -119,6 +120,12 @@ export const ClienteDetalhesPage: React.FC<ClienteDetalhesPageProps> = ({ embuti
       refetchCliente();
     }
   }, [location.pathname, id, isNovo, refetchCliente]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do cliente.'));
+    }
+  }, [erroQuery]);
 
   useEffect(() => {
     if (isNovo) {

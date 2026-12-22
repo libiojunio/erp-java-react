@@ -32,3 +32,8 @@ frontend/coverage/
 # Docker volumes & local data
 .docker-data/
 *.h2.db
+
+# Backups locais de produção
+backups/
+*.dmp
+erp_backup_*.tar.gz

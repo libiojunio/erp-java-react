@@ -6,7 +6,12 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ProjectDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ProjectDir = $ScriptDir
+while ($ProjectDir -and -not (Test-Path (Join-Path $ProjectDir 'docker-compose.yml'))) {
+  $ProjectDir = Split-Path -Parent $ProjectDir
+}
+if (-not $ProjectDir) { $ProjectDir = Split-Path -Parent (Split-Path -Parent $ScriptDir) }
 Set-Location $ProjectDir
 
 Write-Host "=====================================================================" -ForegroundColor Cyan

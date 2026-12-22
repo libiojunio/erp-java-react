@@ -18,7 +18,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
   @Override
   @Transactional(readOnly = true)
   public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-    return usuarioRepository.findByEmail(email)
+    Usuario usuario = usuarioRepository.findByEmail(email)
         .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado com o e-mail: " + email));
+    // Materializa perfis e permissões ainda dentro da transação (open-in-view=false)
+    usuario.getAuthorities();
+    return usuario;
   }
 }

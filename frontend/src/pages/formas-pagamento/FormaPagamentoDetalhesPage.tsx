@@ -75,7 +75,7 @@ export const FormaPagamentoDetalhesPage: React.FC = () => {
     severity: SeveridadeAlertaEnum.SUCCESS,
   });
 
-  const { data: registroCarregado, isLoading: carregandoQuery } = useQuery({
+  const { data: registroCarregado, isLoading: carregandoQuery, error: erroQuery } = useQuery({
     queryKey: ['forma-pagamento', id],
     queryFn: async () => {
       if (!id || isNovo) {
@@ -113,6 +113,12 @@ export const FormaPagamentoDetalhesPage: React.FC = () => {
   useEffect(() => {
     setCarregando(carregandoQuery);
   }, [carregandoQuery]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados da forma de pagamento.'));
+    }
+  }, [erroQuery]);
 
   const isModified = useMemo(() => {
     if (!initialFormData) {

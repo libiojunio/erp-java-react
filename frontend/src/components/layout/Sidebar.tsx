@@ -165,18 +165,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       corSelecionado: '#115e59',
     },
     {
-      text: 'Sistema',
-      icon: <SettingsIcon />,
-      corClaro: '#546e7a',
-      corEscuro: '#b0bec5',
-      corSelecionado: '#455a64',
-      submenus: [
-        { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas', requiredPermission: PermissaoEnum.EMPRESAS_LEITURA },
-        { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis', requiredPermission: PermissaoEnum.PERFIS_LEITURA },
-        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios', requiredPermission: PermissaoEnum.USUARIOS_LEITURA },
-      ],
-    },
-    {
       text: 'Clientes',
       icon: <PeopleIcon />,
       corClaro: '#0284c7',
@@ -232,6 +220,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, isMobile = false, onClos
       submenus: [
         { text: 'Cadastro de formas de pagamento', icon: <PaymentsIcon fontSize="small" />, path: '/formas-pagamento', requiredPermission: PermissaoEnum.FORMAS_PAGAMENTO_LEITURA },
         { text: 'Cadastro de vendas', icon: <ReceiptLongIcon fontSize="small" />, path: '/vendas', requiredPermission: PermissaoEnum.VENDAS_LEITURA },
+      ],
+    },
+    {
+      text: 'Sistema',
+      icon: <SettingsIcon />,
+      corClaro: '#546e7a',
+      corEscuro: '#b0bec5',
+      corSelecionado: '#455a64',
+      submenus: [
+        { text: 'Empresas', icon: <BusinessIcon fontSize="small" />, path: '/empresas', requiredPermission: PermissaoEnum.EMPRESAS_LEITURA },
+        { text: 'Cadastro de perfis', icon: <SecurityIcon fontSize="small" />, path: '/sistema/perfis', requiredPermission: PermissaoEnum.PERFIS_LEITURA },
+        { text: 'Cadastro de usuários', icon: <ManageAccountsIcon fontSize="small" />, path: '/sistema/usuarios', requiredPermission: PermissaoEnum.USUARIOS_LEITURA },
       ],
     },
   ];

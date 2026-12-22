@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # Script PowerShell para iniciar o sistema Delta Lubrificantes no WSL (-d Ubuntu)
 # =====================================================================
 
@@ -7,8 +7,14 @@ Write-Host "     INICIALIZADOR DELTA LUBRIFICANTES (WSL -d Ubuntu)" -ForegroundC
 Write-Host "=====================================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$ProjectDir = $PSScriptRoot
-if (-not $ProjectDir) { $ProjectDir = Get-Location }
+$ScriptDir = $PSScriptRoot
+if (-not $ScriptDir) { $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path }
+$ProjectDir = $ScriptDir
+while ($ProjectDir -and -not (Test-Path (Join-Path $ProjectDir 'docker-compose.yml'))) {
+  $ProjectDir = Split-Path -Parent $ProjectDir
+}
+if (-not $ProjectDir) { $ProjectDir = $ScriptDir }
+Set-Location $ProjectDir
 
 # Obter o caminho equivalente dentro do WSL Ubuntu
 try {

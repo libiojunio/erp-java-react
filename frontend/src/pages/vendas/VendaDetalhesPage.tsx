@@ -102,6 +102,7 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
   const {
     data: vendaCarregada,
     isLoading: carregandoQuery,
+    error: erroQuery,
     refetch: refetchVenda,
   } = useQuery<VendaDetalhe | null>({
     queryKey: ['venda', id],
@@ -121,6 +122,12 @@ export const VendaDetalhesPage: React.FC<VendaDetalhesPageProps> = ({ embutido }
       refetchVenda();
     }
   }, [location.pathname, id, isNovo, refetchVenda]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados da venda.'));
+    }
+  }, [erroQuery]);
 
   useEffect(() => {
     if (isNovo) {

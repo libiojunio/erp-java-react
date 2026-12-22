@@ -8,7 +8,7 @@ echo         INICIALIZADOR DELTA LUBRIFICANTES (WSL - Ubuntu)
 echo =====================================================================
 echo.
 
-set "PROJECT_DIR=%~dp0"
+for %%I in ("%~dp0..\..") do set "PROJECT_DIR=%%~fI"
 cd /d "%PROJECT_DIR%"
 
 REM Obter o caminho equivalente dentro do WSL Ubuntu

@@ -24,6 +24,7 @@ import com.erp.seguranca.repository.UsuarioEmpresaRepository;
 import com.erp.seguranca.repository.UsuarioRepository;
 import com.erp.seguranca.service.AuthService;
 import com.erp.seguranca.service.PerfilService;
+import com.erp.seguranca.service.UserDetailsServiceImpl;
 import com.erp.seguranca.service.UsuarioContaService;
 import com.erp.seguranca.service.UsuarioService;
 import org.junit.jupiter.api.AfterEach;
@@ -569,5 +570,12 @@ class UsuarioPerfilServiceTest {
     assertTrue(efetivas.contains(PermissoesConstantes.VENDAS_LEITURA));
     assertTrue(efetivas.contains(PermissoesConstantes.VENDAS_ESCRITA));
     assertFalse(efetivas.contains(PermissoesConstantes.PERFIS_ESCRITA));
+
+    when(usuarioRepository.findByEmail("dono@empresa.com.br")).thenReturn(Optional.of(dono));
+    UserDetailsServiceImpl userDetailsService = new UserDetailsServiceImpl(usuarioRepository);
+    var loaded = userDetailsService.loadUserByUsername("dono@empresa.com.br");
+    assertTrue(loaded.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(PermissoesConstantes.ROLE_CO)));
+    assertTrue(loaded.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(PermissoesConstantes.EMPRESAS_ESCRITA)));
+    assertTrue(loaded.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals(PermissoesConstantes.EMPRESAS_LEITURA)));
   }
 }

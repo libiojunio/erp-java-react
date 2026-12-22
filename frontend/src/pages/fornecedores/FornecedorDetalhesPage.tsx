@@ -64,6 +64,7 @@ export const FornecedorDetalhesPage: React.FC = () => {
   const {
     data: fornecedorCarregado,
     isLoading: carregandoQuery,
+    error: erroQuery,
     refetch: refetchFornecedor,
   } = useQuery({
     queryKey: ['fornecedor', id],
@@ -83,6 +84,12 @@ export const FornecedorDetalhesPage: React.FC = () => {
       refetchFornecedor();
     }
   }, [location.pathname, id, isNovo, refetchFornecedor]);
+
+  useEffect(() => {
+    if (erroQuery) {
+      setFormErro(obterMensagemErroApi(erroQuery, 'Erro ao carregar os dados do fornecedor.'));
+    }
+  }, [erroQuery]);
 
   useEffect(() => {
     if (isNovo) {
