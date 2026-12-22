@@ -1,4 +1,4 @@
-﻿# Script auxiliar de execução local do sistema Delta Lubrificantes (via WSL Ubuntu)
+# Script auxiliar de execução local do sistema Delta Lubrificantes (via WSL Ubuntu)
 
 param (
     [Parameter(Position=0)]

@@ -11,7 +11,7 @@ $ProjectDir = $ScriptDir
 while ($ProjectDir -and -not (Test-Path (Join-Path $ProjectDir 'docker-compose.yml'))) {
   $ProjectDir = Split-Path -Parent $ProjectDir
 }
-if (-not $ProjectDir) { $ProjectDir = Split-Path -Parent (Split-Path -Parent $ScriptDir) }
+if (-not $ProjectDir) { $ProjectDir = $ScriptDir }
 Set-Location $ProjectDir
 
 Write-Host "=====================================================================" -ForegroundColor Cyan
