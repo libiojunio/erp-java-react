@@ -51,6 +51,13 @@ public class DataInitializer implements CommandLineRunner {
             .situacao(SituacaoRegistroEnum.ATIVO)
             .build()));
 
+    perfilRepository.findByNome(PermissoesConstantes.ROLE_CO)
+        .orElseGet(() -> perfilRepository.save(Perfil.builder()
+            .nome(PermissoesConstantes.ROLE_CO)
+            .descricao("Dono da empresa")
+            .situacao(SituacaoRegistroEnum.ATIVO)
+            .build()));
+
     Empresa empresaPrincipal;
     List<Empresa> empresasExistentes = empresaRepository.findAll();
     if (empresasExistentes.isEmpty()) {

@@ -147,7 +147,7 @@ export const EmpresasPage: React.FC<EmpresasPageProps> = ({
     <Box>
       <PageHeader
         title="Gerenciamento de Empresas"
-        subtitle="Administração das filiais e unidades organizacionais (Acesso Restrito ao Perfil ADMIN)"
+        subtitle="Administração das filiais e unidades organizacionais"
         actions={
           <>
             <BotaoTooltip

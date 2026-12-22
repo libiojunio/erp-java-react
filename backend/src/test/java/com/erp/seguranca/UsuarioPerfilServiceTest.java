@@ -536,5 +536,38 @@ class UsuarioPerfilServiceTest {
       String valorConstante = (String) PermissoesConstantes.class.getField(item.name()).get(null);
       assertEquals(item.name(), valorConstante);
     }
+    assertEquals("ROLE_CO", PermissoesConstantes.ROLE_CO);
+  }
+
+  @Test
+  @DisplayName("Deve conceder ao perfil ROLE_CO as permissões cadastradas e suas leituras implícitas")
+  void deveConcederPermissoesCadastradasParaRoleCo() {
+    Perfil perfilCo = Perfil.builder()
+        .id(2L)
+        .nome(PermissoesConstantes.ROLE_CO)
+        .descricao("Dono da empresa")
+        .situacao(SituacaoRegistroEnum.ATIVO)
+        .permissoes(Set.of(
+            PermissoesConstantes.INICIO_LEITURA,
+            PermissoesConstantes.EMPRESAS_ESCRITA,
+            PermissoesConstantes.VENDAS_ESCRITA
+        ))
+        .build();
+
+    Usuario dono = Usuario.builder()
+        .id(20L)
+        .nome("Dono")
+        .email("dono@empresa.com.br")
+        .situacao(SituacaoUsuarioEnum.ATIVO)
+        .perfis(Set.of(perfilCo))
+        .build();
+
+    Set<String> efetivas = dono.obterPermissoesEfetivas();
+    assertTrue(efetivas.contains(PermissoesConstantes.INICIO_LEITURA));
+    assertTrue(efetivas.contains(PermissoesConstantes.EMPRESAS_LEITURA));
+    assertTrue(efetivas.contains(PermissoesConstantes.EMPRESAS_ESCRITA));
+    assertTrue(efetivas.contains(PermissoesConstantes.VENDAS_LEITURA));
+    assertTrue(efetivas.contains(PermissoesConstantes.VENDAS_ESCRITA));
+    assertFalse(efetivas.contains(PermissoesConstantes.PERFIS_ESCRITA));
   }
 }

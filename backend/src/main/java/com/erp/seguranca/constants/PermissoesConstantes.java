@@ -9,6 +9,7 @@ public final class PermissoesConstantes {
   }
 
   public static final String ROLE_ADMIN = "ROLE_ADMIN";
+  public static final String ROLE_CO = "ROLE_CO";
 
   // Códigos de permissão por tela
   public static final String INICIO_LEITURA = "INICIO_LEITURA";
